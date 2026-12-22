@@ -527,11 +527,12 @@ function aceitarGrupo(cid){const c=cl(cid),o=c.ofertaGrupo;if(!o)return;const g=
 function recusarGrupo(cid){const c=cl(cid);c.ofertaGrupo=null;save();render()}
 /* ============ ESTRUTURA: ESTÁDIO, CT E TÉCNICO ============ */
 const EST_N=['Estádio acanhado','Estádio reformado','Arena moderna','Arena padrão FIFA'],CT_N=['CT básico','CT equipado','CT moderno','CT de elite'];
+const CFB_N=['Base improvisada','Alojamento e campos','Centro de formação','Academia de elite'],custoCFB=c=>Math.max(3e5,Math.round(receitaBase(c)*(.15+.1*(c.cfb||0))/1e5)*1e5);
 const custoEst=c=>Math.round(receitaBase(c)*(.6+.4*(c.est||0))/1e5)*1e5,custoCT=c=>Math.round(receitaBase(c)*(.3+.2*(c.ct||0))/1e5)*1e5;
-function obra(cid,tipo,modo){const c=cl(cid),lv=c[tipo]||0;if(lv>=3)return;const x=tipo==='est'?custoEst(c):custoCT(c);
+function obra(cid,tipo,modo){const c=cl(cid),lv=c[tipo]||0;if(lv>=3)return;const x=tipo==='est'?custoEst(c):tipo==='cfb'?custoCFB(c):custoCT(c);
  if(modo==='clube'){c.obrasAno=(c.obrasAno||0)+x}else{if(s.dinheiro<x)return toast('Dinheiro insuficiente no caixa.');s.dinheiro-=x;c.investido+=x}
  c[tipo]=lv+1;if(tipo==='est')c.vb*=1.05;
- feito(tipo==='est'?`🏟️ ${c.nome} agora tem: ${EST_N[c.est]}! Bilheteria +${c.est*15}% e o clube valoriza 5%. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`:`🏋️ ${c.nome} agora tem: ${CT_N[c.ct]}! Jogadores evoluem +${c.ct*20}% e a base revela mais talentos. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`)}
+ feito(tipo==='cfb'?`🌱 ${c.nome} agora tem: ${CFB_N[c.cfb]}! A base revela garotos melhores, com mais potencial, e eles evoluem mais rápido. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`:tipo==='est'?`🏟️ ${c.nome} agora tem: ${EST_N[c.est]}! Bilheteria +${c.est*15}% e o clube valoriza 5%. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`:`🏋️ ${c.nome} agora tem: ${CT_N[c.ct]}! Jogadores evoluem +${c.ct*20}% e a base revela mais talentos. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`)}
 const TEC_NOMES=['Renato Valente','Jorge Sampaio','Otávio Brandão','Hélio Furtado','Wagner Teles','Sérgio Amaral','Caio Lacerda','Ramiro Ortega','Diego Ferraro','Marcos Quintela','Nuno Barreiros','Álvaro Cienfuegos','Lucas Prado','Ivan Petrović','Gustavo Rangel','Edson Batista'];
 const tecB=c=>c.tec?(c.tec.nivel-3)*.8:0;
 function mercadoTec(c){if(c.mtec&&c.mtec.ano===s.ano)return c.mtec.l;const RB=receitaBase(c),us=new Set([(c.tec||{}).nome]);
@@ -549,15 +550,17 @@ function quadroEstrutura(c,dono){const t=tecPadrao(c),pag=(tipo,x)=>dono&&(c[tip
  return `<h3 style="margin:0 0 4px">🧑‍💼 Técnico</h3><p class="sm" style="margin:0"><b>${esc(t.nome)}</b> ${estrelasTec(t.nivel)} · 📋 ${formTec(t)} · ${fmt(t.sal)}/ano · over ${tecB(c)>=0?'+':''}${tecB(c).toFixed(1)}</p>
  ${dono?`<p class="sm mut" style="margin:8px 0 2px">Disponíveis no mercado. Cada técnico joga num esquema: se o elenco não tiver jogadores pra posição, alguém joga improvisado (−5). Trocar demite o atual com multa de 50% do salário.</p>${mercadoTec(c).map((x,i)=>`<div class="item"><div class="tx"><b>${esc(x.nome)}</b><span class="sm mut">${estrelasTec(x.nivel)} · 📋 <b style="color:#fff">${formTec(x)}</b> · ${fmt(x.sal)}/ano<br>over do time com ele: ${(()=>{const o=overCom(c,x);if(o==null)return '—';const d=o-c.f;return `<b class="${d>=0?'pos':'neg'}">${o.toFixed(1)} (${d>=0?'+':''}${d.toFixed(1)})</b>`})()}</span></div><button type="button" class="btn mini" onclick="contratarTec('${c.id}',${i})">Contratar</button></div>`).join('')}`:''}
  <h3 style="margin:16px 0 4px">🏟️ Estádio</h3><p class="sm" style="margin:0">${nv(c.est||0,3)} <b>${EST_N[c.est||0]}</b> · bilheteria +${(c.est||0)*15}%</p>${(c.est||0)<3?`<p class="sm mut" style="margin:4px 0 0">Próximo: ${EST_N[(c.est||0)+1]} · bilheteria +15% e clube valoriza 5%</p>`:''}${pag('est',custoEst(c))}
- <h3 style="margin:16px 0 4px">🏋️ Centro de treinamento</h3><p class="sm" style="margin:0">${nv(c.ct||0,3)} <b>${CT_N[c.ct||0]}</b> · evolução +${(c.ct||0)*20}%</p>${(c.ct||0)<3?`<p class="sm mut" style="margin:4px 0 0">Próximo: ${CT_N[(c.ct||0)+1]} · jogadores evoluem mais rápido e a base revela joias com mais frequência</p>`:''}${pag('ct',custoCT(c))}`}
+ <h3 style="margin:16px 0 4px">🏋️ Centro de treinamento</h3><p class="sm" style="margin:0">${nv(c.ct||0,3)} <b>${CT_N[c.ct||0]}</b> · evolução +${(c.ct||0)*20}% (profissional)</p>${(c.ct||0)<3?`<p class="sm mut" style="margin:4px 0 0">Próximo: ${CT_N[(c.ct||0)+1]} · jogadores evoluem mais rápido e a base revela joias com mais frequência</p>`:''}${pag('ct',custoCT(c))}
+ <h3 style="margin:16px 0 4px">🌱 Categorias de base</h3><p class="sm" style="margin:0">${nv(c.cfb||0,3)} <b>${CFB_N[c.cfb||0]}</b> · garotos ${(c.cfb||0)?`+${c.cfb} de over ao subir, +${c.cfb} de potencial, evoluem +${15*c.cfb}% e joia mais comum`:'sem bônus'}${(c.cfb||0)>=3?' · 1 garoto a mais por ano':''}</p>
+ ${(c.cfb||0)<3?`<p class="sm mut" style="margin:4px 0 0">Próximo: ${CFB_N[(c.cfb||0)+1]} · ${['','alojamento, campos e preparação física pros garotos','psicólogos, nutrição e scouts','academia de elite: 1 revelação a mais por ano'][(c.cfb||0)+1]}. Bem mais barato que o CT.</p>`:''}${pag('cfb',custoCFB(c))}`}
 /* ============ CATEGORIAS DE BASE ============ */
 const BASE_MAX=15;
 const PEN=[['local','🔎','Peneira local',.002,3,[5,13],.02],['regional','🗺️','Peneira regional',.006,4,[7,16],.05],['nacional','🇧🇷','Peneira nacional',.015,5,[9,19],.09],['inter','🌍','Olheiros internacionais',.04,5,[11,23],.16]];
 const custoPen=(c,f)=>Math.max(5e4,Math.round(receitaBase(c)*f/5e4)*5e4);
-function novoJovem(c,faixa,joiaP){const o=clamp(Math.round(Math.min(64,c.f-rnd(10,18))),38,66),joia=R()<joiaP+.03*(c.ct||0);
+function novoJovem(c,faixa,joiaP){const B=c.cfb||0,o=clamp(Math.round(Math.min(64+B,c.f-rnd(10,18)+B)),38,66+B),joia=R()<joiaP+.01*(c.ct||0)+.015*B;
  const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade:ri(15,18),over:o,base:true};
- p.pot=clamp(o+ri(faixa[0],faixa[1])+2*(c.ct||0)+(joia?ri(8,12):0),o,95);return p}
-function revelarBase(c,log){c.baseJ=c.baseJ||[];const n=ri(1,3),nov=[];for(let k=0;k<n&&c.baseJ.length<BASE_MAX;k++){const p=novoJovem(c,[6,16],.05);c.baseJ.push(p);nov.push(p)}
+ p.pot=clamp(o+ri(faixa[0],faixa[1])+Math.round(.5*(c.ct||0))+B+(joia?ri(8,12):0),o,joia?94:87);return p}
+function revelarBase(c,log){c.baseJ=c.baseJ||[];const n=ri(1,3)+((c.cfb||0)>=3?1:0),nov=[];for(let k=0;k<n&&c.baseJ.length<BASE_MAX;k++){const p=novoJovem(c,[6,16],.05);c.baseJ.push(p);nov.push(p)}
  c.penAno=null;if(nov.length)log(`🌱 Base do ${c.nome}: ${nov.length} garoto${nov.length>1?'s':''} novo${nov.length>1?'s':''} no sub-20 (${nov.map(p=>`${p.nome}, ${p.idade} anos${p.pot>=86?' ⭐ joia':''}`).join('; ')}). Veja na aba Base.`)}
 function fazerPeneira(cid,k){const c=cl(cid),t=PEN.find(x=>x[0]===k);if(!t)return;c.penAno=c.penAno&&c.penAno.ano===s.ano?c.penAno:{ano:s.ano,n:0};
  if(c.penAno.n>=2)return toast('Já foram feitas 2 peneiras nesta temporada.');const x=custoPen(c,t[3]);
@@ -1300,7 +1303,7 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  if(negJ.tent>=3){p.fechado=s.ano;negJ=null;fecharModal();return feito(`🚫 O ${c.nome} encerrou a conversa por ${p.nome}. Só ano que vem.`)}
  negJ.msg=of>=p.pedido*.85?`Chegou perto! O ${c.nome} aceita por ${fmt(p.pedido)}. Já deixei esse valor na oferta.`:`O ${c.nome} recusou: oferta muito baixa. Eles querem ${fmt(p.pedido)}, já deixei esse valor na oferta.`;
  negJ.sug=p.pedido;negJ.buy=b.id;negJ.modo=modo;renderProposta();const sb=document.getElementById('pBuy'),sp=document.getElementById('pPag');if(sb){sb.value=negJ.buy;sb.onchange()}if(sp)sp.value=negJ.modo}
-function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob=[];c.baseJ.forEach(p=>{const g=p.pot-p.over,d=g>0?clamp(Math.round(g*.3*(1+.2*(c.ct||0))+rnd(-1,1.5)),0,g):0;p.idade++;p.over=clamp(p.over+d,38,95);p.dOver=d});
+function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob=[];c.baseJ.forEach(p=>{const g=p.pot-p.over,d=g>0?clamp(Math.round(g*.3*(1+.1*(c.ct||0)+.15*(c.cfb||0))+rnd(-1,1.5)),0,g):0;p.idade++;p.over=clamp(p.over+d,38,95);p.dOver=d});
   c.baseJ=c.baseJ.filter(p=>{if(p.idade>=20){sob.push(p);elenco(c).push(p);return false}return true});if(sob.length){cortar(c);if(c.cota>0)addLog(`⬆️ ${c.nome}: ${sob.map(p=>p.nome).join(', ')} ${sob.length>1?'completaram':'completou'} 20 anos e ${sob.length>1?'subiram':'subiu'} pro profissional.`)}}
  if(!c.elenco)return;const meu=c.cota>=51,tit=titulares(c).set,ant={};
  c.elenco.forEach(p=>{ant[p.id]=[p.over,vj(p)];const q=potDe(p),i=p.idade;let d;
