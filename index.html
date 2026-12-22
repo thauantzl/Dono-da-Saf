@@ -597,7 +597,8 @@ function mataEst(e,pares,fase,res){const nx=[],lin=[];pares.forEach(([a,b])=>{co
   if(h.cota||x.cota)res.push({vivo:{titulo:`${e.nome} · ${fase}`,jogos:[{lg:'',h:h.nome,a:x.nome,gh,gx:ga,ev:narrar(h,x,gh,ga)}],fim:`${pen?'Decisão nos pênaltis: ':''}${w.nome} ${fase==='Final'?'é CAMPEÃO! 🏆':'vai pra final.'}`,ganhou:!!w.cota}});
   if(fase==='Final'){e.camp=w.id;e.vice=l.id}});
  e.hist.push({fase,linhas:lin});return nx}
-function passoEst(e,res){if(e.passo===0){e.fx.forEach(rd=>rd.forEach(([h,a])=>{if(h&&a)jogoEst(e,cl(h),cl(a),res,'1ª fase')}));const o=estOrd(e);e.semis=o.slice(0,4);
+const EST_BL=3;const blEst=(e,k)=>[Math.floor(k*e.fx.length/EST_BL),Math.floor((k+1)*e.fx.length/EST_BL)];
+function passoEst(e,res){if(e.passo===0){e.bl=e.bl||0;const[a0,a1]=blEst(e,e.bl);e.fx.slice(a0,a1).forEach(rd=>rd.forEach(([h,a])=>{if(h&&a)jogoEst(e,cl(h),cl(a),res,'1ª fase')}));e.bl++;if(e.bl<EST_BL)return;const o=estOrd(e);e.semis=o.slice(0,4);
   o.forEach((id,i)=>{const c=cl(id);if(c.cota)res.push({c:c.nome,txt:i<4?`Classificado pra semifinal do ${e.nome} (${i+1}º)!`:`Eliminado na 1ª fase do ${e.nome} (${i+1}º).`,r:i<4?'🏁':'❌'})})}
  else if(e.passo===1){e.fin=mataEst(e,[[e.semis[0],e.semis[3]],[e.semis[1],e.semis[2]]],'Semifinal',res)}
  else if(e.passo===2){mataEst(e,[e.fin],'Final',res);const o=estOrd(e),top=[e.camp,e.vice].concat(e.semis.filter(x=>x!==e.camp&&x!==e.vice));e.ord=top.concat(o.filter(x=>!top.includes(x)))}
@@ -608,15 +609,15 @@ function fimEstaduais(T,res){const E=T.est;T.estFim=1;s.clubes.forEach(c=>{if(c.
   if(c.cota||['SP','RJ','MG','RS'].includes(e.uf))addLog(`🏆 ${c.nome} é campeão do ${e.nome} ${s.ano}!`)});
  s.estUlt={ano:s.ano,c:Object.fromEntries(Object.values(E).map(e=>[e.uf,[e.camp,e.vice]]))}}
 function estAtual(T){return T&&T.est&&!T.estFim?Object.values(T.est).filter(e=>e.cheio&&e.passo<3):[]}
-function jogarEst(){const T=s.temp,l=estAtual(T),res=[],p=l.length?l[0].passo:3;l.forEach(e=>passoEst(e,res));
+function jogarEst(){const T=s.temp,l=estAtual(T),res=[],p=l.length?l[0].passo:3,bl=l.length?l[0].bl||0:0;l.forEach(e=>passoEst(e,res));
  if(!estAtual(T).length)fimEstaduais(T,res);
- showEst(p,res,l);requestAnimationFrame(()=>{render();setTimeout(save,60)})}
+ showEst(p,res,l,bl);requestAnimationFrame(()=>{render();setTimeout(save,60)})}
 function tabEst(e,lim){const o=estOrd(e);return `<table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${o.slice(0,lim||99).map((id,i)=>{const c=cl(id),b=e.tb[id];return `<tr class="lin ${i<4?'liber':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,20)}<span><b>${esc(c.nome)}</b><br><span class="sm mut">${divNome(c)}</span></span></div></td><td class="r"><b>${b.p}</b></td><td class="r">${b.j}</td><td class="r">${b.gp-b.gc>0?'+':''}${b.gp-b.gc}</td></tr>`}).join('')}</table>`}
-function showEst(p,res,l){const fim=s.temp.estFim;res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
+function showEst(p,res,l,bl){const fim=s.temp.estFim;res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
  const meusE=cotas().filter(c=>l.some(e=>e.ids.includes(c.id)));
- openModal(`<h2>Janeiro · Estaduais</h2><p class="sm mut">${ESTP[p]||''} · temporada ${s.ano}${fim?' · o Brasileirão começa em fevereiro':''}</p>${blocoVivo(res)}
+ openModal(`<h2>Janeiro · Estaduais</h2><p class="sm mut">${ESTP[p]||''}${p===0?` · ${['começo','meio','reta final'][bl]} (rodadas ${l.map(e=>{const[a,b]=blEst(e,bl);return a+1+'–'+b}).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')})`:''} · temporada ${s.ano}${fim?' · o Brasileirão começa em fevereiro':''}</p>${blocoVivo(res)}
  ${meusE.map(c=>`<div class="card"><h3 class="row" style="gap:8px;margin:0 0 4px">${escudo(c,26)}<span style="flex:1">${esc(c.nome)}</span></h3>${res.filter(r=>r.c===c.nome).map(r=>`<p class="sm" style="margin:3px 0;display:flex;gap:6px"><span>${r.r}</span><span>${esc(r.txt)}${r.gols&&r.gols.length?` <span class="mut">· ⚽ ${esc([...new Set(r.gols)].map(n=>{const k=r.gols.filter(x=>x===n).length;return k>1?n+' '+k+'x':n}).join(', '))}</span>`:''}</span></p>`).join('')}</div>`).join('')}
- ${p===0?l.map(e=>`<p class="sm" style="margin:12px 0 4px"><b>${esc(e.nome)}</b> · 4 primeiros vão pra semifinal</p>${tabEst(e)}`).join(''):''}
+ ${p===0?l.map(e=>`<p class="sm" style="margin:12px 0 4px"><b>${esc(e.nome)}</b> · ${e.bl<EST_BL?`rodada ${blEst(e,e.bl-1)[1]} de ${e.fx.length} · `:''}4 primeiros vão pra semifinal</p>${tabEst(e)}`).join(''):''}
  ${fim?`<details class="card sm"><summary><b>🏆 Campeões estaduais ${s.ano}</b></summary><div style="margin-top:6px">${Object.values(s.temp.est).sort((a,b)=>a.uf.localeCompare(b.uf)).map(e=>`${e.uf} · ${esc(UFN[e.uf])}: <b>${esc(cl(e.camp).nome)}</b>`).join('<br>')}</div></details>`:''}
  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="fecharModal()">Continuar</button></div>`)}
 let filtroUF=null;
@@ -1050,7 +1051,7 @@ function showReport(r){const vv=blocoVivo(r.res||[]);const fl=l=>`<tr><td>${esc(
 /* ---------- telas ---------- */
 function render(){const app=document.getElementById('app');document.getElementById('bottom').style.display=s?'block':'none';
  if(s){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,b=document.getElementById('btnAno');b.innerHTML=T?(()=>{const f=proxFim(T),n=f-T.rodada,sm=x=>`<small style="display:block;font-size:12px;font-weight:600">${x}</small>`;
-  {const le=estAtual(T);if(le.length){const p=le[0].passo,meu=le.filter(e=>p===0||e.ids.length&&(p===1?e.semis:e.fin||[]).some(id=>cl(id).cota>0));return p===0?`🏆 ESTADUAIS · JANEIRO ${sm(`${le.map(e=>UFN[e.uf]).join(', ')} · 1ª fase`)}`:`⚔️ ${p===1?'SEMIFINAIS':'FINAIS'} DOS ESTADUAIS ${sm(meu.length?`${meu.map(e=>UFN[e.uf]).join(', ')} · com seu clube`:'seus clubes já caíram · fecha os estaduais')}`}}
+  {const le=estAtual(T);if(le.length){const p=le[0].passo,meu=le.filter(e=>p===0||e.ids.length&&(p===1?e.semis:e.fin||[]).some(id=>cl(id).cota>0));return p===0?`🏆 ESTADUAIS · JANEIRO ${sm(`${le.map(e=>UFN[e.uf]).join(', ')} · 1ª fase, rodadas ${le.map(e=>{const[a,b]=blEst(e,e.bl||0);return a+1+'–'+b}).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')}`)}`:`⚔️ ${p===1?'SEMIFINAIS':'FINAIS'} DOS ESTADUAIS ${sm(meu.length?`${meu.map(e=>UFN[e.uf]).join(', ')} · com seu clube`:'seus clubes já caíram · fecha os estaduais')}`}}
   if(emQuad(T)){const qr=T.rodada-T.jogos.C.length+1;return `+1 RODADA ${sm(`quadrangular da Série C · jogo ${qr} de 6`)}`}
   if(f>=T.total&&n>1&&acabouPraMim(T))return `⏩ PULAR PRO FIM ${sm('seus clubes já terminaram · fecha a temporada '+s.ano)}`;
   if(f>=T.total)return `${n>1?`ÚLTIMAS ${n} RODADAS`:'ÚLTIMA RODADA'} ${sm('fecha a temporada '+s.ano)}`;
