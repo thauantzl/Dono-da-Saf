@@ -438,7 +438,7 @@ function simularAno(evMsg){
   if(pr)det.push(['🏆 Premiações',pr]);
   if(c.premCopa)det.push(['🏆 Copas (premiação por fase)',c.premCopa]);c.premCopa=0;if(c.premEst)det.push(['🏆 Estadual (cota e premiação)',c.premEst]);c.premEst=0;
   if(c.vendasAno)det.push(['💸 Venda de jogadores',c.vendasAno]);c.vendasAno=0;
-  det.push(['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços)',-c.comprasAno]);c.comprasAno=0;if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
+  det.push(['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços e parcelas)',-c.comprasAno]);c.comprasAno=0;cobrarParcelas(c);if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
   c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0);c.lucroUlt=l;
   const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);
   if(c.cota<51)dist=Math.round(recBruta*PART_REC); /* sócio: recebe % da receita, mesmo se o clube der prejuízo */
@@ -1503,7 +1503,7 @@ function renderProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  <label class="f"><span>Vai jogar em qual clube seu?</span><select id="pBuy" onchange="document.getElementById('pInt').innerHTML=intTxt(elenco(cl(negJ.cid)).find(x=>x.id===negJ.jid),cl(negJ.cid),cl(this.value),negJ.extra)">${compr.map(x=>`<option value="${x.id}">${esc(x.nome)} (over ${x.f.toFixed(1)})</option>`).join('')}</select></label>
  <p class="sm" id="pInt" style="margin:6px 0">${compr[0]?intTxt(p,c,compr[0],negJ.extra):''}</p>
  <label class="f"><span>Sua oferta ao clube (R$)</span><input id="pVal" inputmode="numeric" value="${negJ.sug||v}"></label>
- <label class="f"><span>Quem paga?</span><select id="pPag"><option value="clube">O clube que contrata · despesa (pode virar dívida)</option><option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>
+ <label class="f"><span>Quem paga?</span><select id="pPag"><option value="clube">O clube que contrata · à vista (despesa)</option>${[2,3,4].map(n=>`<option value="clube${n}">O clube que contrata · em ${n}x (+${(n-1)*5}%), 1 por temporada</option>`).join('')}<option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>
  <div class="btns">${[.8,1,1.2,1.5].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('pVal').value=${Math.round(v*m)}">${fmt(v*m)}</button>`).join('')}</div>
 
  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="enviarProposta()">Enviar proposta</button><button type="button" class="btn sec" onclick="abrirClube('${c.id}')">Voltar</button></div>`)}
@@ -1513,7 +1513,7 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  const I=interesse(p,c,b);
  const lv=Math.round(vj(p)*luvasPct(I.v)/1e5)*1e5,tot=of+lv;
  if(modo==='eu'&&tot>s.dinheiro)return toast('Dinheiro insuficiente'+(lv?` (oferta + luvas de ${fmt(lv)}).`:'.'));if(false)return toast(`O ${b.nome} só pode gastar mais ${fmt(orcLivre(b))} nesta temporada${lv?` (oferta + luvas de ${fmt(lv)})`:''}.`);
- if(of>=p.pedido){pagar(b,tot,modo);c.elenco=c.elenco.filter(x=>x!==p);
+ if(of>=p.pedido){pagar(b,tot,modo,`${p.nome} (do ${c.nome})`,p.id);c.elenco=c.elenco.filter(x=>x!==p);
   const perda=clamp((p.over-c.f+6)*.12,.2,2),ganho=clamp((p.over-b.f)*.15,.1,3),a=b.f;
   c.f=Math.round((c.f-perda)*10)/10;
   elenco(b).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:tot});cortar(b);syncF(b);
@@ -1540,7 +1540,7 @@ function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob
   if(d)c.elenco.forEach(p=>{p.over=clamp(p.over+d,40,97);if(p.pot<p.over)p.pot=p.over;if(d<0&&p.pot>p.over+2)p.pot=Math.max(p.over,p.pot+d)})}
  if(meu)syncF(c);else c.bonus=clamp(c.f-xi(c),-8,8)})}
 function venderJog(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const parte=Math.round(o.v*c.cota/100);
- c.vendasAno=(c.vendasAno||0)+o.v;recVenda(o.nome,c.nome,o.v);if(c.elenco&&o.jid){c.elenco=c.elenco.filter(x=>x.id!==o.jid);syncF(c)}else c.f=Math.round((c.f-o.perda)*10)/10;c.ofertas=c.ofertas.filter(x=>x!==o);
+ c.vendasAno=(c.vendasAno||0)+o.v;recVenda(o.nome,c.nome,o.v);const qp=o.jid?quitarParcelaJog(c,o.jid):0;if(qp)toast(`📅 Parcelas restantes de ${o.nome} (${fmt(qp)}) foram quitadas com a venda.`);if(c.elenco&&o.jid){c.elenco=c.elenco.filter(x=>x.id!==o.jid);syncF(c)}else c.f=Math.round((c.f-o.perda)*10)/10;c.ofertas=c.ofertas.filter(x=>x!==o);
  feito(`💸 ${c.nome} vendeu ${o.nome} ao ${o.comp}${o.pais?` (${o.pais})`:''} por ${fmt(o.v)}. Entra na receita do clube no fim da temporada.`)}
 /* contraproposta: uma por oferta. Até ~5% acima quase sempre aceita; quanto mais alto, menor a chance; pedir demais pode fazer o clube desistir */
 function contraProp(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const v=o.v;
@@ -1737,7 +1737,8 @@ function finAtual(c){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,fr=T?clamp(T
  const uni=[...(c.premCopa?[['🏆 Copas (premiação por fase)',c.premCopa]]:[]),...(c.premEst?[['🏆 Estadual (cota e premiação)',c.premEst]]:[]),...(c.vendasAno?[['💸 Venda de jogadores',c.vendasAno]]:[]),...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[])].map(([n,v])=>[n,v,v]);
  return{fr,T,l:rec.concat(fix,uni).map(([n,v,a])=>[n,Math.round(v),Math.round(a)])}}
 let finVer={};
-function quadroFin(c){const temAt=s.temp&&s.temp.ano===s.ano,ver=finVer[c.id]||(temAt?'atual':'ult');
+function quadroFin(c){return quadroFinA(c)+quadroParcelas(c)}
+function quadroFinA(c){const temAt=s.temp&&s.temp.ano===s.ano,ver=finVer[c.id]||(temAt?'atual':'ult');
  const seg=temAt?`<div class="seg" style="margin-top:10px"><button type="button" class="${ver==='atual'?'on':''}" onclick="finVer['${c.id}']='atual';render()">📅 Temporada ${s.ano}</button><button type="button" class="${ver==='ult'?'on':''}" onclick="finVer['${c.id}']='ult';render()">📋 Ano passado</button></div>`:'';
  if(ver==='atual'&&temAt){const F=finAtual(c),rec=F.l.filter(x=>x[1]>0),des=F.l.filter(x=>x[1]<0),tr=rec.reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0),l=tr+td,prev=F.l.reduce((a,x)=>a+x[2],0);
   const ln=([n,v])=>`<tr><td>${n}</td><td class="r ${v<0?'neg':'pos'}">${v<0?'':'+'}${fmt(v)}</td></tr>`;
@@ -1899,8 +1900,16 @@ const custoOver=c=>c.liga==='BR'?CUSTO_DIV[c.div]:CUSTO_DIV.INT;
 /* orçamento de contratações do clube por temporada: 50% da receita base. O que o clube paga entra como despesa no fim do ano; acima disso, sai do caixa do dono */
 const orcamento=c=>Math.round(receitaBase(c)*.6/1e5)*1e5;
 const orcLivre=c=>Infinity; /* sem limite de gastos: se o clube gastar demais, o prejuízo vira dívida */
-function selPag(c,id){return `<label class="f"><span>Quem paga?</span><select id="${id||'pPag'}"><option value="clube">${esc(c.nome)} paga · despesa do clube (pode virar dívida)</option><option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>`}
-function pagar(c,x,modo){if(modo==='clube'){if(x>orcLivre(c)){toast(`O ${c.nome} só pode gastar mais ${fmt(orcLivre(c))} nesta temporada. Pague com seu caixa.`);return false}c.comprasAno=(c.comprasAno||0)+x;return true}
+function selPag(c,id){return `<label class="f"><span>Quem paga?</span><select id="${id||'pPag'}"><option value="clube">${esc(c.nome)} paga à vista · despesa do clube</option>${[2,3,4].map(n=>`<option value="clube${n}">${esc(c.nome)} paga em ${n}x (+${(n-1)*5}%) · 1 parcela por temporada</option>`).join('')}<option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>`}
+/* parcelas das contratações: a 1ª entra como despesa este ano, as outras nas próximas temporadas */
+function parcelar(c,x,n,desc,jid){const tot=Math.round(x*(1+.05*(n-1))/1e5)*1e5,pc=Math.round(tot/n/1e5)*1e5;c.comprasAno=(c.comprasAno||0)+pc;
+ c.parcelas=(c.parcelas||[]).concat([{desc,jid:jid||null,v:pc,falta:n-1,tot}]);return{tot,pc}}
+const parcelasFalta=c=>(c.parcelas||[]).reduce((a,p)=>a+p.v*p.falta,0);
+function cobrarParcelas(c){(c.parcelas||[]).forEach(p=>{if(p.falta>0){c.comprasAno=(c.comprasAno||0)+p.v;p.falta--}});c.parcelas=(c.parcelas||[]).filter(p=>p.falta>0)}
+function quitarParcelaJog(c,jid){const p=(c.parcelas||[]).find(x=>x.jid===jid&&x.falta>0);if(!p)return 0;const r=p.v*p.falta;c.comprasAno=(c.comprasAno||0)+r;c.parcelas=c.parcelas.filter(x=>x!==p);return r}
+function quadroParcelas(c){const l=(c.parcelas||[]).filter(p=>p.falta>0);if(!l.length)return '';
+ return `<h3 style="margin:16px 0 4px">📅 Parcelas a pagar</h3><p class="sm mut" style="margin:0 0 4px">Entram como despesa do clube, uma por temporada. Total que falta: <b class="neg">${fmt(parcelasFalta(c))}</b></p>${l.map(p=>`<p class="sm" style="margin:3px 0">${esc(p.desc)} · ${p.falta}x de <b>${fmt(p.v)}</b> <span class="mut">(total ${fmt(p.tot)})</span></p>`).join('')}`}
+function pagar(c,x,modo,desc,jid){if(/^clube\d$/.test(modo)){const n=+modo.slice(5);parcelar(c,x,n,desc||'Contratação',jid);return true}if(modo==='clube'){if(x>orcLivre(c)){toast(`O ${c.nome} só pode gastar mais ${fmt(orcLivre(c))} nesta temporada. Pague com seu caixa.`);return false}c.comprasAno=(c.comprasAno||0)+x;return true}
  if(s.dinheiro<x){toast('Dinheiro insuficiente no seu caixa.');return false}s.dinheiro-=x;c.investido+=x;c.inv=true;return true}
 /* empresários: oferecem jogadores livres no mercado, renovam a cada bloco de rodadas */
 const EMPRES=['Giuliano Bertolucci','André Cury','Carlos Leite','Wagner Ribeiro','Eduardo Uram','Kia Joorabchian','Paulo Pitombo','Marcelo Robalinho','Fernando Garcia','Rodrigo Lima'];
@@ -1924,9 +1933,9 @@ function abrirEmp2(cid){const c=cl(cid),jan=janelaAberta();elenco(c);const l=lis
   <button type="button" class="btn mini" ${jan?'':'disabled'} onclick="contratarEmp('${c.id}','${p.id}')">${jan?'Contratar':'🔒'}</button></div>`}).join(''):'<p class="sm mut">Ninguém novo por enquanto. Volte depois do próximo bloco de rodadas.</p>'}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
 function contratarEmp(cid,jid){if(!checaJanela())return;const c=cl(cid),p=listaEmp(c).find(x=>x.id===jid);if(!p)return;const modo=document.getElementById('ePag').value;
- if(!pagar(c,p.preco,modo))return;c.emp.l=c.emp.l.filter(x=>x!==p);const a=c.f;
+ if(!pagar(c,p.preco,modo,`${p.nome} (empresário)`,p.id))return;c.emp.l=c.emp.l.filter(x=>x!==p);const a=c.f;
  elenco(c).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:p.pot,custo:p.preco});cortar(c);syncF(c);
- feito(`✍️ ${c.nome} contratou ${p.nome} (${p.pos}, over ${p.over}) por ${fmt(p.preco)}${modo==='clube'?' (despesa do clube)':' (do seu caixa)'}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
+ feito(`✍️ ${c.nome} contratou ${p.nome} (${p.pos}, over ${p.over}) por ${fmt(p.preco)}${modo==='clube'?' (despesa do clube)':modo.startsWith('clube')?` em ${modo.slice(5)}x (despesa do clube, uma parcela por temporada)`:' (do seu caixa)'}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
 const custoRef=(c,d)=>Math.round(Math.max(0,Math.min(d,97-c.f))*custoOver(c));
 let rankF='global',rankN=50;
 /* grupos donos de clubes (participações aproximadas, 2026). Se você comprar cotas de um clube, a parte deles diminui na mesma proporção */
