@@ -331,7 +331,8 @@ const estrelas=p=>{const q=potDe(p),n=q>=88?5:q>=82?4:q>=76?3:q>=70?2:1;return `
 const divNome=c=>c.liga==='BR'?(c.div==='E'?'Sem divisão':'Série '+c.div):c.liga;
 const cotas=()=>s.clubes.filter(c=>c.cota>0);
 const meus=()=>s.clubes.filter(c=>c.cota>=51);
-const patrimonio=()=>s.dinheiro+cotas().reduce((a,c)=>a+liquido(c)*c.cota/100,0);
+const patrimonio=()=>s.dinheiro-dividaGrupo()+cotas().reduce((a,c)=>a+liquido(c)*c.cota/100,0);
+const dividaGrupo=()=>(s.emp||[]).reduce((a,e)=>a+e.saldo,0);
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){}}
 function load(){try{const t=localStorage.getItem(SAVE);if(t){s=JSON.parse(t);migrar();completar()}}catch(e){s=null}}
 function completar(){cotas().forEach(c=>{if(c.valorCompra==null)c.valorCompra=c.pago>0?Math.round(c.pago/(c.cota/100)+(c.divida||0)):valor(c)});
@@ -448,12 +449,13 @@ function simularAno(evMsg){
  meus().forEach(c=>gerarOfertas(c,log));
  movimentaGrupos(log);
  s.fin.push({ano:s.ano,res:rep.total,pat:patrimonio()});
+ /* empréstimos do grupo: juros do ano e vencimento */
+ processaEmprestimos(log);
  /* empresa com caixa negativo 3 temporadas seguidas vai à falência e perde tudo */
  if(s.dinheiro<0){s.negSeq=(s.negSeq||0)+1;
   if(s.negSeq===1)log(`⚠️ ${s.nome} terminou a temporada com caixa negativo (${fmt(s.dinheiro)}). Com 3 temporadas seguidas assim, a empresa vai à falência.`);
   if(s.negSeq===2)log(`🚨 2ª temporada seguida com caixa negativo! Se terminar a próxima no vermelho, ${s.nome} vai à falência e perde todos os clubes.`);
-  if(s.negSeq>=3){const l=cotas(),pat=patrimonio();l.forEach(c=>{const a=socios(c).find(x=>x.tipo==='assoc');if(a)a.pct+=c.cota;c.cota=0;c.pago=0;c.investido=0;c.recebido=0;c.anoCompra=null;c.ofertas=[];c.autoPag=0});
-   s.falido={ano:s.ano,clubes:l.map(c=>c.nome),pat,caixa:s.dinheiro};s.dinheiro=0;log(`💀 FALÊNCIA: ${s.nome} fechou 3 temporadas seguidas com caixa negativo. A Justiça tomou ${l.length?l.map(c=>c.nome).join(', '):'tudo'} e a empresa ficou sem nada.`)}}
+  if(s.negSeq>=3&&!s.falido)quebrar(log,`${s.nome} fechou 3 temporadas seguidas com caixa negativo`)}
  else s.negSeq=0;
  rep.valz=cotas().map(c=>{const a=vIni[c.id]||valor(c),b=valor(c);c.valorTempAnt=a;c.valorTempFim=b;c.vh=(c.vh||[{ano:c.anoCompra||s.ano,v:c.valorCompra||a}]).concat([{ano:s.ano+1,v:b}]).slice(-12);return{c:c.nome,a,b}});
  rep.premios=premiosTemporada(log);
@@ -1022,6 +1024,29 @@ function ofertasEuropa(res){if(!janelaAberta())return;meus().forEach(c=>{let n=0
   const t=`🇪🇺 ${p.nome} (${p.idade} anos, over ${p.over}) recebeu proposta do ${b.nome} (${fmt(v)}) e pede pra ser vendido!`;res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:t,r:'🇪🇺'});addLog(`${c.nome}: ${t}`)})})}
 function segurarJoia(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const p=elenco(c).find(x=>x.id===o.jid);if(!p)return;const x=Math.round(vj(p)*.08/1e5)*1e5;
  confirmar(`Segurar <b>${esc(p.nome)}</b> com aumento de salário e luvas?<br>Custa <b>${fmt(x)}</b> (despesa do clube). Ele fica feliz e não pede pra sair até o fim da temporada.`,()=>{c.obrasAno=(c.obrasAno||0)+x;p.feliz=s.ano;p.insat=0;c.ofertas=c.ofertas.filter(y=>y!==o);fecharModal();feito(`🤝 ${p.nome} ganhou aumento (${fmt(x)}) e fica no ${c.nome}.`)})}
+
+/* ============ EMPRÉSTIMOS DO GRUPO ============ */
+function quebrar(log,motivo){const l=cotas(),pat=patrimonio();l.forEach(c=>{const a=socios(c).find(x=>x.tipo==='assoc');if(a)a.pct+=c.cota;c.cota=0;c.pago=0;c.investido=0;c.recebido=0;c.anoCompra=null;c.ofertas=[];c.autoPag=0});
+ s.falido={ano:s.ano,clubes:l.map(c=>c.nome),pat,caixa:s.dinheiro};s.dinheiro=0;s.emp=[];log(`💀 FALÊNCIA: ${motivo}. A Justiça tomou ${l.length?l.map(c=>c.nome).join(', '):'tudo'} e a empresa ficou sem nada.`)}
+const BANCOS=[{id:'aureo',nome:'Banco Áureo',ic:'🏦',taxa:.10,anos:3,lim:.35,txt:'Juros baixos, mas pouco dinheiro e prazo curto.'},{id:'nexus',nome:'Nexus Capital',ic:'💼',taxa:.14,anos:5,lim:.5,txt:'Fundo de investimento: mais dinheiro e mais prazo.'},{id:'gulf',nome:'Crédito Rápido Gulf',ic:'⚡',taxa:.24,anos:2,lim:.8,txt:'Libera muito e na hora, mas os juros são pesados.'}];
+const limiteEmp=b=>Math.max(20e6,Math.round((patrimonio()+dividaGrupo())*b.lim/1e6)*1e6)-dividaGrupo();
+function pedirEmprestimo(){if(s.falido)return;openModal(`<h2>🏦 Pegar empréstimo</h2><p class="sm">O dinheiro entra no caixa do grupo na hora. Todo fim de temporada os juros somam no saldo. No vencimento, o banco cobra tudo do caixa: <b class="neg">se não tiver dinheiro, ele executa as garantias e o grupo quebra.</b></p>
+ ${BANCOS.map(b=>{const L=limiteEmp(b);return `<div class="card"><h3 style="margin:0">${b.ic} ${b.nome}</h3><p class="sm mut" style="margin:2px 0 6px">${b.txt}<br><b style="color:#fff">${Math.round(b.taxa*100)}% ao ano</b> · prazo de ${b.anos} temporadas · libera até <b class="pos">${fmt(Math.max(0,L))}</b></p>
+  ${L>0?`<div class="chips">${[.25,.5,1].map(f=>`<button type="button" class="chip" onclick="tomarEmp('${b.id}',${Math.round(L*f/1e6)*1e6})">${fmt(Math.round(L*f/1e6)*1e6)}</button>`).join('')}</div>`:'<p class="sm neg" style="margin:0">Limite esgotado.</p>'}</div>`}).join('')}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
+function tomarEmp(id,v){const b=BANCOS.find(x=>x.id===id);if(!b||v<=0||v>limiteEmp(b))return;const fim=s.ano+b.anos-1,devido=Math.round(v*Math.pow(1+b.taxa,b.anos));
+ confirmar(`Pegar <b>${fmt(v)}</b> com o ${b.nome}?<br>${Math.round(b.taxa*100)}% ao ano · vence no fim de <b>${fim}</b>.<br>Se não amortizar nada, você vai dever <b class="neg">${fmt(devido)}</b> no vencimento.<br><span class="sm neg">Sem dinheiro no caixa no vencimento = falência.</span>`,()=>{
+  s.emp=s.emp||[];s.emp.push({id:'e'+Math.random().toString(36).slice(2,7),banco:b.nome,ic:b.ic,taxa:b.taxa,v,saldo:v,ini:s.ano,fim});s.dinheiro+=v;fecharModal();feito(`${b.ic} ${b.nome} liberou ${fmt(v)}. Vence no fim de ${fim}.`)})}
+function amortizar(id,f){const e=(s.emp||[]).find(x=>x.id===id);if(!e)return;const x=Math.min(e.saldo,Math.round(e.saldo*f));if(s.dinheiro<x)return toast('Dinheiro insuficiente no caixa.');
+ s.dinheiro-=x;e.saldo-=x;if(e.saldo<1e4){s.emp=s.emp.filter(y=>y!==e);feito(`✅ Empréstimo com ${e.banco} quitado!`)}else feito(`💸 Você pagou ${fmt(x)} ao ${e.banco}. Falta ${fmt(e.saldo)}.`)}
+function processaEmprestimos(log){(s.emp||[]).slice().forEach(e=>{if(s.falido)return;const j=Math.round(e.saldo*e.taxa);e.saldo+=j;
+  if(s.ano>=e.fim){if(s.dinheiro>=e.saldo){s.dinheiro-=e.saldo;log(`🏦 Empréstimo com ${e.banco} venceu e foi pago: ${fmt(e.saldo)} saíram do caixa.`);s.emp=s.emp.filter(y=>y!==e)}
+   else quebrar(log,`${s.nome} não pagou o empréstimo de ${fmt(e.saldo)} com o ${e.banco} no vencimento (caixa: ${fmt(s.dinheiro)}). O banco executou as garantias`)}
+  else log(`🏦 Juros do empréstimo (${e.banco}): +${fmt(j)}. Saldo devedor: ${fmt(e.saldo)}, vence no fim de ${e.fim}.`)})}
+function quadroEmprestimos(){if(!s||s.falido)return '';const l=s.emp||[];
+ return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏦 Empréstimos do grupo</h3><button type="button" class="btn mini" onclick="pedirEmprestimo()">Pegar</button></div>
+ ${l.length?l.map(e=>{const falta=e.fim-s.ano+1,cobre=s.dinheiro>=e.saldo*(1+e.taxa);return `<div class="item"><div class="tx"><b>${e.ic} ${esc(e.banco)}</b><span class="sm mut">Deve <b class="neg">${fmt(e.saldo)}</b> · ${Math.round(e.taxa*100)}% ao ano<br>${falta<=1?'<b class="neg">⚠️ vence no fim DESTA temporada</b>':`vence no fim de ${e.fim} (${falta} temporadas)`}${falta<=1&&!cobre?' · <b class="neg">caixa não cobre!</b>':''}</span></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="amortizar('${e.id}',1)">Quitar</button><button type="button" class="btn sec mini" onclick="amortizar('${e.id}',.5)">Pagar 50%</button></div></div>`}).join(''):'<p class="sm mut" style="margin:6px 0 0">Nenhum empréstimo. Precisa de dinheiro pra comprar um clube? Bancos emprestam, mas cobram juros, e se não pagar no prazo o grupo quebra.</p>'}</div>`}
 /* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
 const SLOTS_K='donoSAF_slots';let DBp=null;
 function db(){return DBp=DBp||new Promise((ok,er)=>{const r=indexedDB.open('donoSAF',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
@@ -1543,7 +1568,7 @@ function quadroFin0(c){const real=c.det&&c.lucroUlt!==null,d=real?c.det:previsao
  ${c.comprasAno&&real?`<p class="sm" style="margin:6px 0 0">🧾 Contratações nesta temporada: <b class="neg">−${fmt(c.comprasAno)}</b> (entram como despesa no fim da temporada)</p>`:''}
  <p class="sm mut" style="margin:4px 0 0">${real?'':'Previsão pra quem termina no meio da tabela. '}</p>`}
 function irTab(k){if(k==='brasil'&&tab!=='brasil'){const m=cotas().filter(c=>c.liga==='BR').sort((a,b)=>b.cota-a.cota)[0];if(m)filtro=(s.clubes.some(c=>c.tb&&c.liga==='BR')?m.divUlt:m.div)||m.div}tab=k;render();window.scrollTo(0,0);const ap=document.getElementById('app');ap.classList.remove('troca');void ap.offsetWidth;ap.classList.add('troca');setTimeout(()=>ap.classList.remove('troca'),400)}
-function tMeus(){return quadroDesafio()+tMeus0()}
+function tMeus(){return quadroDesafio()+quadroEmprestimos()+tMeus0()}
 function tMeus0(){const l=cotas().sort((a,b)=>b.cota-a.cota||valor(b)-valor(a));
  const ex=s.clubes.filter(c=>!c.cota&&c.socios&&c.socios.some(h=>h.tipo!=='assoc'&&h.pct>0)&&(c.vendidoEm===s.ano||c.revOf===s.ano));
  const exH=ex.length?`<div class="sec-t">Oportunidade: recomprar</div><div class="card"><p class="sm mut" style="margin:0 0 6px">Os fundos que compraram suas cotas aceitam revender (mais caro). A oferta vale só nesta temporada.</p>${ex.map(c=>`<div class="row">${escudo(c,26)}<b>${esc(c.nome)}</b><span class="pill">${divNome(c)}</span></div>${blocoSocios(c)}`).join('')}</div>`:'';
