@@ -774,6 +774,18 @@ function passarAno(){if(!s)return;
 function escolher(i){if(!evAtual)return;const {e,v}=evAtual;evAtual=null;concluir(e.op[i].fx(v))}
 function concluir(msg){s.evMsg=msg;fecharModal();save();render();if(msg)toast(msg)}
 
+
+/* ============ SOM DOS BOTÕES (suave, gerado na hora, sem arquivo) ============ */
+let AC=null,somUlt=0;
+const somOn=()=>{try{return localStorage.getItem('donoSAF_som')!=='0'}catch(e){return true}};
+function togSom(){try{localStorage.setItem('donoSAF_som',somOn()?'0':'1')}catch(e){}render();if(somOn())tocar('tap')}
+function tocar(tipo){if(!somOn())return;const agora=performance.now();if(agora-somUlt<70)return;somUlt=agora;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+  const t0=AC.currentTime,notas=tipo==='play'?[[523,0],[784,.07]]:tipo==='ok'?[[660,0],[880,.08],[1047,.16]]:[[560*(1+(Math.random()-.5)*.06),0]];
+  notas.forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type='sine';o.frequency.setValueAtTime(f,t0+d);o.frequency.exponentialRampToValueAtTime(f*.82,t0+d+.09);
+   fl.type='lowpass';fl.frequency.value=2200;const v=tipo==='tap'?.045:.05;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(v,t0+d+.006);g.gain.exponentialRampToValueAtTime(.0001,t0+d+(tipo==='tap'?.09:.22));
+   o.connect(fl);fl.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+.25)})}catch(e){}}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button,.chip,.tab,.tx[onclick],tr[onclick]');if(!b||b.disabled)return;tocar(b.id==='btnAno'?'play':'tap')},{passive:true});
 /* ============ ESCUDOS (cores dos clubes) ============ */
 const CORES={'Flamengo':['#c8102e','#111'],'Palmeiras':['#006437','#fff'],'Botafogo':['#111','#fff'],'São Paulo':['#fff','#c8102e'],'Corinthians':['#fff','#111'],'Atlético-MG':['#111','#fff'],'Cruzeiro':['#1d4ed8','#fff'],'Fluminense':['#7a1f3d','#0f766e'],'Internacional':['#c8102e','#fff'],'Athletico-PR':['#c8102e','#111'],'Grêmio':['#38a3e0','#111'],'Bahia':['#1d4ed8','#c8102e'],'Bragantino':['#fff','#c8102e'],'Vasco':['#111','#fff'],'Santos':['#fff','#111'],'Vitória':['#c8102e','#111'],'Fortaleza':['#1d4ed8','#c8102e'],'Sport':['#c8102e','#111'],'Juventude':['#15803d','#fff'],'Ceará':['#111','#fff'],
  'Coritiba':['#15803d','#fff'],'Náutico':['#c8102e','#fff'],'Remo':['#1e3a8a','#fff'],'Paysandu':['#38bdf8','#fff'],'Goiás':['#15803d','#fff'],'Chapecoense':['#15803d','#fff'],'Santa Cruz':['#111','#c8102e'],'Guarani':['#15803d','#fff'],'Ponte Preta':['#111','#fff'],'América-MG':['#15803d','#111'],'Mirassol':['#facc15','#15803d'],'Cuiabá':['#15803d','#facc15'],'Criciúma':['#facc15','#111'],'Atlético-GO':['#c8102e','#111'],
@@ -1102,8 +1114,9 @@ function render(){const app=document.getElementById('app');document.getElementBy
    ${s?`<button type="button" class="btn" onclick="tela='jogo';render()">▶️ Continuar<small>${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}${s.falido?' · falido':''}</small></button>`:''}
    <button type="button" class="btn ${s?'sec':''}" onclick="${s?`confirmar('Começar um jogo novo? <b>O jogo atual será apagado.</b>',()=>{s=null;try{localStorage.removeItem(SAVE)}catch(e){}fecharModal();tela='novo';render()})`:`tela='novo';render()`}">🆕 Novo jogo</button>
    <button type="button" class="btn sec" onclick="tela='regras';render()">📖 Como jogar</button>
+   <button type="button" class="btn sec" onclick="togSom()">${somOn()?'🔊 Som dos botões: ligado':'🔇 Som dos botões: desligado'}</button>
    ${NO_SITE?'<button type="button" class="btn sec" onclick="voltarSite()">🏠 Voltar ao site</button>':''}</div>
-   <p class="sm mut" style="text-align:center;margin-top:14px">Séries A, B, C e D · 7 ligas de fora · copas · ~240 clubes</p>`;return}
+   <p class="sm mut" style="text-align:center;margin-top:14px">Séries A a D, sem divisão e estaduais · 7 ligas de fora · copas · ~370 clubes</p>`;return}
  if(s.falido){document.getElementById('bottom').style.display='none';const f=s.falido;
   app.innerHTML=`<div class="hero"><div style="font-size:58px;line-height:1">💀</div><h1>Falência</h1><p class="mut">${esc(s.nome)} terminou 3 temporadas seguidas com caixa negativo (a última em ${f.ano}).</p></div>
   <div class="card"><p class="sm">A Justiça tomou ${f.clubes.length?`<b>${f.clubes.map(esc).join(', ')}</b>`:'tudo'} e a empresa ficou sem nada.</p>
