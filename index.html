@@ -359,9 +359,9 @@ function simularAno(evMsg){
   const mA=masterAtivo(c),mv=mA?mA.v:(c.cota<51?valorMaster(c):0);
   const det=[['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mv?[[`👕 Patrocínio máster${mA?' ('+mA.marca+')':''}`,mv]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))],['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]];
   if(pr)det.push(['🏆 Premiações',pr]);
-  if(c.premCopa)det.push(['🏆 Copas (premiação por fase)',c.premCopa]);c.premCopa=0;if(c.premEst)det.push(['🏆 Título estadual',c.premEst]);c.premEst=0;
+  if(c.premCopa)det.push(['🏆 Copas (premiação por fase)',c.premCopa]);c.premCopa=0;if(c.premEst)det.push(['🏆 Estadual (cota e premiação)',c.premEst]);c.premEst=0;
   if(c.vendasAno)det.push(['💸 Venda de jogadores',c.vendasAno]);c.vendasAno=0;
-  det.push(['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços)',-c.comprasAno]);c.comprasAno=0;if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e multas',-c.obrasAno]);c.obrasAno=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
+  det.push(['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços)',-c.comprasAno]);c.comprasAno=0;if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
   c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0);c.lucroUlt=l;
   const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);
   if(c.cota<51)dist=Math.round(recBruta*PART_REC); /* sócio: recebe % da receita, mesmo se o clube der prejuízo */
@@ -548,7 +548,7 @@ function quadroConq(){s.conq=s.conq||{};const n=Object.keys(s.conq).length,r=s.r
 /* ---------- decisões do ano ---------- */
 const EVENTOS=[
 {id:'crise',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`O elenco do ${cl(id).nome} está insatisfeito com salários atrasados e ameaça greve.`,op:[
- {t:'Pagar os atrasados',fx:id=>{const c=cl(id),v=Math.round(receitaBase(c)*.05);s.dinheiro-=v;c.bonus=(c.bonus||0)+.5;syncF(c);return`Você pagou ${fmt(v)} e o elenco abraçou o projeto.`}},
+ {t:'Pagar os atrasados',fx:id=>{const c=cl(id),v=Math.round(receitaBase(c)*.05);c.obrasAno=(c.obrasAno||0)+v;c.bonus=(c.bonus||0)+.5;syncF(c);return`O ${c.nome} pagou ${fmt(v)} de atrasados (entra nas despesas do clube) e o elenco abraçou o projeto.`}},
  {t:'Deixar rolar',fx:id=>{const c=cl(id);c.bonus=(c.bonus||0)-2.5;syncF(c);return`O ${cl(id).nome} jogou de cara fechada e perdeu rendimento.`}}]},
 {id:'camisa',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`Uma empresa quer um patrocínio pontual na manga da camisa do ${cl(id).nome} nesta temporada.`,op:[
  {t:'Fechar o patrocínio',fx:id=>{const v=Math.round(receitaBase(cl(id))*rnd(.05,.12)*cl(id).cota/100);s.dinheiro+=v;return`Contrato fechado (sua parte): ${fmt(v)}.`}},
@@ -557,10 +557,10 @@ const EVENTOS=[
  {t:'Vender pra eles',fx:o=>{const c=cl(o.id),v=Math.round(liquido(c)*c.cota/100*o.m);return venderCotaInterno(c,c.cota,v)}},
  {t:'Recusar',fx:o=>`Você segurou o ${cl(o.id).nome}.`}]},
 {id:'tecnico',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`Um técnico europeu famoso aceita treinar o ${cl(id).nome}, mas quer ${fmt(receitaBase(cl(id))*.04)} por ano.`,op:[
- {t:'Contratar',fx:id=>{const c=cl(id);s.dinheiro-=Math.round(receitaBase(c)*.04);c.bonus=(c.bonus||0)+2;syncF(c);return`O técnico chegou e o over do time subiu 2.`}},
+ {t:'Contratar',fx:id=>{const c=cl(id),v=Math.round(receitaBase(c)*.04);c.obrasAno=(c.obrasAno||0)+v;c.bonus=(c.bonus||0)+2;syncF(c);return`O técnico chegou (${fmt(v)} nas despesas do clube) e o over do time subiu 2.`}},
  {t:'Manter o atual',fx:()=>'O técnico atual segue no cargo.'}]},
 {id:'estadio',cond:()=>meus().some(c=>c.liga==='BR'),val:()=>pick(meus().filter(c=>c.liga==='BR')).id,txt:id=>`A torcida do ${cl(id).nome} pede reforma do estádio. Custa ${fmt(valor(cl(id))*.15)}, aumenta a bilheteria e valoriza o clube em 8%.`,op:[
- {t:'Reformar',fx:id=>{const c=cl(id);s.dinheiro-=Math.round(valor(c)*.15);c.vb*=1.08;c.bonus=(c.bonus||0)+1;syncF(c);return`Estádio novo! O ${c.nome} ficou mais forte (+1,5).`}},
+ {t:'Reformar',fx:id=>{const c=cl(id),v=Math.round(valor(c)*.15);c.obrasAno=(c.obrasAno||0)+v;c.vb*=1.08;c.bonus=(c.bonus||0)+1;syncF(c);return`Estádio reformado! ${fmt(v)} entram nas despesas do ${c.nome} (aparece no balanço do fim do ano), o clube valoriza 8% e o time ganha +1 de over.`}},
  {t:'Agora não',fx:()=>'A reforma ficou pra depois.'}]}];
 const POR_VEZ=6;
 function gerarRodadas(ids){const a=ids.slice();if(a.length%2)a.push(null);const n=a.length,rs=[];
@@ -608,8 +608,11 @@ function passoEst(e,res){if(e.passo===0){e.bl=e.bl||0;const[a0,a1]=blEst(e,e.bl)
  else if(e.passo===2){mataEst(e,[e.fin],'Final',res);const o=estOrd(e),top=[e.camp,e.vice].concat(e.semis.filter(x=>x!==e.camp&&x!==e.vice));e.ord=top.concat(o.filter(x=>!top.includes(x)))}
  e.passo++}
 function fimEstaduais(T,res){const E=T.est;T.estFim=1;s.clubes.forEach(c=>{if(c.div==='E')c.estPos=99});
- Object.values(E).forEach(e=>{e.ord.forEach((id,i)=>{const c=cl(id);if(c)c.estPos=i+1});const c=cl(e.camp);if(!c)return;c.premEst=(c.premEst||0)+premioEst(e.uf);
-  if(c.cota){mudaHumor(c,c.cota>=51?+15:0);res&&res.push({c:c.nome,txt:`🏆 CAMPEÃO do ${e.nome}! (+${fmt(premioEst(e.uf))})`,r:'🏆'})}
+ Object.values(E).forEach(e=>{const P=premioEst(e.uf);e.ord.forEach((id,i)=>{const c=cl(id);if(!c)return;c.estPos=i+1;
+   const v=Math.round(P*(.25+(i===0?1:i===1?.5:i<4?.2:0))/1e4)*1e4;c.premEst=(c.premEst||0)+v;
+   if(c.cota&&i>0&&res)res.push({c:c.nome,txt:`💰 ${e.nome}: ${i+1}º lugar · ${i<4?(i===1?'vice ':'semifinal ')+'+ ':''}cota de participação: ${fmt(v)}`,r:'💰'})});
+  const c=cl(e.camp);if(!c)return;
+  if(c.cota){mudaHumor(c,c.cota>=51?+15:0);res&&res.push({c:c.nome,txt:`🏆 CAMPEÃO do ${e.nome}! Prêmio + cota de participação: ${fmt(Math.round(P*1.25/1e4)*1e4)}`,r:'🏆'})}
   if(c.cota||['SP','RJ','MG','RS'].includes(e.uf))addLog(`🏆 ${c.nome} é campeão do ${e.nome} ${s.ano}!`)});
  s.estUlt={ano:s.ano,c:Object.fromEntries(Object.values(E).map(e=>[e.uf,[e.camp,e.vice]]))}}
 function estAtual(T){return T&&T.est&&!T.estFim?Object.values(T.est).filter(e=>e.cheio&&e.passo<3):[]}
@@ -628,7 +631,7 @@ let filtroUF=null;
 function ufPadrao(){const m=cotas().map(ufDe).filter(Boolean);return m[0]||'SP'}
 function selUF(todos){const u=filtroUF||(todos?'':ufPadrao());return `<select style="margin:10px 0;width:100%;background:#0f1822;color:#fff;border:1px solid #2a3b4d;border-radius:10px;padding:10px;font:inherit;font-weight:600" onchange="filtroUF=this.value;render()">${todos?`<option value="" ${!u?'selected':''}>Todos os estados</option>`:''}${Object.keys(UFN).sort().map(k=>`<option value="${k}" ${u===k?'selected':''}>${k} · ${UFN[k]}</option>`).join('')}</select>`}
 function tEst(){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,u=filtroUF||ufPadrao(),e=T&&T.est&&T.est[u];
- let h=`${selUF(false)}<p class="sm mut" style="margin:0 0 8px">Em janeiro, antes do Brasileirão. Turno único, os 4 primeiros vão pra semifinal e depois a final (jogo único, pênaltis se empatar). O campeão ganha prêmio, festa da torcida e vaga na Copa do Brasil. Os 8 melhores clubes <b>sem divisão</b> nos estaduais sobem pra Série D.</p>`;
+ let h=`${selUF(false)}<p class="sm mut" style="margin:0 0 8px">Em janeiro, antes do Brasileirão. Turno único, os 4 primeiros vão pra semifinal e depois a final (jogo único, pênaltis se empatar). Premiação: ${fmt(premioEst(u)*.25)} de cota pra cada clube, e o campeão ganha mais ${fmt(premioEst(u))}, o vice ${fmt(premioEst(u)*.5)} e os semifinalistas ${fmt(premioEst(u)*.2)}. O campeão também leva festa da torcida e vaga na Copa do Brasil. Os 8 melhores clubes <b>sem divisão</b> nos estaduais sobem pra Série D.</p>`;
  if(!e){const ult=s.estUlt&&s.estUlt.c[u];const l=s.clubes.filter(c=>ufDe(c)===u).sort((a,b)=>b.f-a.f);
   return h+(ult?`<p class="sm">🏆 Último campeão (${s.estUlt.ano}): <b>${esc(cl(ult[0]).nome)}</b> · vice: ${esc(cl(ult[1]).nome)}</p>`:'')+listaCl(l,`O ${estNome(u)} começa quando você toca em "Ir para a temporada".`)}
  if(e.camp)h+=`<div class="alerta">🏆 Campeão: <b>${esc(cl(e.camp).nome)}</b> · vice: ${esc(cl(e.vice).nome)}</div>`;
@@ -1189,7 +1192,7 @@ function quadroDivida(c){const d=c.divida||0,RB=receitaBase(c);
  ${d>RB*2.5?'<p class="sm neg" style="margin:0 0 4px">⚠️ Clube em crise financeira!</p>':''}
  ${c.cota>=51&&d>0?`<div class="btns">${[[.1,'10%'],[.5,'50%'],[1,'Quitar tudo']].map(([p,n])=>`<button type="button" class="btn sec mini" onclick="pagarDivida('${c.id}',${p})" ${s.dinheiro>=d*p?'':'disabled'}>${n==='Quitar tudo'?n:'Pagar '+n} · ${fmt(d*p)}</button>`).join('')}</div>
  <p class="sm" style="margin:6px 0 0">Usar o lucro da temporada pra abater a dívida:</p><div class="chips" style="margin-top:4px">${[[0,'Não'],[.5,'50%'],[1,'100%']].map(([v,n])=>`<button type="button" class="chip ${(c.autoPag||0)===v?'on':''}" onclick="autoPag('${c.id}',${v})">${n}</button>`).join('')}</div>`:''}${opcoesDivida(c)}</div>`}
-function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))],['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e multas',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
+function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))],['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
 function quadroFin(c){const real=c.det&&c.lucroUlt!==null,d=real?c.det:previsao(c),rec=d.filter(x=>x[1]>=0),des=d.filter(x=>x[1]<0),tr=rec.reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0),l=tr+td;
  const ln=([n,v])=>`<tr><td>${n}</td><td class="r ${v<0?'neg':'pos'}">${v<0?'':'+'}${fmt(v)}</td></tr>`;
  return `<p class="sm" style="margin:12px 0 4px"><b>${real?'Finanças da última temporada':'Finanças previstas pro ano'}</b><span class="mut"> · clube inteiro</span></p><table>
