@@ -765,7 +765,7 @@ function jogarBloco(){const T=s.temp;if(estAtual(T).length){jogarEst();return}co
   if(T.copas)Object.values(T.copas).forEach(cp=>{const i=cp.datas.indexOf(r+1);if(i>=0)faseCopa(cp,i,res,r+1)})}
  T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
- if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep)}
+ if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep);setTimeout(()=>salvarSlot(true),300)}
  else{showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
 function blocoVivo(res){const v=res.filter(x=>x.vivo).map(x=>x.vivo);if(!v.length)return '';let d=-.3;
  return v.map(x=>`<div class="card vivo"><h3>🎙️ Ao vivo · ${esc(x.titulo)}</h3>${x.jogos.map(j=>`${j.lg?`<p class="sm mut" style="margin:6px 0 2px">Jogo de ${j.lg}</p>`:''}<p class="sm" style="margin:2px 0"><b>${esc(j.h)} x ${esc(j.a)}</b></p>${j.ev.map(e=>`<p class="sm lv" style="animation-delay:${(d+=.45).toFixed(2)}s">${esc(e)}</p>`).join('')}<p class="sm lv" style="animation-delay:${(d+=.45).toFixed(2)}s"><b>Fim: ${esc(j.h)} ${j.gh} x ${j.gx} ${esc(j.a)}</b></p>`).join('')}<p class="lv ${x.ganhou?'pos':'neg'}" style="animation-delay:${(d+=.6).toFixed(2)}s;font-weight:700;margin-top:8px">${esc(x.fim)}</p></div>`).join('')}
@@ -787,6 +787,32 @@ function concluir(msg){s.evMsg=msg;fecharModal();save();render();if(msg)toast(ms
 
 
 window.addEventListener('error',e=>{try{toast('⚠️ Erro: '+(e.message||'desconhecido')+' — manda um print pro suporte')}catch(x){}});
+
+/* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
+const SLOTS_K='donoSAF_slots';let DBp=null;
+function db(){return DBp=DBp||new Promise((ok,er)=>{const r=indexedDB.open('donoSAF',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
+/* se o IndexedDB não funcionar no aparelho, guarda no localStorage mesmo */
+const LSK=k=>'donoSAF_slot_'+k;
+function lsOp(fn){const st={put:(v,k)=>{localStorage.setItem(LSK(k),v)},get:k=>({result:localStorage.getItem(LSK(k))}),delete:k=>{localStorage.removeItem(LSK(k))}};const r=fn(st);return r&&r.result}
+async function dbOp(modo,fn){try{return await dbOp2(modo,fn)}catch(e){return lsOp(fn)}}
+async function dbOp2(modo,fn){if(!window.indexedDB)throw new Error('sem indexedDB');const d=await db();return new Promise((ok,er)=>{const tx=d.transaction('saves',modo),st=tx.objectStore('saves'),rq=fn(st);tx.oncomplete=()=>ok(rq&&rq.result);tx.onerror=()=>er(tx.error)})}
+const slotsLista=()=>{try{return JSON.parse(localStorage.getItem(SLOTS_K)||'[]')}catch(e){return[]}};
+const slotsGrava=l=>{try{localStorage.setItem(SLOTS_K,JSON.stringify(l))}catch(e){}};
+async function salvarSlot(silencioso){if(!s)return;s.slot=s.slot||('g'+Date.now().toString(36));save();
+ const meta={id:s.slot,nome:s.nome,ano:s.ano,pat:patrimonio(),clubes:meus().map(c=>c.nome).slice(0,3),em:Date.now(),falido:!!s.falido};
+ try{await dbOp('readwrite',st=>st.put(JSON.stringify(s),s.slot));const l=slotsLista().filter(x=>x.id!==meta.id);l.unshift(meta);slotsGrava(l);if(!silencioso)toast('💾 Jogo salvo!');if(tela==='menu'||tela==='saves')render()}
+ catch(e){toast('⚠️ Não deu pra salvar: '+(e&&e.message||e))}}
+async function carregarSlot(id){if(s&&s.slot===id){tela='jogo';render();return}
+ try{if(s)await salvarSlot(true);const txt=await dbOp('readonly',st=>st.get(id));if(!txt)return toast('Esse save não foi encontrado.');
+  s=JSON.parse(txt);migrar();completar();save();tela='jogo';tab='meus';render();toast(`▶️ ${s.nome} carregado (${s.ano}).`)}catch(e){toast('⚠️ Erro ao carregar: '+(e&&e.message||e))}}
+function apagarSlot(id){confirmar('Apagar este jogo salvo? <b>Não dá pra desfazer.</b>',async()=>{try{await dbOp('readwrite',st=>st.delete(id))}catch(e){}slotsGrava(slotsLista().filter(x=>x.id!==id));
+ if(s&&s.slot===id){s=null;try{localStorage.removeItem(SAVE)}catch(e){}}fecharModal();render()})}
+async function novoSemApagar(){if(s)await salvarSlot(true);s=null;try{localStorage.removeItem(SAVE)}catch(e){}tela='novo';render()}
+function telaSaves(app,logo){const l=slotsLista();
+ app.innerHTML=`${logo}<div class="card"><h3>📂 Jogos salvos</h3><p class="sm mut" style="margin:0 0 6px">Cada jogo fica guardado no aparelho. Começar um jogo novo não apaga os outros.</p>
+ ${l.length?l.map(x=>{const atual=s&&s.slot===x.id;return `<div class="item"><div class="tx"><b>${esc(x.nome)}${atual?' <span class="pill" style="color:#22e39a;border-color:#22e39a66">aberto agora</span>':''}</b><span class="sm mut">Temporada ${x.ano} · patrimônio ${fmt(x.pat)}${x.falido?' · 💀 falido':''}${x.clubes&&x.clubes.length?`<br>${esc(x.clubes.join(', '))}`:''}<br>salvo em ${new Date(x.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="carregarSlot('${x.id}')">${atual?'Continuar':'Carregar'}</button><button type="button" class="btn bad mini" onclick="apagarSlot('${x.id}')">Apagar</button></div></div>`}).join(''):'<p class="sm mut">Nenhum jogo salvo ainda. Use 💾 Salvar jogo no menu.</p>'}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="tela='menu';render()">Voltar</button></div></div>`}
 /* ============ SOM DOS BOTÕES (suave, gerado na hora, sem arquivo) ============ */
 let AC=null,somUlt=0;
 const somOn=()=>{try{return localStorage.getItem('donoSAF_som')!=='0'}catch(e){return true}};
@@ -1083,7 +1109,7 @@ function recusar(cid,oid){const c=cl(cid);c.ofertas=c.ofertas.filter(x=>x.id!==o
 function voltarSite(){location.href=/\/dono-da-saf\/[^/]*$/.test(location.pathname)?'../':'./'}
 function abrirMenu(){openModal(`<h2>Menu</h2><p class="sm mut">${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}</p>
  <div class="opts"><button type="button" class="btn" onclick="fecharModal()">▶️ Continuar jogando</button>
- <button type="button" class="btn sec" onclick="fecharModal();tela='menu';render()">🏠 Menu inicial</button>
+ <button type="button" class="btn sec" onclick="fecharModal();salvarSlot(true);tela='menu';render()">🏠 Menu inicial</button>
  <button type="button" class="btn sec" onclick="reiniciar()">🆕 Começar outro jogo</button>
  ${NO_SITE?'<button type="button" class="btn sec" onclick="voltarSite()">🏠 Voltar ao site</button>':''}</div>
  <p class="sm mut" style="margin-top:10px">O jogo é salvo sozinho. Começar outro jogo apaga o atual.</p>`)}
@@ -1122,6 +1148,7 @@ function render(){const app=document.getElementById('app');document.getElementBy
  if(!s&&tela==='jogo')tela='menu';
  if(tela!=='jogo'){document.getElementById('bottom').style.display='none';
   const logo=`<div class="hero" style="padding-top:34px"><div class="logoMenu"><svg viewBox="0 0 120 120" width="132" height="132"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset="1" stop-color="#d99a14"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3b2c"/><stop offset="1" stop-color="#0b1a12"/></linearGradient></defs><path d="M60 4 L108 18 V60 C108 88 86 106 60 116 C34 106 12 88 12 60 V18 Z" fill="url(#lg1)"/><path d="M60 12 L100 24 V60 C100 83 82 98 60 107 C38 98 20 83 20 60 V24 Z" fill="url(#lg2)"/><g stroke="#2f6b4c" stroke-width="1.5" fill="none" opacity=".9"><line x1="20" y1="62" x2="100" y2="62"/><circle cx="60" cy="62" r="13"/></g><circle cx="60" cy="58" r="17" fill="#fff"/><path d="M60 47 l7 5 -3 8 h-8 l-3 -8 z" fill="#111"/><path d="M43 55 l6 -4 M77 55 l-6 -4 M50 72 l3 -6 M70 72 l-3 -6" stroke="#111" stroke-width="2.2"/><text x="60" y="96" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="13" fill="#f5c542" letter-spacing="2">SAF</text></svg></div><h1 style="font-size:34px;margin:10px 0 4px">Dono da SAF</h1><p class="mut">Compre clubes, mande no futebol.</p></div>`;
+  if(tela==='saves'){telaSaves(app,logo);return}
   if(tela==='regras'){app.innerHTML=`${logo}<div class="card"><h3>📖 Como jogar</h3>
    <p class="sm">🏟️ <b>Compre cotas</b> de qualquer clube do Brasil (Séries A a D) ou do exterior. Com <b>51%</b> você manda no clube.</p>
    <p class="sm">⚽ <b>Monte o time:</b> contrate jogadores de outros clubes ou oferecidos por empresários. Eles podem recusar time fraco ou liga pior.</p>
@@ -1143,7 +1170,9 @@ function render(){const app=document.getElementById('app');document.getElementBy
   /* menu inicial */
   app.innerHTML=`${logo}<div class="card menuIni">
    ${s?`<button type="button" class="btn" onclick="tela='jogo';render()">▶️ Continuar<small>${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}${s.falido?' · falido':''}</small></button>`:''}
-   <button type="button" class="btn ${s?'sec':''}" onclick="${s?`confirmar('Começar um jogo novo? <b>O jogo atual será apagado.</b>',()=>{s=null;try{localStorage.removeItem(SAVE)}catch(e){}fecharModal();tela='novo';render()})`:`tela='novo';render()`}">🆕 Novo jogo</button>
+   <button type="button" class="btn ${s?'sec':''}" onclick="novoSemApagar()">🆕 Novo jogo${s?'<small>o jogo atual fica guardado em Jogos salvos</small>':''}</button>
+   ${s?`<button type="button" class="btn sec" onclick="salvarSlot()">💾 Salvar jogo</button>`:''}
+   <button type="button" class="btn sec" onclick="tela='saves';render()">📂 Jogos salvos (${slotsLista().length})</button>
    <button type="button" class="btn sec" onclick="tela='regras';render()">📖 Como jogar</button>
    <button type="button" class="btn sec" onclick="togSom()">${somOn()?'🔊 Som dos botões: ligado':'🔇 Som dos botões: desligado'}</button>
    ${NO_SITE?'<button type="button" class="btn sec" onclick="voltarSite()">🏠 Voltar ao site</button>':''}</div>
