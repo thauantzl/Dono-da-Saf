@@ -340,6 +340,11 @@ function titulosDe(c,T){const o=[];
  if(c.liga==='BR'){if(T.tab[c.div]&&T.tab[c.div][0]===c)o.push({A:'Campeonato Brasileiro',B:'Brasileirão Série B',C:'Brasileirão Série C',D:'Brasileirão Série D'}[c.div])}
  else if(T.tab[c.liga][0]===c)o.push(LIGAS[c.liga]);
  ['cb','lib','sul','ucl'].forEach(k=>{if(cp[k]&&cp[k].camp===c.id)o.push(cp[k].nome)});{const E=s.temp&&s.temp.est,u=ufDe(c);if(E&&u&&E[u]&&E[u].camp===c.id)o.push(E[u].nome)}return o}
+/* quem pode comprar: precisa ter dinheiro (pela receita) e nível pra querer o jogador */
+const capCompra=b=>receitaBase(b)*(b.liga==='BR'?.15:b.liga==='Arábia'?1.2:.45);
+function compradores(p,preco,excl){const teto=Math.max(p.over,(p.pot?potDe(p):p.over)-2)+9,alvo=p.over+2;
+ const l=s.clubes.filter(b=>b.id!==excl&&b.cota<51&&capCompra(b)>=preco&&b.f>=Math.min(p.over-8,88)&&b.f<=teto&&!(b.liga==='BR'&&b.div!=='A'&&preco>20e6));
+ l.forEach(b=>b._d=Math.abs(b.f-alvo)+rnd(0,5));return l.sort((a,b)=>a._d-b._d)}
 function gerarOfertas(c,log){c.ofertas=[];const n=R()<.2?0:R()<.65?1:R()<.85?2:3;
  for(let i=0;i<n;i++){const fora=c.liga==='BR'&&R()<.5;
   let pool=s.clubes.filter(x=>x.id!==c.id&&x.cota<51&&(c.liga!=='BR'||fora?x.liga!=='BR':x.liga==='BR'&&x.f>=c.f-2));if(!pool.length)pool=s.clubes.filter(x=>x.id!==c.id&&x.liga!=='BR');
@@ -347,8 +352,9 @@ function gerarOfertas(c,log){c.ofertas=[];const n=R()<.2?0:R()<.65?1:R()<.85?2:3
   c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:pick(NM)+' '+pick(SOBR),pos:pick(Object.keys(POS)),idade,over,comp:comp.nome,pais:comp.liga==='BR'?'':comp.liga,
    v:0,perda:Math.round(rnd(.8,2)*10)/10})}
  {const top=elenco(c).slice().sort((a,b)=>b.over-a.over).slice(0,10);c.ofertas.forEach(o=>{if(!top.length)return;const p=top.splice(Math.floor(R()*top.length),1)[0];Object.assign(o,{nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,lim:null})})}
+ c.ofertas=c.ofertas.filter(o=>{if(!o.jid)return true;const pj=elenco(c).find(x=>x.id===o.jid),pool=compradores(pj,vj(pj),c.id).slice(0,12);if(!pool.length)return false;const comp=pick(pool);o.comp=comp.nome;o.pais=comp.liga==='BR'?'':comp.liga;return true});
  c.ofertas.forEach(o=>{const fora=c.liga==='BR'&&!['',null].includes(o.pais)&&o.pais!=='Arábia'?rnd(1,1.3):o.pais==='Arábia'?rnd(1.1,1.5):rnd(.8,1.05),pj=o.jid&&elenco(c).find(x=>x.id===o.jid);o.v=Math.round((o.lim!=null?o.lim:(pj?vj(pj):valorJogador(o.over,o.idade))*fora)/1e5)*1e5});
- if(n)log(`📩 ${c.nome}: ${n===1?'chegou 1 proposta':`chegaram ${n} propostas`} por jogadores.`)}
+ {const n2=c.ofertas.length;if(n2)log(`📩 ${c.nome}: ${n2===1?'chegou 1 proposta':`chegaram ${n2} propostas`} por jogadores.`)}}
 
 function simularAno(evMsg){
  const rep={ano:s.ano,ev:evMsg,linhas:[],fin:[],det:[]},log=t=>{rep.linhas.push(t);addLog(t)};
@@ -1066,7 +1072,7 @@ function anunciar(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p
  const preco=parseInt(String(document.getElementById('vPreco').value).replace(/\D/g,''))||0;if(preco<=0)return;
  const ant=p.anuncio&&p.anuncio.ano===s.ano?p.anuncio:null;if(ant&&ant.tent>=2)return;
  const v=vVenda(p),r=preco/v,n=r<=.9?ri(2,3):r<=1.1?ri(1,2):r<=1.4?(R()<.5?1:0):r<=1.7?(R()<.2?1:0):0;
- const pool=s.clubes.filter(x=>x.id!==cid&&x.cota<51&&(x.f>=p.over-6||x.liga!=='BR')).sort(()=>R()-.5),of=[];
+ const pool=compradores(p,preco*.9,cid).slice(0,10).sort(()=>R()-.5),of=[];
  for(let i=0;i<n&&pool.length;i++){const b=pool.shift(),fora=b.liga!=='BR';of.push({cid:b.id,clube:b.nome,pais:fora?b.liga:'',v:Math.round(preco*(fora?rnd(.95,1.05):rnd(.85,1))/1e5)*1e5})}
  of.sort((a,b)=>b.v-a.v);p.anuncio={ano:s.ano,preco,ofertas:of,tent:(ant?ant.tent:0)+1};save();venderMeu(cid,jid)}
 function aceitarVenda(cid,jid,i){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p||!p.anuncio)return;const o=p.anuncio.ofertas[i];if(!o)return;
