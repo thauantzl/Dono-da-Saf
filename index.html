@@ -65,6 +65,7 @@ td.r,th.r{text-align:right}
 .tabela tr.sobe td:first-child{box-shadow:inset 3px 0 var(--ok)}
 .tabela tr.cai td:first-child{box-shadow:inset 3px 0 var(--bad)}
 .tabela tr.liber td:first-child{box-shadow:inset 3px 0 var(--blue)}
+.g4 td:first-child{box-shadow:inset 5px 0 #1d6bff}
 .tabela tr.meu td{background:#f2c94c1a;border-top:1px solid #f2c94c88;border-bottom:1px solid #f2c94c88}
 .tabela tr.meu td b{color:var(--gold)}
 .tabela tr.socio td{background:#ffffff0d}
@@ -1321,13 +1322,13 @@ function tGruposD(){const jg=s.clubes.some(c=>c.liga==='BR'&&c.divUlt==='D'&&c.t
  return [0,1,2,3].map(g=>{const l=s.clubes.filter(c=>c.liga==='BR'&&c.divUlt==='D'&&c.grpD===g&&c.tb).sort((a,b)=>b.tb.p-a.tb.p||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc));
   return `<p class="sm" style="margin:10px 0 4px"><b>Grupo ${'ABCD'[g]}</b></p><table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${l.map((c,i)=>`<tr class="lin ${i<4?'liber':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,20)}<b>${esc(c.nome)}</b></div></td><td class="r"><b>${c.tb.p}</b></td><td class="r">${c.tb.j}</td><td class="r">${c.tb.gp-c.tb.gc>0?'+':''}${c.tb.gp-c.tb.gc}</td></tr>`).join('')}</table>`}).join('')}
 function tBrasil(){if(filtro==='EST')return `<div class="card">${chipsBR()}${tEst()}</div>`;if(filtro==='E')return `<div class="card">${chipsBR()}${tSemDiv()}</div>`;if(verStats&&['A','B','C','D','E'].includes(filtro))return `<div class="card">${chipsBR()}${tStats(filtro)}</div>`;const jg=s.clubes.some(c=>c.tb&&c.liga==='BR'),l=s.clubes.filter(c=>c.liga==='BR'&&(jg?c.divUlt:c.div)===filtro);
- const zona=(i,n)=>filtro==='C'?(i<8?'liber':i>=n-4?'cai':''):filtro==='D'?'':filtro==='B'&&i<4?'sobe':filtro==='A'&&i<4?'liber':i>=n-4?'cai':'';
+ const zona=(i,n)=>filtro==='C'?(i<8?'liber':i>=n-4?'cai':''):filtro==='D'?'':filtro==='B'&&i<4?'sobe':filtro==='A'&&i<6?(i<4?'g4':'liber'):i>=n-4?'cai':'';
  const chips=`${chipsBR()}`;
  const cps=s.temp&&s.temp.ano===s.ano&&s.temp.copas||s.copasUlt||{};
  if(['CB','LIB','SUL'].includes(filtro))return `<div class="card">${chips}<h3 style="margin-top:10px">${{CB:'🏆 Copa do Brasil',LIB:'🌎 Libertadores',SUL:'🌎 Sul-Americana'}[filtro]} ${s.temp&&s.temp.ano===s.ano?s.ano:s.ano-1}</h3><p class="sm mut">${{CB:'Séries A, B e C + campeões estaduais da Série D e sem divisão. Até as oitavas, jogo único; depois, ida e volta. Campeão leva ~R$ 85 mi e vaga na Libertadores.',LIB:'6 primeiros do Brasileirão + campeão da Copa do Brasil. Campeão leva ~R$ 200 mi.',SUL:'Do 7º ao 12º do Brasileirão. Campeão leva ~R$ 50 mi.'}[filtro]}</p>${tCopa(cps[{CB:'cb',LIB:'lib',SUL:'sul'}[filtro]])}</div>`;
  if(filtro==='D')return `<div class="card">${chips}<p class="sm mut" style="margin:8px 0">4 grupos de 8 (ida e volta). Os 4 primeiros de cada grupo vão pro mata-mata. Os 4 semifinalistas sobem pra Série C.</p>${tGruposD()}${metasDe(c=>c.liga==='BR'&&c.div==='D')}${cps.d?`<div class="alerta"><b>⚔️ Mata-mata</b>${tCopa(cps.d)}</div>`:''}</div>`;
  return `<div class="card">${chipsBR()}
- <p class="sm mut" style="margin:8px 0">${filtro==='A'?'🟦 G4 (Libertadores) · 6 primeiros vão pra Libertadores':filtro==='B'?'🟩 sobem 4':'🟦 8 primeiros vão pro quadrangular (2 de cada grupo sobem)'} · 🟥 caem 4</p>${filtro==='C'?tabQuad():''}${tabela(l,zona,'Divisões de 2027. Valores: Sports Value 2025/2026. * = estimativa.')}${metasDe(c=>c.liga==='BR'&&c.div===filtro)}</div>`}
+ <p class="sm mut" style="margin:8px 0">${filtro==='A'?'<span style="color:#1d6bff">▌</span>G4 (Libertadores direto) · <span style="color:var(--blue)">▌</span>5º e 6º (Libertadores)':filtro==='B'?'🟩 sobem 4':'🟦 8 primeiros vão pro quadrangular (2 de cada grupo sobem)'} · 🟥 caem 4</p>${filtro==='C'?tabQuad():''}${tabela(l,zona,'Divisões de 2027. Valores: Sports Value 2025/2026. * = estimativa.')}${metasDe(c=>c.liga==='BR'&&c.div===filtro)}</div>`}
 function tFora(){const ch=`<div class="seg"><button type="button" class="${filtroExt==='UCL'?'':'on'}" onclick="filtroExt='Inglaterra';render()">🌍 Ligas</button><button type="button" class="${filtroExt==='UCL'?'on':''}" onclick="filtroExt='UCL';render()">⭐ Champions</button></div>`;
  if(filtroExt==='UCL'){const cps=s.temp&&s.temp.ano===s.ano&&s.temp.copas||s.copasUlt||{};return `<div class="card">${ch}<h3 style="margin-top:10px">⭐ Champions League</h3><p class="sm mut">6 de Inglaterra, Espanha, Itália e Alemanha; 4 de França e Portugal. Participar já rende ~R$ 100 mi; o campeão soma ~R$ 450 mi.</p>${tCopa(cps.ucl)}</div>`}
  const k=LIGAS[filtroExt]?filtroExt:'Inglaterra',l=s.clubes.filter(c=>c.liga===k);
