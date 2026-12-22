@@ -330,7 +330,7 @@ const PART_REC=.08;
 const VPTS=[[40,0.12e6],[50,0.36e6],[55,0.66e6],[60,1.45e6],[65,5.44e6],[70,16.94e6],[75,62.92e6],[80,181.5e6],[85,399.3e6],[90,726.0e6],[94,1331.0e6],[97,1815.0e6]];
 function valorBase(o){if(o<=VPTS[0][0])return VPTS[0][1];for(let k=1;k<VPTS.length;k++){const[a,va]=VPTS[k-1],[b,vb]=VPTS[k];if(o<=b)return Math.exp(Math.log(va)+(Math.log(vb)-Math.log(va))*(o-a)/(b-a))}return VPTS[VPTS.length-1][1]}
 const fatIdade=i=>i<=27?1:i===28?.9:i===29?.8:i===30?.7:i===31?.55:i===32?.45:i===33?.35:.25;
-const fatPot=i=>i<=17?.35:{18:.3,19:.26,20:.22,21:.18,22:.13,23:.08,24:.04}[i]||0;
+const fatPot=i=>i<=17?.21:{18:.18,19:.16,20:.13,21:.11,22:.08,23:.05,24:.025}[i]||0;
 const valorJogador=(over,idade,pot)=>Math.round((valorBase(over)*fatIdade(idade)+fatPot(idade)*Math.max(0,valorBase(pot||over)-valorBase(over)))/1e5)*1e5;
 /* potencial: teto que o jogador pode alcançar (definido uma vez) */
 function potDe(p){if(p.pot==null){const i=p.idade,o=p.over;p.pot=clamp(o+(i<=19?ri(4,16):i<=21?ri(3,11):i<=23?ri(1,7):i<=26?ri(0,3):0),o,95)}return p.pot}
@@ -1912,10 +1912,10 @@ function quadroEmpTime(c){let l;try{l=listaEmp(c)}catch(e){c.emp=null;try{l=list
 function avisoEmp(res){if(!janelaAberta())return;meus().forEach(c=>{try{const l=listaEmp(c),b=l.slice().sort((x,y)=>y.over-x.over)[0];if(b&&R()<.6)res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:`🕴️ ${b.emp} oferece ${b.nome} (${b.pos}, ${b.idade} anos, over ${b.over}) por ${fmt(b.preco)}. Veja na aba Time.`,r:'🕴️'})}catch(e){}})}
 function listaEmp(c){const k=s.ano+'-'+(s.temp&&s.temp.ano===s.ano?s.temp.rodada:0);if(c.emp&&c.emp.k===k)return c.emp.l;
  const mk=(idade,over,pot)=>{const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade,over:clamp(Math.round(over),45,93),emp:pick(EMPRES)};p.pot=clamp(Math.round(pot!=null?pot:p.over),p.over,95);potDe(p);return p};
- const l=Array.from({length:ri(4,6)},()=>{const idade=ri(20,32),o=c.f+ri(-1,8);return mk(idade,o,idade<=23?o+ri(1,7):null)});
+ const l=Array.from({length:ri(4,6)},()=>{const idade=ri(20,32),o=c.f+ri(-2,5);return mk(idade,o,idade<=23?o+ri(1,7):null)});
  /* 1 ou 2 promessas: garotos com potencial alto, ainda baratos */
- for(let n=ri(1,2);n>0;n--){const o=c.f+ri(-9,-3);l.push(mk(ri(17,19),o,o+ri(10,22)))}
- c.emp={k,l:l.map(p=>{const v=vj(p);p.preco=Math.round(v*rnd(1,1.2)/1e5)*1e5;p.luvas=p.idade<=19?0:Math.round(v*luvasPct(interesse(p,c,c,15).v)/1e5)*1e5;p.preco+=p.luvas;return p}).sort((a,b)=>b.over-a.over)};return c.emp.l}
+ for(let n=ri(1,2);n>0;n--){const o=c.f+ri(-9,-3);l.push(mk(ri(17,19),o,Math.min(o+ri(6,14),R()<.1?93:88)))}
+ c.emp={k,l:l.map(p=>{const v=vj(p);p.preco=Math.round(v*rnd(.85,1.02)/1e5)*1e5;p.luvas=p.idade<=19?0:Math.round(v*Math.min(.2,luvasPct(interesse(p,c,c,15).v)*.5)/1e5)*1e5;p.preco+=p.luvas;return p}).sort((a,b)=>b.over-a.over)};return c.emp.l}
 function abrirEmpresarios(cid){try{abrirEmp2(cid)}catch(e){const c=cl(cid);if(c){c.emp=null;try{abrirEmp2(cid);return}catch(e2){}}toast('⚠️ Erro ao abrir os empresários: '+(e&&e.message||e))}}
 function abrirEmp2(cid){const c=cl(cid),jan=janelaAberta();elenco(c);const l=listaEmp(c);syncF(c);
  openModal(`<p class="sm mut">${esc(c.nome)} · over ${c.f.toFixed(1)}</p><h2>🕴️ Empresários oferecem</h2><p class="sm mut" style="margin:2px 0 8px">Jogadores sem clube ou liberados. A lista muda a cada bloco de rodadas. Preço já inclui a comissão do empresário.</p>${jan?'':`<div class="alerta sm">🔒 Janela de transferências fechada. Dá pra ver os jogadores, mas só contrata em julho e agosto, ou da pré-temporada até março.</div>`}
