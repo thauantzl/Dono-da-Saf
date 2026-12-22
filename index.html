@@ -177,6 +177,10 @@ h2{font-size:26px;text-transform:uppercase;margin:4px 0 2px}
 .nivel{background:linear-gradient(180deg,#18232e,#111921)}
 .conq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.conq div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;opacity:.55}.conq div.on{opacity:1;border-color:rgba(245,197,66,.45);background:linear-gradient(180deg,rgba(245,197,66,.14),rgba(245,197,66,.03))}.conq i{font-style:normal;font-size:22px;display:block}.conq b{display:block;font-size:11.5px;margin-top:2px}.conq span{font-size:10px;color:var(--mut);display:block;line-height:1.2;margin-top:2px}
 .grp.eu{border-color:rgba(245,197,66,.5)!important}.grp summary::-webkit-details-marker{display:none}
+
+/* sem seleção de texto ao tocar e segurar (fica com cara de app) */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input,textarea,select{-webkit-user-select:text;user-select:text}
 </style>
 
 </head>
