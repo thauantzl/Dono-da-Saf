@@ -1540,7 +1540,7 @@ function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob
   if(d)c.elenco.forEach(p=>{p.over=clamp(p.over+d,40,97);if(p.pot<p.over)p.pot=p.over;if(d<0&&p.pot>p.over+2)p.pot=Math.max(p.over,p.pot+d)})}
  if(meu)syncF(c);else c.bonus=clamp(c.f-xi(c),-8,8)})}
 function venderJog(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const parte=Math.round(o.v*c.cota/100);
- c.vendasAno=(c.vendasAno||0)+o.v;recVenda(o.nome,c.nome,o.v);const qp=o.jid?quitarParcelaJog(c,o.jid):0;if(qp)toast(`📅 Parcelas restantes de ${o.nome} (${fmt(qp)}) foram quitadas com a venda.`);if(c.elenco&&o.jid){c.elenco=c.elenco.filter(x=>x.id!==o.jid);syncF(c)}else c.f=Math.round((c.f-o.perda)*10)/10;c.ofertas=c.ofertas.filter(x=>x!==o);
+ c.vendasAno=(c.vendasAno||0)+o.v;recVenda(o.nome,c.nome,o.v);if(c.elenco&&o.jid){c.elenco=c.elenco.filter(x=>x.id!==o.jid);syncF(c)}else c.f=Math.round((c.f-o.perda)*10)/10;c.ofertas=c.ofertas.filter(x=>x!==o);
  feito(`💸 ${c.nome} vendeu ${o.nome} ao ${o.comp}${o.pais?` (${o.pais})`:''} por ${fmt(o.v)}. Entra na receita do clube no fim da temporada.`)}
 /* contraproposta: uma por oferta. Até ~5% acima quase sempre aceita; quanto mais alto, menor a chance; pedir demais pode fazer o clube desistir */
 function contraProp(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const v=o.v;
