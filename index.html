@@ -737,7 +737,7 @@ function fimEstaduais(T,res){const E=T.est;T.estFim=1;s.clubes.forEach(c=>{if(c.
 function estAtual(T){return T&&T.est&&!T.estFim?Object.values(T.est).filter(e=>e.cheio&&e.passo<3):[]}
 /* só os estaduais mais atrasados andam: cada estado tem um número de rodadas */
 const estVez=T=>{const l=estAtual(T);if(!l.length)return l;const p=Math.min(...l.map(e=>e.passo)),x=l.filter(e=>e.passo===p);if(p>0)return x;const k=Math.min(...x.map(e=>e.bl||0));return x.filter(e=>(e.bl||0)===k)};
-function jogarEst(umJogo){const T=s.temp,res=[],chave=()=>estAtual(T).map(e=>e.passo+'.'+(e.bl||0)).join(),ch0=chave();let l=estVez(T),p=l.length?l[0].passo:3;porJogo=!!umJogo;
+function jogarEst(umJogo){if(s.temp&&!s.temp.mercIni){s.temp.mercIni=1;try{mercadoIA(40)}catch(e){}}const T=s.temp,res=[],chave=()=>estAtual(T).map(e=>e.passo+'.'+(e.bl||0)).join(),ch0=chave();let l=estVez(T),p=l.length?l[0].passo:3;porJogo=!!umJogo;
  try{if(!umJogo)l.forEach(e=>passoEst(e,res));else{const vistos=new Set();do{const v=estVez(T);p=v[0].passo;v.forEach(e=>{vistos.add(e);passoEst(e,res)})}while(estAtual(T).length&&!res.some(x=>x.vivo));l=[...vistos]}}finally{porJogo=false}
  if(chave()!==ch0){try{ofertasEuropa([])}catch(e){}}
  if(!estAtual(T).length)fimEstaduais(T,res);
@@ -900,7 +900,7 @@ function jogarBloco(umJogo){const T=s.temp;if(estAtual(T).length){jogarEst(umJog
  T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(mensal&&fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
  if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep);setTimeout(()=>salvarSlot(true),300)}
- else{window._jn=[];if(mensal){try{ofertasEuropa(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
+ else{window._jn=[];if(mensal){try{ofertasEuropa(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
 function showBloco(a,b,res){const T=s.temp,meusBR=cotas().filter(c=>c.tb);res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
  const lid=['A','B','C','D'].map(d=>{const l=ordenar(d)[0];return l?`Série ${d}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''}).concat([...new Set(cotas().filter(c=>c.liga!=='BR').map(c=>c.liga))].map(k=>{const l=ordLiga(k)[0];return l?`${LIGAS[k]}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''})).filter(Boolean).join('<br>');
  openModal(`<h2>${mesDe(b)[0]} · ${a===b?`rodada ${a}`:`rodadas ${a}–${b}`}</h2><p class="sm mut">Temporada ${s.ano} · faltam ${T.total-b} rodadas${b===18?' · 🔓 a janela de transferências abriu (até agosto)!':b===26||b===7?' · 🔒 a janela de transferências fechou':''}</p>${blocoVivo(res)}${quadroJornal(window._jn)}${T.jogos.QA&&b>=T.jogos.C.length&&meuNaC()?tabQuad():''}
@@ -1172,6 +1172,7 @@ function jornal(ini,fim,res,logAntes){const n=[],A=s.clubes.filter(c=>c.liga==='
   if(r.length>=3&&v===r.length)n.push(`${c.nome} vence todas no mês e a torcida já sonha alto`);else if(r.length>=3&&d>=r.length-0)n.push(`Crise no ${c.nome}: ${d} derrotas no mês`);
   else if(humor(c)<30)n.push(`Torcida do ${c.nome} protesta na porta do estádio`)});
  const art=jogLiga('A').sort((x,y)=>y.p.st.gl-x.p.st.gl)[0];if(art&&art.p.st.gl>=5)n.push(`${art.p.nome} (${art.c.nome}) lidera a artilharia com ${art.p.st.gl} gols`);
+ const tr=(window._tr||[]).slice().sort((a,b)=>b.v-a.v)[0];if(tr)n.push(`${tr.nome} troca o ${tr.de} pelo ${tr.para} por ${fmt(tr.v)}`);window._tr=[];
  const novos=(s.log||[]).slice(-Math.max(0,(s.log||[]).length-logAntes)).map(x=>x.t||x).filter(t=>/💸|✍️|🏆|⬆️|💀/.test(t)).slice(0,2).map(t=>t.replace(/^[^\wÀ-ú]+/,'').split('. ')[0]);
  n.push(...novos);const sel=n.slice(0,4);s.jornal=(s.jornal||[]).concat(sel.map(t=>({ano:s.ano,mes:mesDe(fim)[0],t}))).slice(-40);return sel}
 const quadroJornal=l=>l&&l.length?`<div class="card jornal"><h3>📰 Jornal do mês</h3>${l.map(t=>`<p class="sm" style="margin:4px 0">• ${esc(t)}</p>`).join('')}</div>`:'';
@@ -1236,6 +1237,20 @@ function quadroEmprestimos(){if(!s||s.falido)return '';const l=s.emp||[];
  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏦 Empréstimos do grupo</h3><button type="button" class="btn mini" onclick="pedirEmprestimo()">Pegar</button></div>
  ${l.length?l.map(e=>{const falta=e.fim-s.ano+1,cobre=s.dinheiro>=e.saldo*(1+e.taxa);return `<div class="item"><div class="tx"><b>${e.ic} ${esc(e.banco)}</b><span class="sm mut">Deve <b class="neg">${fmt(e.saldo)}</b> · ${Math.round(e.taxa*100)}% ao ano<br>${falta<=1?'<b class="neg">⚠️ vence no fim DESTA temporada</b>':`vence no fim de ${e.fim} (${falta} temporadas)`}${falta<=1&&!cobre?' · <b class="neg">caixa não cobre!</b>':''}</span></div>
   <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="amortizar('${e.id}',1)">Quitar</button><button type="button" class="btn sec mini" onclick="amortizar('${e.id}',.5)">Pagar 50%</button></div></div>`}).join(''):'<p class="sm mut" style="margin:6px 0 0">Nenhum empréstimo. Precisa de dinheiro pra comprar um clube? Bancos emprestam, mas cobram juros, e se não pagar no prazo o grupo quebra.</p>'}</div>`}
+
+/* ============ MERCADO ENTRE OS CLUBES DO JOGO (IA) ============ */
+/* durante a janela, clubes que não são seus vendem e compram entre si: craques de clubes menores sobem pra clubes maiores */
+function mercadoIA(n){if(!janelaAberta())return [];const feitos=[],vendeu={},ia=c=>c.elenco&&!(c.cota>=51);
+ const cands=[];s.clubes.forEach(c=>{if(!ia(c))return;c.elenco.forEach(p=>{const destaque=p.over>=c.f+3,joia=p.idade<=22&&potDe(p)>=c.f+8;if((destaque||joia)&&p.over>=55)cands.push([c,p,(p.over-c.f)+(joia?4:0)+rnd(0,6)])})});
+ cands.sort((a,b)=>b[2]-a[2]);
+ for(const [c,p] of cands){if(feitos.length>=n)break;if((vendeu[c.id]||0)>=2||!c.elenco.includes(p)||R()<.45)continue;
+  const v=Math.round(vj(p)*rnd(.95,1.3)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>ia(b)&&b.f>c.f-1&&b.liga!=='BR'||ia(b)&&b.f>c.f+1).slice(0,8);if(!pool.length)continue;const b=pick(pool);
+  c.elenco=c.elenco.filter(x=>x!==p);const rep=novoJog(c,p.pos,clamp(Math.round(c.f+rnd(-2,1)),45,95),ri(21,30));c.elenco.push(rep);
+  p.custo=v;b.elenco.push(p);cortar(b);vendeu[c.id]=(vendeu[c.id]||0)+1;
+  feitos.push({ano:s.ano,nome:p.nome,pos:p.pos,over:p.over,idade:p.idade,de:c.nome,para:b.nome,v})}
+ s.transf=(s.transf||[]).concat(feitos).slice(-80);return feitos}
+function quadroTransf(lim){const l=(s.transf||[]).slice().reverse().slice(0,lim||12);if(!l.length)return '';
+ return `<div class="card"><h3>🔁 Transferências do mercado</h3>${l.map(x=>`<p class="sm" style="margin:4px 0"><b>${esc(x.nome)}</b> <span class="mut">(${x.pos}, ${x.idade}a, ${x.over})</span> · ${esc(x.de)} → <b>${esc(x.para)}</b> · <span class="pos">${fmt(x.v)}</span> <span class="mut">${x.ano}</span></p>`).join('')}</div>`}
 /* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
 const SLOTS_K='donoSAF_slots';let DBp=null;
 function db(){return DBp=DBp||new Promise((ok,er)=>{const r=indexedDB.open('donoSAF',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
@@ -1964,7 +1979,7 @@ function tRank(){if(rankF==='grupos')return `<div class="card">${segRank()}</div
  ${meusR.length?`<p class="sm" style="margin:0 0 8px">Seus clubes: ${meusR.map(([c,i])=>`<b>${esc(c.nome)}</b> ${i}º`).join(' · ')}</p>`:''}
  <table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">Valor</th></tr>${lin}</table>
  ${tot>rankN?`<div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="rankN+=50;render()">Ver mais (${tot-rankN} restantes)</button></div>`:''}</div>`}
-function tHist(){let h=jornalHist()+quadroPremios()+quadroConq();
+function tHist(){let h=jornalHist()+quadroTransf(15)+quadroPremios()+quadroConq();
  if(s.titulos.length){const g={};s.titulos.forEach(t=>{const k=t.clube+' · '+t.nome;(g[k]=g[k]||[]).push(t.ano)});h+=`<div class="card"><h3>🏆 Títulos dos seus clubes</h3>${Object.entries(g).map(([k,a])=>`<div class="item"><div class="tx"><b class="tit">${a.length}x ${esc(k)}</b><span class="sm mut">${a.join(', ')}</span></div></div>`).join('')}</div>`}
  if(s.vendas.length)h+=`<div class="card"><h3>Cotas vendidas</h3><table>${s.vendas.slice().reverse().map(v=>{const l=v.venda-v.custo;return `<tr><td>${v.pct}% do ${esc(v.nome)}<br><span class="sm mut">${v.de}–${v.ate}</span></td><td class="r">${fmt(v.venda)}<br><span class="sm ${l<0?'neg':'pos'}">${l<0?'-':'+'}${fmt(Math.abs(l))}</span></td></tr>`}).join('')}</table></div>`;
  if(s.fin.length)h+=`<div class="card"><h3>Ano a ano</h3><table><tr><th>Ano</th><th class="r">Resultado</th><th class="r">Patrimônio</th></tr>${s.fin.slice(-20).reverse().map(f=>`<tr><td>${f.ano}</td><td class="r ${f.res<0?'neg':'pos'}">${f.res<0?'':'+'}${fmt(f.res)}</td><td class="r">${fmt(f.pat)}</td></tr>`).join('')}</table></div>`;
