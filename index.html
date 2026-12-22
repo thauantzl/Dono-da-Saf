@@ -221,6 +221,12 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .mov{font-size:10px;font-weight:800;margin-left:2px}
 .mov.up{color:#22e39a}.mov.dn{color:#ff5d73}
+
+.perfis{display:flex;flex-direction:column;gap:8px}
+.perfil{background:linear-gradient(180deg,#18232e,#111921);border:1px solid var(--line);border-radius:14px;padding:10px 12px;color:var(--tx);text-align:left;display:flex;flex-direction:column;gap:2px;font:inherit}
+.perfil.on{border-color:#f5c542;box-shadow:0 0 0 2px #f5c54244 inset}
+.perfil .ph{display:flex;align-items:center;gap:8px}.perfil .ph i{font-style:normal;font-size:22px}.perfil .ph b{flex:1;font-size:15px}.perfil .ph span{font-weight:800;color:#22e39a}
+.perfil small{font-size:12px}
 </style>
 
 </head>
@@ -369,9 +375,18 @@ function buildClubes(){let id=0;const out=[],mk=(nome,liga,div,f,vb,est)=>(f=lig
  BR_A.forEach(([n,f,v,e])=>mk(n,'BR','A',f,v*1e6,e));BR_B.forEach(([n,f,v,e])=>mk(n,'BR','B',f,v*1e6,e));BR_C.forEach(([n,f,v,e])=>mk(n,'BR','C',f,v*1e6,e));BR_D.forEach(([n,f,v,e])=>mk(n,'BR','D',f,v*1e6,e));BR_E.forEach(([n,u,f,v])=>mk(n,'BR','E',f,v*1e6,1));INT.forEach(([n,l,f,v,e])=>mk(n,l,null,f,v*1e9*USD,e));out.forEach(c=>c.divida=dividaIni(c));return out}
 function lerCap(){const v=parseFloat(String(document.getElementById('cVal').value).replace(/\./g,'').replace(',','.'));return Math.round((v||0)*+document.getElementById('cUni').value)}
 function prevCap(){const c=lerCap();document.getElementById('cPrev').textContent=c>0?fmt(c):'—'}
-function novoJogo(){tela='jogo';const nome=(document.getElementById('cNome').value.trim()||'Meu Grupo').slice(0,30),cap=lerCap();if(!(cap>0))return toast('Digite um valor de dinheiro inicial.');
- s={nome,ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
- addLog(`🏦 ${nome} chegou ao futebol com ${fmt(cap)} pra investir.`);tab='brasil';save();render()}
+/* perfis de dono: dinheiro inicial fixo, cada um com vantagem e desvantagem */
+const PERFIS=[{id:'local',ic:'🏘️',nome:'Empresário local',cap:80e6,vant:'torcida já gosta de você e juros 20% menores',desv:'dá pra clube da Série B pra baixo, ou cota minoritária',humor:12,juros:.8},
+ {id:'nacional',ic:'🇧🇷',nome:'Investidor nacional',cap:1e9,vant:'equilibrado: controla um Bahia, um Mirassol ou um Girona',desv:''},
+ {id:'fundo',ic:'🌍',nome:'Fundo estrangeiro',cap:4e9,vant:'controla um gigante do Brasil (Flamengo, Palmeiras) ou um Benfica',desv:'torcida desconfia e patrocínios pagam 10% menos',humor:-10,patro:.9},
+ {id:'bili',ic:'🛢️',nome:'Bilionário do petróleo',cap:12e9,vant:'compra 100% de um gigante e ainda um clube europeu',desv:'torcida e imprensa no seu pé, e todo mundo pede 15% a mais pelos jogadores',humor:-15,patro:.9,pede:1.15},
+ {id:'soberano',ic:'👑',nome:'Fundo soberano',cap:60e9,vant:'compra o controle até de Real Madrid ou Manchester City',desv:'torcida hostil, patrocínios pagam 15% menos e todos pedem 25% a mais',humor:-20,patro:.85,pede:1.25},
+ {id:'livre',ic:'🧪',nome:'Modo livre',cap:0,vant:'qualquer valor de dinheiro (sandbox)',desv:'conquistas não contam'}];
+let perfilSel='nacional',nomeSel='';
+const perf=()=>PERFIS.find(x=>x.id===(s&&s.perfil))||{};
+function novoJogo(){tela='jogo';const P=PERFIS.find(x=>x.id===perfilSel)||PERFIS[1],nome=(document.getElementById('cNome').value.trim()||'Meu Grupo').slice(0,30),cap=P.id==='livre'?lerCap():P.cap;if(!(cap>0))return toast('Digite um valor de dinheiro inicial.');nomeSel='';
+ s={nome,perfil:P.id,livre:P.id==='livre',ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
+ addLog(`🏦 ${nome} (${P.ic} ${P.nome}) chegou ao futebol com ${fmt(cap)} pra investir.`);tab='brasil';save();render()}
 
 /* ---------- temporada ---------- */
 function simClubes(){const tb={};
@@ -595,7 +610,7 @@ const CONQ=[['primeiro','🏟️','Primeiro clube','Comprar cotas de um clube',(
  ['topgrupo','🥇','Maior grupo do mundo','1º no ranking de grupos',()=>{const g=valorGrupos();return g[0]&&g[0].eu&&g[0].v>0}],['estadio','🏟️','Arena FIFA','Estádio no nível máximo',()=>cotas().some(c=>c.est>=3)],
  ['artilheiro','⚽','Artilheiro da casa','Ter o artilheiro de um campeonato',()=>(s.premios||[]).some(P=>Object.values(P.art).some(x=>x.meu))],['bola','🏆','Bola de Ouro','Ter o vencedor da Bola de Ouro',()=>(s.premios||[]).some(P=>P.bola&&P.bola.meu)],
  ['estadual','🎖️','Campeão estadual','Ganhar um campeonato estadual',()=>s.titulos.some(t=>t.nome.startsWith('Campeonato ')&&t.nome!=='Campeonato Brasileiro')],['mundial','🌍','Campeão do mundo','Ganhar o Mundial de Clubes',()=>s.titulos.some(t=>t.nome==='Mundial de Clubes')],['classico','🔥','Dono do clássico','Vencer 5 clássicos',()=>(s.stats||{}).classicos>=5],['raiz','🌱','Raiz','Levar um clube sem divisão até a Série D',()=>cotas().some(c=>c.divCompra==='E'&&c.div!=='E')]];
-function checaConq(){s.conq=s.conq||{};s.rec=s.rec||{};const nov=[];CONQ.forEach(([id,ic,n,d,f])=>{if(!s.conq[id]){let ok=false;try{ok=f()}catch(e){}if(ok){s.conq[id]=s.ano;nov.push(ic+' '+n)}}});
+function checaConq(){if(s.livre)return;s.conq=s.conq||{};s.rec=s.rec||{};const nov=[];CONQ.forEach(([id,ic,n,d,f])=>{if(!s.conq[id]){let ok=false;try{ok=f()}catch(e){}if(ok){s.conq[id]=s.ano;nov.push(ic+' '+n)}}});
  const pt=patrimonio();if(!s.rec.pat||pt>s.rec.pat.v)s.rec.pat={v:pt,ano:s.ano};
  nov.forEach(x=>{addLog(`🏅 Conquista desbloqueada: ${x}!`);setTimeout(()=>toast(`🏅 Conquista: ${x}!`),400)})}
 function recVenda(nome,clube,v){s.rec=s.rec||{};if(!s.rec.venda||v>s.rec.venda.v)s.rec.venda={nome,clube,v,ano:s.ano}}
@@ -1031,12 +1046,12 @@ function quebrar(log,motivo){const l=cotas(),pat=patrimonio();l.forEach(c=>{cons
 const BANCOS=[{id:'aureo',nome:'Banco Áureo',ic:'🏦',taxa:.10,anos:3,lim:.35,txt:'Juros baixos, mas pouco dinheiro e prazo curto.'},{id:'nexus',nome:'Nexus Capital',ic:'💼',taxa:.14,anos:5,lim:.5,txt:'Fundo de investimento: mais dinheiro e mais prazo.'},{id:'gulf',nome:'Crédito Rápido Gulf',ic:'⚡',taxa:.24,anos:2,lim:.8,txt:'Libera muito e na hora, mas os juros são pesados.'}];
 const limiteEmp=b=>Math.max(20e6,Math.round((patrimonio()+dividaGrupo())*b.lim/1e6)*1e6)-dividaGrupo();
 function pedirEmprestimo(){if(s.falido)return;openModal(`<h2>🏦 Pegar empréstimo</h2><p class="sm">O dinheiro entra no caixa do grupo na hora. Todo fim de temporada os juros somam no saldo. No vencimento, o banco cobra tudo do caixa: <b class="neg">se não tiver dinheiro, ele executa as garantias e o grupo quebra.</b></p>
- ${BANCOS.map(b=>{const L=limiteEmp(b);return `<div class="card"><h3 style="margin:0">${b.ic} ${b.nome}</h3><p class="sm mut" style="margin:2px 0 6px">${b.txt}<br><b style="color:#fff">${Math.round(b.taxa*100)}% ao ano</b> · prazo de ${b.anos} temporadas · libera até <b class="pos">${fmt(Math.max(0,L))}</b></p>
+ ${BANCOS.map(b=>{const L=limiteEmp(b);return `<div class="card"><h3 style="margin:0">${b.ic} ${b.nome}</h3><p class="sm mut" style="margin:2px 0 6px">${b.txt}<br><b style="color:#fff">${Math.round(b.taxa*(perf().juros||1)*100)}% ao ano</b> · prazo de ${b.anos} temporadas · libera até <b class="pos">${fmt(Math.max(0,L))}</b></p>
   ${L>0?`<div class="chips">${[.25,.5,1].map(f=>`<button type="button" class="chip" onclick="tomarEmp('${b.id}',${Math.round(L*f/1e6)*1e6})">${fmt(Math.round(L*f/1e6)*1e6)}</button>`).join('')}</div>`:'<p class="sm neg" style="margin:0">Limite esgotado.</p>'}</div>`}).join('')}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
 function tomarEmp(id,v){const b=BANCOS.find(x=>x.id===id);if(!b||v<=0||v>limiteEmp(b))return;const fim=s.ano+b.anos-1,devido=Math.round(v*Math.pow(1+b.taxa,b.anos));
  confirmar(`Pegar <b>${fmt(v)}</b> com o ${b.nome}?<br>${Math.round(b.taxa*100)}% ao ano · vence no fim de <b>${fim}</b>.<br>Se não amortizar nada, você vai dever <b class="neg">${fmt(devido)}</b> no vencimento.<br><span class="sm neg">Sem dinheiro no caixa no vencimento = falência.</span>`,()=>{
-  s.emp=s.emp||[];s.emp.push({id:'e'+Math.random().toString(36).slice(2,7),banco:b.nome,ic:b.ic,taxa:b.taxa,v,saldo:v,ini:s.ano,fim});s.dinheiro+=v;fecharModal();feito(`${b.ic} ${b.nome} liberou ${fmt(v)}. Vence no fim de ${fim}.`)})}
+  s.emp=s.emp||[];s.emp.push({id:'e'+Math.random().toString(36).slice(2,7),banco:b.nome,ic:b.ic,taxa:Math.round(b.taxa*(perf().juros||1)*1000)/1000,v,saldo:v,ini:s.ano,fim});s.dinheiro+=v;fecharModal();feito(`${b.ic} ${b.nome} liberou ${fmt(v)}. Vence no fim de ${fim}.`)})}
 function amortizar(id,f){const e=(s.emp||[]).find(x=>x.id===id);if(!e)return;const x=Math.min(e.saldo,Math.round(e.saldo*f));if(s.dinheiro<x)return toast('Dinheiro insuficiente no caixa.');
  s.dinheiro-=x;e.saldo-=x;if(e.saldo<1e4){s.emp=s.emp.filter(y=>y!==e);feito(`✅ Empréstimo com ${e.banco} quitado!`)}else feito(`💸 Você pagou ${fmt(x)} ao ${e.banco}. Falta ${fmt(e.saldo)}.`)}
 function processaEmprestimos(log){(s.emp||[]).slice().forEach(e=>{if(s.falido)return;const j=Math.round(e.saldo*e.taxa);e.saldo+=j;
@@ -1066,7 +1081,7 @@ async function carregarSlot(id){if(s&&s.slot===id){tela='jogo';render();return}
   s=JSON.parse(txt);migrar();completar();save();tela='jogo';tab='meus';render();toast(`▶️ ${s.nome} carregado (${s.ano}).`)}catch(e){toast('⚠️ Erro ao carregar: '+(e&&e.message||e))}}
 function apagarSlot(id){confirmar('Apagar este jogo salvo? <b>Não dá pra desfazer.</b>',async()=>{try{await dbOp('readwrite',st=>st.delete(id))}catch(e){}slotsGrava(slotsLista().filter(x=>x.id!==id));
  if(s&&s.slot===id){s=null;try{localStorage.removeItem(SAVE)}catch(e){}}fecharModal();render()})}
-async function novoSemApagar(){if(s)await salvarSlot(true);s=null;try{localStorage.removeItem(SAVE)}catch(e){}tela='novo';render()}
+async function novoSemApagar(){perfilSel='nacional';if(s)await salvarSlot(true);s=null;try{localStorage.removeItem(SAVE)}catch(e){}tela='novo';render()}
 function telaSaves(app,logo){const l=slotsLista();
  app.innerHTML=`${logo}<div class="card"><h3>📂 Jogos salvos</h3><p class="sm mut" style="margin:0 0 6px">Cada jogo fica guardado no aparelho. Começar um jogo novo não apaga os outros.</p>
  ${l.length?l.map(x=>{const atual=s&&s.slot===x.id;return `<div class="item"><div class="tx"><b>${esc(x.nome)}${atual?' <span class="pill" style="color:#22e39a;border-color:#22e39a66">aberto agora</span>':''}</b><span class="sm mut">Temporada ${x.ano} · patrimônio ${fmt(x.pat)}${x.falido?' · 💀 falido':''}${x.clubes&&x.clubes.length?`<br>${esc(x.clubes.join(', '))}`:''}<br>salvo em ${new Date(x.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>
@@ -1304,7 +1319,7 @@ const luvasPct=i=>i>=60?0:i>=35?clamp((60-i)/25*.4+.1,.1,.5):.5+(35-i)*.045;
 function intTxt(p,de,b,extra){const I=interesse(p,de,b,extra);const cor=I.v>=60?'pos':I.v>=35?'':'neg';
  return `Interesse em ir pro ${esc(b.nome)}: <b class="${cor}">${I.v}/100</b> · ${I.v>=60?'topa vir':I.v>=35?`topa, mas cobra luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`:`🤔 não está convencido (${esc(I.motivo)}). Só vem com um caminhão de dinheiro: luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`}`}
 function proposta(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;
- if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(p.over>=c.f?1.25:1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}
+ if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(p.over>=c.f?1.25:1)*(perf().pede||1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}
  if(!negJ||negJ.jid!==jid)negJ={cid,jid,tent:0,msg:''};renderProposta()}
 function renderProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.jid),v=vj(p),compr=meus().filter(x=>x.id!==c.id);
  openModal(`<p class="sm mut">Proposta ao ${esc(c.nome)} · tentativa ${negJ.tent+1} de 3</p><h2>${esc(p.nome)}</h2><p class="sm mut" style="margin:2px 0 0">${POS[p.pos]} · ${p.idade} anos · over ${p.over}</p>
@@ -1423,18 +1438,16 @@ function render(){const app=document.getElementById('app');document.getElementBy
    <p class="sm">💸 <b>Lucre:</b> venda o clube valorizado e compre outro. Sócio minoritário recebe parte da receita.</p>
    <p class="sm">💀 <b>Cuidado:</b> 3 temporadas seguidas com o caixa da empresa negativo e você vai à falência.</p>
    <div class="btns"><button type="button" class="btn" style="flex:1" onclick="tela='menu';render()">Voltar</button></div></div>`;return}
-  if(tela==='novo'){app.innerHTML=`${logo}<div class="card"><label class="f"><span>Nome do seu grupo</span><input id="cNome" maxlength="30" value="Meu Grupo"></label>
-  <label class="f"><span>Dinheiro inicial (digite o valor que quiser)</span></label>
-  <div class="row" style="gap:8px"><input id="cVal" inputmode="decimal" value="500" oninput="prevCap()" style="flex:1;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:18px;font-weight:700;min-width:0">
-  <select id="cUni" onchange="prevCap()" style="background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px">${[['1e3','mil'],['1e6','milhões'],['1e9','bilhões']].map(([v,n])=>`<option value="${v}" ${v==='1e6'?'selected':''}>${n}</option>`).join('')}</select></div>
-  <p class="sm" style="margin:6px 0 0">= <b id="cPrev" style="color:var(--ok)">R$ 500 mi</b></p>
-  
-   <p class="sm" style="margin:12px 0 6px"><b>Ou escolha um nível</b></p>
-   <div class="niveis">${[['💼','Bilionário','2','1e9','R$ 2 bi','Fácil'],['🏦','Investidor','500','1e6','R$ 500 mi','Médio'],['📈','Empresário','100','1e6','R$ 100 mi','Difícil'],['🪙','Do zero','20','1e6','R$ 20 mi','Muito difícil']].map(([ic,n,v,u,vt,d])=>`<button type="button" class="nivel" onclick="document.getElementById('cVal').value='${v}';document.getElementById('cUni').value='${u}';document.getElementById('cNome').value=document.getElementById('cNome').value||'${n}';prevCap();document.querySelectorAll('.nivel').forEach(b=>b.classList.remove('on'));this.classList.add('on')"><i>${ic}</i><b>${n}</b><span>${vt}</span><small>${d}</small></button>`).join('')}</div>
+  if(tela==='novo'){const P=perfilSel;app.innerHTML=`${logo}<div class="card"><label class="f"><span>Nome do seu grupo</span><input id="cNome" maxlength="30" value="${esc(nomeSel||'Meu Grupo')}" oninput="nomeSel=this.value"></label>
+   <p class="sm" style="margin:12px 0 6px"><b>Quem é você no futebol?</b></p>
+   <div class="perfis">${PERFIS.map(x=>`<button type="button" class="perfil ${P===x.id?'on':''}" onclick="perfilSel='${x.id}';render()"><div class="ph"><i>${x.ic}</i><b>${x.nome}</b><span>${x.id==='livre'?'você escolhe':fmt(x.cap)}</span></div><small class="pos">✔ ${x.vant}</small>${x.desv?`<small class="neg">✖ ${x.desv}</small>`:''}</button>`).join('')}</div>
+   ${P==='livre'?`<label class="f" style="margin-top:10px"><span>Dinheiro inicial</span></label><div class="row" style="gap:8px"><input id="cVal" inputmode="decimal" value="500" oninput="prevCap()" style="flex:1;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:18px;font-weight:700;min-width:0">
+   <select id="cUni" onchange="prevCap()" style="background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px">${[['1e3','mil'],['1e6','milhões'],['1e9','bilhões']].map(([v,n])=>`<option value="${v}" ${v==='1e6'?'selected':''}>${n}</option>`).join('')}</select></div>
+   <p class="sm" style="margin:6px 0 0">= <b id="cPrev" style="color:var(--ok)">R$ 500 mi</b> · <span class="mut">no modo livre as conquistas não contam</span></p>`:''}
    <div class="btns"><button type="button" class="btn" style="flex:1" onclick="novoJogo()">⚽ Começar</button><button type="button" class="btn sec" onclick="tela='menu';render()">Voltar</button></div></div>`;return}
   /* menu inicial */
   app.innerHTML=`${logo}<div class="card menuIni">
-   ${s?`<button type="button" class="btn" onclick="tela='jogo';render()">▶️ Continuar<small>${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}${s.falido?' · falido':''}</small></button>`:''}
+   ${s?`<button type="button" class="btn" onclick="tela='jogo';render()">▶️ Continuar<small>${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}${s.falido?' · falido':''}${s.livre?' · 🧪 modo livre':''}</small></button>`:''}
    <button type="button" class="btn ${s?'sec':''}" onclick="novoSemApagar()">🆕 Novo jogo${s?'<small>o jogo atual fica guardado em Jogos salvos</small>':''}</button>
    ${s?`<button type="button" class="btn sec" onclick="salvarSlot()">💾 Salvar jogo</button>`:''}
    <button type="button" class="btn sec" onclick="tela='saves';render()">📂 Jogos salvos (${slotsLista().length})</button>
@@ -1461,10 +1474,10 @@ const MARCAS=['Banco Áureo','Velox Telecom','Nexa Energia','Fly Brasil','Mercad
 const MASTER_REAL={'Flamengo':268e6,'Corinthians':150e6,'Palmeiras':100e6,'Fluminense':86e6,'Vasco':70e6,'Bahia':19e6,'Fortaleza':17.5e6,'Vitória':10e6};
 const DIVM={A:1,B:.35,C:.12,D:.05,E:.02};
 function valorMaster(c){const div=c.liga==='BR'?DIVM[c.div]:.5;
- if(MASTER_REAL[c.nome])return Math.round(MASTER_REAL[c.nome]*Math.exp((c.f-c.base)*.08)*(c.liga==='BR'?DIVM[c.div]/DIVM[c.divIni]:1)/1e5)*1e5;
+ if(MASTER_REAL[c.nome])return Math.round((perf().patro||1)*MASTER_REAL[c.nome]*Math.exp((c.f-c.base)*.08)*(c.liga==='BR'?DIVM[c.div]/DIVM[c.divIni]:1)/1e5)*1e5;
  const marca=clamp(Math.sqrt(c.vb/2e9),.2,1.8);
  const piso=c.liga==='BR'?{A:5e6,B:1.5e6,C:5e5,D:2e5,E:1e5}[c.div]:20e6;
- return Math.max(piso,Math.round(3e6*Math.exp((c.f-58)*.15)*marca*div*.8/1e5)*1e5)}
+ return Math.max(piso,Math.round(3e6*Math.exp((c.f-58)*.15)*marca*div*.8*(perf().patro||1)/1e5)*1e5)}
 function masterAtivo(c){return c.master&&s.ano<=c.master.fim?c.master:null}
 function propostasMaster(c){if(c.propM&&c.propM.ano===s.ano)return c.propM.lista;const base=valorMaster(c),usadas=new Set(),lista=[];
  const fat={1:1.05,2:1,3:.96};
@@ -1636,7 +1649,7 @@ function tabQuad(){const q=quadOrdenado();const atual=s.temp&&s.temp.ano===s.ano
  return `<div class="alerta"><b>🏁 Quadrangular de acesso ${s.quad.ano}</b>${fim?' · encerrado':''}${g('A',q.A)}${g('B',q.B)}<p class="sm mut" style="margin:6px 0 0">🟩 os 2 primeiros de cada grupo sobem pra Série B.</p></div>`}
 /* ---------- meta da temporada (só pra clubes em que você manda) ---------- */
 /* humor da torcida (0 a 100): cobra a meta. Afeta bilheteria e sócio-torcedor (de −15% a +15%) */
-const humor=c=>c.humor==null?60:c.humor;
+const humor=c=>c.humor==null?60+(c.cota>=51?(perf().humor||0):0):c.humor;
 const humorF=c=>.85+.3*humor(c)/100;
 const humorTxt=c=>{const h=humor(c);return h>=75?'😍 apaixonada':h>=55?'🙂 confiante':h>=35?'😐 desconfiada':h>=20?'😠 pressionando':'🔥 em protesto'};
 function mudaHumor(c,d,motivo){const a=humor(c);c.humor=clamp(a+d,0,100);
