@@ -666,7 +666,7 @@ function fimEstaduais(T,res){const E=T.est;T.estFim=1;s.clubes.forEach(c=>{if(c.
   if(c.cota||['SP','RJ','MG','RS'].includes(e.uf))addLog(`🏆 ${c.nome} é campeão do ${e.nome} ${s.ano}!`)});
  s.estUlt={ano:s.ano,c:Object.fromEntries(Object.values(E).map(e=>[e.uf,[e.camp,e.vice]]))}}
 function estAtual(T){return T&&T.est&&!T.estFim?Object.values(T.est).filter(e=>e.cheio&&e.passo<3):[]}
-function jogarEst(){const T=s.temp,l=estAtual(T),res=[],p=l.length?l[0].passo:3,bl=l.length?l[0].bl||0:0;l.forEach(e=>passoEst(e,res));
+function jogarEst(){const T=s.temp,l=estAtual(T),res=[],_eu=(()=>{try{ofertasEuropa([])}catch(e){}})(),p=l.length?l[0].passo:3,bl=l.length?l[0].bl||0:0;l.forEach(e=>passoEst(e,res));
  if(!estAtual(T).length)fimEstaduais(T,res);
  showEst(p,res,l,bl);requestAnimationFrame(()=>{render();setTimeout(save,60)})}
 function tabEst(e,lim){const o=estOrd(e);return `<table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${o.slice(0,lim||99).map((id,i)=>{const c=cl(id),b=e.tb[id];return `<tr class="lin ${i<4?'liber':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,20)}<span><b>${esc(c.nome)}</b><br><span class="sm mut">${divNome(c)}</span></span></div></td><td class="r"><b>${b.p}</b></td><td class="r">${b.j}</td><td class="r">${b.gp-b.gc>0?'+':''}${b.gp-b.gc}</td></tr>`}).join('')}</table>`}
@@ -814,7 +814,7 @@ function jogarBloco(){const T=s.temp;if(estAtual(T).length){jogarEst();return}co
  T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
  if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep);setTimeout(()=>salvarSlot(true),300)}
- else{try{window._jn=jornal(ini+1,fim,res,logAntes)}catch(e){window._jn=[]}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
+ else{try{ofertasEuropa(res)}catch(e){}try{window._jn=jornal(ini+1,fim,res,logAntes)}catch(e){window._jn=[]}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
 function blocoVivoOld(res){const v=res.filter(x=>x.vivo).map(x=>x.vivo);if(!v.length)return '';let d=-.3;
  return v.map(x=>`<div class="card vivo"><h3>🎙️ Ao vivo · ${esc(x.titulo)}</h3>${x.jogos.map(j=>`${j.lg?`<p class="sm mut" style="margin:6px 0 2px">Jogo de ${j.lg}</p>`:''}<p class="sm" style="margin:2px 0"><b>${esc(j.h)} x ${esc(j.a)}</b></p>${j.ev.map(e=>`<p class="sm lv" style="animation-delay:${(d+=.45).toFixed(2)}s">${esc(e)}</p>`).join('')}<p class="sm lv" style="animation-delay:${(d+=.45).toFixed(2)}s"><b>Fim: ${esc(j.h)} ${j.gh} x ${j.gx} ${esc(j.a)}</b></p>`).join('')}<p class="lv ${x.ganhou?'pos':'neg'}" style="animation-delay:${(d+=.6).toFixed(2)}s;font-weight:700;margin-top:8px">${esc(x.fim)}</p></div>`).join('')}
 function showBloco(a,b,res){const T=s.temp,meusBR=cotas().filter(c=>c.tb);res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
@@ -1002,6 +1002,16 @@ function quadroDesafio(){const D=s&&s.desafio;if(!D)return '';const d=DESAFIOS.f
 function telaDesafio(app,logo){app.innerHTML=`${logo}<div class="card"><h3>🎯 Modo desafio</h3><p class="sm mut" style="margin:0 0 6px">Cenários prontos com objetivo e prazo. O jogo atual fica guardado em Jogos salvos.</p>
  ${DESAFIOS.map(d=>`<div class="item"><div class="tx"><b>${d.ic} ${esc(d.nome)}</b><span class="sm mut">${esc(d.txt)}${d.pool?'<br>🎲 Você escolhe o clube ou sorteia':''}<br>⏳ ${d.anos} temporadas · começa com ${fmt(d.cap)}</span></div><button type="button" class="btn mini" onclick="escolherDesafio('${d.id}')">Jogar</button></div>`).join('')}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="tela='menu';render()">Voltar</button></div></div>`}
+
+/* ============ JOVENS DESTAQUES: clubes europeus fazem proposta e o jogador pede pra sair ============ */
+const LIGAS_EU=['Inglaterra','Espanha','Itália','Alemanha','França','Portugal'];
+const ehJoia=(p,c)=>p.idade<=23&&(p.over>=Math.max(70,c.f+2)||potDe(p)>=85);
+function ofertasEuropa(res){if(!janelaAberta())return;meus().forEach(c=>{let n=0;elenco(c).filter(p=>ehJoia(p,c)&&p.feliz!==s.ano&&!c.ofertas.some(o=>o.jid===p.id)).sort((a,b)=>potDe(b)-potDe(a)).forEach(p=>{
+  if(n>=2||R()>.3)return;const v=Math.round(vj(p)*rnd(1.05,1.4)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>LIGAS_EU.includes(b.liga)).slice(0,10);if(!pool.length)return;const b=pick(pool);n++;
+  c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,comp:b.nome,pais:b.liga,v,perda:Math.round(Math.max(.1,dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)})*-1)*10)/10,eur:1});
+  const t=`🇪🇺 ${p.nome} (${p.idade} anos, over ${p.over}) recebeu proposta do ${b.nome} (${fmt(v)}) e pede pra ser vendido!`;res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:t,r:'🇪🇺'});addLog(`${c.nome}: ${t}`)})})}
+function segurarJoia(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const p=elenco(c).find(x=>x.id===o.jid);if(!p)return;const x=Math.round(vj(p)*.08/1e5)*1e5;
+ confirmar(`Segurar <b>${esc(p.nome)}</b> com aumento de salário e luvas?<br>Custa <b>${fmt(x)}</b> (despesa do clube). Ele fica feliz e não pede pra sair até o fim da temporada.`,()=>{c.obrasAno=(c.obrasAno||0)+x;p.feliz=s.ano;p.insat=0;c.ofertas=c.ofertas.filter(y=>y!==o);fecharModal();feito(`🤝 ${p.nome} ganhou aumento (${fmt(x)}) e fica no ${c.nome}.`)})}
 /* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
 const SLOTS_K='donoSAF_slots';let DBp=null;
 function db(){return DBp=DBp||new Promise((ok,er)=>{const r=indexedDB.open('donoSAF',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
@@ -1319,7 +1329,10 @@ function enviarContra(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);i
  if(R()<chanceContra(o.v,x)){o.v=Math.round(x/1e5)*1e5;return venderJog(cid,oid)}
  if(R()<.5){c.ofertas=c.ofertas.filter(y=>y!==o);save();render();return toast(`❌ O ${o.comp} achou caro e desistiu de ${o.nome}.`)}
  save();render();toast(`🤝 O ${o.comp} recusou ${fmt(x)}, mas mantém a oferta de ${fmt(o.v)}.`)}
-function recusar(cid,oid){const c=cl(cid);c.ofertas=c.ofertas.filter(x=>x.id!==oid);save();render()}
+function recusar(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);c.ofertas=c.ofertas.filter(x=>x.id!==oid);
+ if(o&&o.eur){const p=elenco(c).find(x=>x.id===o.jid);if(p){p.insat=(p.insat||0)+1;p.forma=Math.max(.75,(p.forma||1)-.05);c.bonus=(c.bonus||0)-(p.insat>=2?1:.4);syncF(c);
+  toast(p.insat>=2?`😤 ${p.nome} ficou revoltado: treina mal e o time sente (over −1). Ele vai continuar recebendo propostas.`:`😒 ${p.nome} ficou chateado por não ir pra Europa (over do time −0,4).`)}}
+ save();render()}
 function voltarSite(){location.href=/\/dono-da-saf\/[^/]*$/.test(location.pathname)?'../':'./'}
 function abrirMenu(){openModal(`<h2>Menu</h2><p class="sm mut">${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}</p>
  <div class="opts"><button type="button" class="btn" onclick="fecharModal()">▶️ Continuar jogando</button>
@@ -1550,8 +1563,8 @@ function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),v
   <tr><td>Sua parte (${c.cota}%, com desconto da dívida)</td><td class="r"><b>${fmt(parte)}</b></td></tr>
   <tr><td>Venda agora (95% da sua parte)</td><td class="r">${fmt(venda)}</td></tr>
   <tr><td><b>Resultado total se vender</b></td><td class="r ${lu<0?'neg':'pos'}"><b>${lu<0?'-':'+'}${fmt(Math.abs(lu))}</b></td></tr></table>`;
- const props=c.ofertas.map(o=>`<div class="item"><div class="tx"><b>${esc(o.nome)} <span class="pill">${o.pos}</span></b><span class="sm mut">${o.idade} anos · over ${o.over} · ${esc(o.comp)}${o.pais?` (${esc(o.pais)})`:''}</span><br><span class="sm">Oferece <b class="pos" style="display:inline">${fmt(o.v)}</b> · over do time −${o.perda}</span></div>
-  <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="venderJog('${c.id}','${o.id}')">Vender</button>${o.contra?'':`<button type="button" class="btn sec mini" onclick="contraProp('${c.id}','${o.id}')">Contraproposta</button>`}<button type="button" class="btn sec mini" onclick="recusar('${c.id}','${o.id}')">Recusar</button></div></div>`).join('');
+ const props=c.ofertas.map(o=>`<div class="item" ${o.eur?'style="border-left:3px solid #5aa9ff;padding-left:8px"':''}><div class="tx"><b>${esc(o.nome)} <span class="pill">${o.pos}</span>${o.eur?' <span class="pill" style="color:#5aa9ff;border-color:#5aa9ff66">🇪🇺 quer sair</span>':''}</b><span class="sm mut">${o.idade} anos · over ${o.over} · ${esc(o.comp)}${o.pais?` (${esc(o.pais)})`:''}</span><br><span class="sm">Oferece <b class="pos" style="display:inline">${fmt(o.v)}</b> · over do time −${o.perda}</span></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="venderJog('${c.id}','${o.id}')">Vender</button>${o.contra?'':`<button type="button" class="btn sec mini" onclick="contraProp('${c.id}','${o.id}')">Contraproposta</button>`}${o.eur?`<button type="button" class="btn sec mini" onclick="segurarJoia('${c.id}','${o.id}')">🤝 Segurar</button>`:''}<button type="button" class="btn sec mini" onclick="recusar('${c.id}','${o.id}')">Recusar</button></div></div>`).join('');
  const fin=(c.det&&c.lucroUlt!==null)?c.lucroUlt:previsao(c).reduce((a,x)=>a+x[1],0);
  const ab=cardTab[c.id]||'resumo',falta=dono&&(!m||Object.keys(SLOTS).some(k=>!patroAtivo(c,k))),totP=(m?m.v:0)+linhasPatro(c).reduce((a,x)=>a+x[1],0);
   const abas=[['resumo','📋','Resumo',''],['time','⚽','Time',c.ofertas.length?`<i class="bdg">${c.ofertas.length}</i>`:''],['fin','💰','Finanças',''],['patro','👕','Patroc.',falta?'<i class="bdg">!</i>':''],['base','🌱','Base',(c.baseJ||[]).some(p=>p.pot>=86)?'<i class="bdg" style="background:#f5c542;color:#111">⭐</i>':''],['estr','🏗️','Estrutura',''],['div','🏦','Dívida',c.divida>RB*2.5?'<i class="bdg">!</i>':'']];
