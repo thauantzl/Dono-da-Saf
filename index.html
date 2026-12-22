@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06090d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b0b0b">
+<title>Dono da SAF · Glorioso 11X11</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap');
+/* ============ TEMA ============ */
+:root{--bg:#090b10;--bg2:#0f131b;--card:#141922;--card2:#1c2230;--line:#262e3d;--tx:#eef1f6;--mut:#8d97a8;
+ --ok:#34d399;--bad:#f87171;--gold:#f2c94c;--blue:#60a5fa;--r:18px;--sh:0 6px 24px rgba(0,0,0,.35)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(1200px 500px at 50% -200px,#1a2233 0%,var(--bg) 60%) fixed}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+a{color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 170px}
+.mut{color:var(--mut)}.sm{font-size:12.5px}.pos{color:var(--ok)}.neg{color:var(--bad)}.r{text-align:right}
+.row{display:flex;align-items:center;gap:10px}
+/* ============ TOPO ============ */
+.top{position:sticky;top:0;z-index:5;margin:0 -12px;padding:10px 12px 10px;background:rgba(9,11,16,.82);;border-bottom:1px solid var(--line)}
+.logo{width:34px;height:34px;flex:none}
+.voltar{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:12px;background:var(--card2);border:1px solid var(--line);text-decoration:none;font-size:18px}
+.voltarTopo{display:inline-block;margin-top:14px;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px}
+.who{flex:1;min-width:0}.who b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who span{color:var(--mut);font-size:12.5px}
+.money{font-weight:800;font-size:18px;color:var(--ok);text-align:right;line-height:1.1}.money.neg{color:var(--bad)}.money small{display:block;color:var(--mut);font-weight:500;font-size:11px}
+.subtop{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;color:var(--mut)}.subtop b{color:var(--tx)}
+/* ============ CARDS ============ */
+.card{background:linear-gradient(180deg,var(--card),#121720);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-top:12px;box-shadow:var(--sh)}
+.card h3{margin:0 0 8px;font-size:15.5px;letter-spacing:.2px}
+.sec-t{margin:18px 4px 2px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+.pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--mut);font-weight:600;vertical-align:middle}
+.pill.gold{background:#f2c94c1f;border-color:#f2c94c66;color:var(--gold)}
+.ovr{background:linear-gradient(135deg,#fff,#d9dee8);color:#0a0c10;border-radius:10px;padding:4px 9px;font-size:11px;font-weight:700;white-space:nowrap}.ovr b{font-size:16px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.kpi{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
+.kpi b{display:block;font-size:15px}.kpi span{font-size:11px;color:var(--mut)}
+.bar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;border-radius:4px}
+/* escudo */
+.esc{flex:none;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-weight:900;letter-spacing:-.5px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.4)}
+/* ============ BOTÕES ============ */
+.btn{background:linear-gradient(180deg,#fff,#e4e8ef);color:#0a0c10;border:0;border-radius:12px;padding:11px 14px;font-weight:700;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.btn:active{transform:translateY(1px)}
+.btn.sec{background:var(--card2);color:var(--tx);border:1px solid var(--line);box-shadow:none}
+.btn.bad{background:linear-gradient(180deg,#f87171,#ef4444);color:#fff}
+.btn.gold{background:linear-gradient(180deg,#f7d774,#e7b93a);color:#1a1300}
+.btn.mini{padding:8px 11px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.35}
+.btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+/* ============ LISTAS / TABELAS ============ */
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}.item .ic{font-size:24px;width:32px;text-align:center;flex:none}
+.item .tx{flex:1;min-width:0}.item .tx b{display:block;font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:7px 4px;border-top:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.6px}
+td.r,th.r{text-align:right}
+.tabela td,.tabela th{padding:8px 3px;font-size:12.5px}
+.tabela tr.lin{cursor:pointer}
+.tabela tr.sobe td:first-child{box-shadow:inset 3px 0 var(--ok)}
+.tabela tr.cai td:first-child{box-shadow:inset 3px 0 var(--bad)}
+.tabela tr.liber td:first-child{box-shadow:inset 3px 0 var(--blue)}
+.tabela tr.meu td{background:#f2c94c1a;border-top:1px solid #f2c94c88;border-bottom:1px solid #f2c94c88}
+.tabela tr.meu td b{color:var(--gold)}
+.tabela tr.socio td{background:#ffffff0d}
+.tcl{display:flex;align-items:center;gap:8px}
+.feed .yr{font-weight:700;margin-top:12px;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.8px}
+.feed p{margin:5px 0;line-height:1.4}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.grid4 div{background:var(--card2);border-radius:10px;padding:8px 2px}.grid4 b{display:block;font-size:18px}.grid4 span{font-size:11px;color:var(--mut)}
+/* seções recolhíveis */
+details.sec{margin-top:10px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:0 12px}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 0;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary:after{content:'›';font-size:20px;color:var(--mut);transition:transform .2s}
+details.sec[open]>summary:after{transform:rotate(90deg)}
+details.sec>summary .sv{margin-left:auto;margin-right:10px;font-weight:600;font-size:13px}
+details.sec .in{padding-bottom:12px}
+.alerta{background:#f2c94c14;border:1px solid #f2c94c55;border-radius:14px;padding:10px 12px;margin-top:10px}
+/* ============ RODAPÉ ============ */
+.bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(transparent,rgba(9,11,16,.96) 28%);padding:16px 12px calc(8px + env(safe-area-inset-bottom))}
+.bottom .in{max-width:560px;margin:0 auto}
+.ano{width:100%;background:linear-gradient(135deg,#f7d774,#e7b93a);color:#1a1300;border:0;border-radius:16px;padding:12px;font-size:18px;font-weight:900;letter-spacing:.5px;box-shadow:0 8px 24px rgba(231,185,58,.25)}
+.ano small{opacity:.7}
+.logoMenu{font-size:64px;line-height:1;width:110px;height:110px;margin:0 auto;display:grid;place-items:center;border-radius:32px;background:radial-gradient(circle at 30% 25%,rgba(234,179,8,.35),rgba(234,179,8,.05));border:1px solid rgba(234,179,8,.35);box-shadow:0 10px 40px rgba(234,179,8,.15)}
+.menuIni{display:flex;flex-direction:column;gap:10px}.menuIni .btn{width:100%;padding:16px;font-size:17px}.menuIni .btn small{display:block;font-size:12px;font-weight:500;opacity:.75;margin-top:3px}
+.niveis{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nivel{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:10px;color:var(--tx);text-align:left;display:flex;flex-direction:column;gap:1px}
+.nivel i{font-style:normal;font-size:22px}.nivel b{font-size:14px}.nivel span{font-size:13px;color:var(--ok);font-weight:700}.nivel small{font-size:11px;color:var(--mut)}.nivel.on{border-color:var(--gold,#eab308);box-shadow:0 0 0 1px var(--gold,#eab308)}
+.lv{opacity:0;animation:lvIn .35s forwards;margin:2px 0}@keyframes lvIn{to{opacity:1}}.vivo{border-color:rgba(234,179,8,.5)}
+.kpi b{white-space:nowrap;font-size:15px}
+.tabs{display:flex;gap:2px;margin:12px 0 10px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:0;padding:7px 1px 8px;font-size:10.5px;font-weight:600;background:none;border:0;color:var(--mut);border-bottom:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;font-family:inherit}
+.tab span{font-size:17px}.tab.on{color:var(--tx);border-bottom-color:#eab308}.bdg{position:absolute;top:2px;right:8px;background:#ef4444;color:#fff;font-style:normal;font-size:10px;border-radius:9px;padding:0 5px;line-height:15px}
+.box{margin-top:10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;line-height:1.6}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:3px;margin-bottom:10px}.seg button{flex:1;padding:9px 4px;border:0;border-radius:10px;background:none;color:var(--mut);font-weight:700;font-size:14px;font-family:inherit}.seg button.on{background:#eab308;color:#111}
+
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px}
+.nav button{background:none;border:0;border-radius:12px;padding:6px 2px;font-size:11px;color:var(--mut);font-weight:600}
+.nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:1px}
+.nav button.on{background:var(--card2);color:var(--tx)}
+/* ============ MODAL ============ */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.78);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--card);border-top:1px solid var(--line);border-top-left-radius:24px;border-top-right-radius:24px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:10px 16px calc(18px + env(safe-area-inset-bottom));animation:sobe .22s ease}
+.sheet:before{content:'';display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+@keyframes sobe{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 2px;font-size:21px}
+.evtxt{font-size:16.5px;line-height:1.45;margin:12px 0 14px}
+.opts button{display:block;width:100%;margin-top:8px;text-align:left;padding:13px 14px}
+.tit{color:var(--gold);font-weight:700}
+.sel{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:7px}
+.f{display:block;margin-top:12px}.f span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:5px}
+.f input,.f select{width:100%;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px}
+.chip.on{background:var(--tx);color:#0a0c10;font-weight:700;border-color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:150px;transform:translate(-50%,10px);background:#fff;color:#0a0c10;padding:10px 14px;border-radius:14px;font-size:14px;font-weight:600;z-index:30;max-width:90vw;opacity:0;transition:all .25s;pointer-events:none;box-shadow:var(--sh)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.hero{text-align:center;padding:34px 0 6px}.hero h1{margin:12px 0 4px;font-size:30px}
+input[type=range]{accent-color:var(--gold)}
+/* ============ VISUAL 2.0: estádio à noite ============ */
+:root{--bg:#06090d;--bg2:#0c1218;--card:#111922;--card2:#18222d;--line:#22303d;--tx:#f1f5f9;--mut:#8b9bb0;--ok:#22e39a;--bad:#ff6b6b;--gold:#f5c542;--blue:#5aa9ff;--r:20px;
+ --head:'Barlow Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif}
+html,body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+body{background:
+ radial-gradient(600px 300px at 0% -60px,rgba(120,200,255,.16),transparent 70%),
+ radial-gradient(600px 300px at 100% -60px,rgba(120,200,255,.16),transparent 70%),
+ radial-gradient(900px 600px at 50% 120%,rgba(16,120,70,.28),transparent 70%),
+ repeating-linear-gradient(180deg,rgba(255,255,255,.012) 0 46px,rgba(0,0,0,0) 46px 92px),
+ var(--bg);background-attachment:fixed;min-height:100vh}
+h1,h2,h3,.who b,.ano,.sec-t{font-family:var(--head);letter-spacing:.3px}
+h2{font-size:26px;text-transform:uppercase;margin:4px 0 2px}
+.card h3{font-size:19px;text-transform:uppercase;letter-spacing:.5px}
+.top{background:linear-gradient(180deg,rgba(6,9,13,.96),rgba(6,9,13,.82));border-bottom:1px solid rgba(245,197,66,.18)}
+.who b{font-size:21px;text-transform:uppercase;letter-spacing:.6px}
+.money{font-family:var(--head);font-size:24px;text-shadow:0 0 18px rgba(34,227,154,.35)}
+.voltar{background:linear-gradient(180deg,#1e2a37,#121a23);border-color:#2b3a4a}
+.prog{height:4px;border-radius:4px;background:#1b2632;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,#22e39a,#f5c542);border-radius:4px;box-shadow:0 0 10px rgba(245,197,66,.5)}
+.card{background:linear-gradient(165deg,rgba(28,40,52,.92),rgba(14,20,28,.94) 55%);border:1px solid rgba(255,255,255,.07);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 14px 34px rgba(0,0,0,.45)}
+.card[style*="f2c94c55"]{border-color:rgba(245,197,66,.45)!important;box-shadow:0 0 0 1px rgba(245,197,66,.15),0 0 30px rgba(245,197,66,.08),0 14px 34px rgba(0,0,0,.45)}
+.sec-t{font-size:15px;letter-spacing:1.6px;color:#c9d4e2;display:flex;align-items:center;gap:8px}.sec-t:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(245,197,66,.5),transparent)}
+.pill{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.pill.gold{background:linear-gradient(180deg,rgba(245,197,66,.22),rgba(245,197,66,.08));border-color:rgba(245,197,66,.55)}
+.ovr{background:linear-gradient(135deg,#fff7d6,#f5c542);color:#2a1d00;box-shadow:0 4px 14px rgba(245,197,66,.3);font-family:var(--head);font-size:13px}.ovr b{font-size:20px}
+.kpi{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
+.kpi:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(245,197,66,.6),transparent)}
+.kpi b{font-family:var(--head);font-size:17px!important;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis}
+.esc{border-radius:0!important;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);box-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));font-family:var(--head);letter-spacing:0}
+.btn{border-radius:13px;font-weight:800;letter-spacing:.2px}
+.btn.sec{background:linear-gradient(180deg,#1c2834,#141d27);border-color:#2a3846}
+.btn.gold,.menuIni .btn:not(.sec){background:linear-gradient(180deg,#ffe38a,#e9b52e);color:#241800;box-shadow:0 8px 22px rgba(233,181,46,.28)}
+.ano{position:relative;overflow:hidden;font-family:var(--head);font-size:20px;white-space:nowrap;text-transform:uppercase;background:linear-gradient(135deg,#ffe38a,#f5c542 45%,#e2a51f);box-shadow:0 10px 30px rgba(245,197,66,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.ano small{font-family:Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+.ano:after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:brilho 3.2s infinite}
+@keyframes brilho{0%{left:-60%}60%,100%{left:130%}}
+.nav{background:rgba(14,20,27,.97);border-color:rgba(255,255,255,.08);box-shadow:0 -6px 24px rgba(0,0,0,.4)}
+.nav button.on{background:linear-gradient(180deg,rgba(245,197,66,.2),rgba(245,197,66,.06));color:var(--gold);box-shadow:inset 0 0 0 1px rgba(245,197,66,.35)}
+.tabela tr.lin td{background:transparent}.tabela tr.lin:nth-child(odd) td{background:rgba(255,255,255,.018)}
+.tabela td:first-child{font-family:var(--head);font-size:15px;color:#c9d4e2;width:22px}
+.tabela tr.meu td{background:linear-gradient(90deg,rgba(245,197,66,.2),rgba(245,197,66,.06))!important}
+.tabela th{font-size:11px;color:#7d8ea3}
+.tabela td.r b{font-family:var(--head);font-size:16px}
+.tab{font-family:Inter,system-ui,sans-serif}.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.seg button.on{background:linear-gradient(180deg,#ffe38a,#f5c542);box-shadow:0 4px 12px rgba(245,197,66,.25)}
+.chip.on{background:#f1f5f9;color:#0b1016}
+.sheet{background:linear-gradient(180deg,#152029,#0e151c 220px);border-top:1px solid rgba(245,197,66,.3)}
+.alerta{background:linear-gradient(180deg,rgba(245,197,66,.1),rgba(245,197,66,.04));border-color:rgba(245,197,66,.35)}
+.box{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08)}
+.vivo{background:radial-gradient(400px 160px at 50% 0,rgba(34,227,154,.12),transparent),linear-gradient(165deg,rgba(28,40,52,.95),rgba(14,20,28,.95))}
+.hero h1{font-size:44px;text-transform:uppercase;letter-spacing:1px;background:linear-gradient(180deg,#fff,#f5c542);-webkit-background-clip:text;background-clip:text;color:transparent;margin:12px 0 2px}
+.logoMenu{width:132px;height:132px;background:none;border:0;box-shadow:none;filter:drop-shadow(0 10px 30px rgba(245,197,66,.25))}
+.nivel{background:linear-gradient(180deg,#18232e,#111921)}
+.conq{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.conq div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;opacity:.55}.conq div.on{opacity:1;border-color:rgba(245,197,66,.45);background:linear-gradient(180deg,rgba(245,197,66,.14),rgba(245,197,66,.03))}.conq i{font-style:normal;font-size:22px;display:block}.conq b{display:block;font-size:11.5px;margin-top:2px}.conq span{font-size:10px;color:var(--mut);display:block;line-height:1.2;margin-top:2px}
+.grp.eu{border-color:rgba(245,197,66,.5)!important}.grp summary::-webkit-details-marker{display:none}
+</style>
+
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="bottom" id="bottom" style="display:none"><div class="in"><button type="button" class="ano" id="btnAno" onclick="passarAno()">+6 JOGOS</button><div class="nav" id="nav"></div></div></div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const SAVE='donoSAF_v1';
+/* botão de voltar só aparece quando o jogo está no site (não na prévia do Claude) */
+const NO_SITE=/glorioso11x11|github\.io/i.test(location.hostname);
+const LOGO='<svg class="logo" viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="#000" stroke="#fff" stroke-width="5"/><polygon fill="#fff" points="50,17 58.8,39.5 83,40.5 64,55.5 70.5,79 50,65.5 29.5,79 36,55.5 17,40.5 41.2,39.5"/></svg>';
+const POS={GOL:'Goleiro',ZAG:'Zagueiro',LAT:'Lateral',VOL:'Volante',MEI:'Meia',ATA:'Atacante'};
+const NM=['Lucas','Pedro','Gabriel','Rafael','Thiago','Bruno','Matheus','Diego','Caio','João','Felipe','André','Vinícius','Igor','Wesley','Kauã'];
+const SOBR=['Silva','Santos','Oliveira','Souza','Lima','Pereira','Costa','Almeida','Ferreira','Rocha','Barbosa','Nascimento','Paraíba','Baiano'];
+/* Divisões de 2027 (definidas no fim da temporada 2026). [nome, força, valuation em R$ milhões, estimado?]
+   Valores: Sports Value 2026/2025; rebaixados com valor reduzido; sem estudo = estimativa */
+const BR_A=[['Flamengo',84,6229],['Palmeiras',84,5162],['São Paulo',78,4073],['Corinthians',77,4100],['Atlético-MG',79,3983],['Cruzeiro',78,3472],['Fluminense',77,3158],['Athletico-PR',73,2100],['Grêmio',76,1813],['Bahia',76,1783],['Bragantino',74,1710],['Vasco',74,1523],['Santos',73,1357],['Vitória',70,826],['Fortaleza',71,789],['Coritiba',68,610],['Mirassol',68,512],['Juventude',67,431],['Novorizontino',66,180,1],['Vila Nova',64,140,1]];
+const BR_B=[['Botafogo',80,1720],['Internacional',76,1554],['Sport',67,473],['Remo',64,282],['Atlético-GO',64,260],['Goiás',64,260],['Ceará',68,246],['Cuiabá',64,218],['Criciúma',63,181],['Chapecoense',64,150,1],['CRB',62,150,1],['Santa Cruz',60,240],['Náutico',61,150,1],['Operário-PR',61,130,1],['Botafogo-SP',60,100,1],['São Bernardo',60,90,1],['Ferroviária',59,60,1],['Athletic-MG',59,45,1],['Inter de Limeira',58,40,1],['Maringá',59,35,1]];
+const BR_C=[['América-MG',62,413],['Guarani',58,278],['Ponte Preta',60,216],['Avaí',60,200,1],['Paysandu',58,200,1],['Figueirense',56,120,1],['Ituano',57,110,1],['Londrina',59,100,1],['Amazonas',57,100,1],['ABC',55,90,1],['Botafogo-PB',55,70,1],['Volta Redonda',56,60,1],['Brusque',55,50,1],['Caxias',54,50,1],['Ypiranga-RS',54,50,1],['Floresta',53,30,1],['Anápolis',52,30,1],['Barra-SC',52,25,1],['Uberlândia',52,25,1],['Maranhão',51,20,1],['ASA',52,20,1],['Gama',51,20,1],['Nacional-AM',51,20,1],['Goiatuba',50,15,1]];
+/* Série D: 32 clubes (a real tem 96). Lista aproximada de clubes tradicionais; valores estimados */
+const BR_D=[['CSA',57,60,1],['Sampaio Corrêa',56,50,1],['Confiança',55,35,1],['Manaus',54,30,1],['Portuguesa',57,70,1],['Joinville',55,40,1],['Treze',53,25,1],['Ferroviário',55,30,1],['Tombense',54,30,1],['Aparecidense',53,25,1],['São José-RS',54,30,1],['Ceilândia',51,15,1],['Altos',52,18,1],['River-PI',52,18,1],['Juazeirense',51,15,1],['Jacuipense',51,15,1],['Sousa',51,12,1],['Itabaiana',52,15,1],['Retrô',53,20,1],['Central',51,12,1],['América-RN',54,30,1],['Moto Club',52,18,1],['Águia de Marabá',51,12,1],['Tuna Luso',52,15,1],['Brasiliense',53,20,1],['Operário-MS',51,12,1],['Cianorte',51,12,1],['Novo Hamburgo',52,18,1],['Água Santa',53,20,1],['Velo Clube',52,18,1],['XV de Piracicaba',53,25,1],['Porto Velho',50,10,1]];
+/* exterior: Forbes/Sportico 2026 em US$ bi × R$ 5,4 (cotação aproximada); demais = estimativa */
+const USD=5.4;
+const VINI={};
+const INT=[['Real Madrid','Espanha',92,9.5],['Barcelona','Espanha',90,7.5],['Atlético de Madrid','Espanha',85,2.5,1],['Manchester United','Inglaterra',84,7.2],['Liverpool','Inglaterra',90,6.2],['Manchester City','Inglaterra',91,5.7],['Arsenal','Inglaterra',89,5.43],['Chelsea','Inglaterra',85,4.2],['Bayern de Munique','Alemanha',90,5.78],['Borussia Dortmund','Alemanha',84,1.9,1],['PSG','França',90,5.8],['Lyon','França',80,.8,1],['Inter de Milão','Itália',87,1.8,1],['Juventus','Itália',85,2.6,1],['Milan','Itália',84,1.8,1],['Benfica','Portugal',81,.7,1],['Porto','Portugal',80,.6,1],['Al-Hilal','Arábia',82,1,1],['Al-Nassr','Arábia',80,.8,1],['Al-Ittihad','Arábia',78,.7,1],
+ ['Athletic Bilbao','Espanha',78,.9,1],['Real Sociedad','Espanha',78,.6,1],['Villarreal','Espanha',80,.6,1],['Real Betis','Espanha',78,.5,1],['Sevilla','Espanha',76,.6,1],['Valencia','Espanha',74,.5,1],['Girona','Espanha',75,.3,1],['Celta de Vigo','Espanha',75,.3,1],['Osasuna','Espanha',74,.2,1],['Rayo Vallecano','Espanha',74,.2,1],['Getafe','Espanha',73,.2,1],['Mallorca','Espanha',73,.2,1],['Espanyol','Espanha',73,.2,1],['Alavés','Espanha',72,.15,1],['Elche','Espanha',71,.12,1],['Levante','Espanha',71,.12,1],['Real Oviedo','Espanha',70,.1,1],['Tottenham','Inglaterra',84,3.3,1],['Newcastle','Inglaterra',83,1.4,1],['Aston Villa','Inglaterra',82,1,1],['Brighton','Inglaterra',79,.8,1],['Nottingham Forest','Inglaterra',78,.6,1],['Crystal Palace','Inglaterra',78,.6,1],['Bournemouth','Inglaterra',77,.5,1],['Brentford','Inglaterra',77,.5,1],['Fulham','Inglaterra',76,.6,1],['Everton','Inglaterra',76,.9,1],['Coventry City','Inglaterra',74,.3,1],['Ipswich Town','Inglaterra',73,.3,1],['Leeds United','Inglaterra',75,.6,1],['Hull City','Inglaterra',72,.2,1],['Sunderland','Inglaterra',74,.3,1],['Bayer Leverkusen','Alemanha',84,1,1],['RB Leipzig','Alemanha',82,.8,1],['Eintracht Frankfurt','Alemanha',80,.7,1],['Stuttgart','Alemanha',80,.6,1],['Freiburg','Alemanha',78,.4,1],['Schalke 04','Alemanha',74,.5,1],['Borussia Mönchengladbach','Alemanha',76,.5,1],['Hoffenheim','Alemanha',77,.3,1],['Werder Bremen','Alemanha',75,.4,1],['Union Berlin','Alemanha',75,.3,1],['Mainz','Alemanha',75,.3,1],['Augsburg','Alemanha',74,.25,1],['Colônia','Alemanha',74,.4,1],['Hamburgo','Alemanha',74,.4,1],['Paderborn','Alemanha',71,.1,1],['SV Elversberg','Alemanha',70,.08,1],['Olympique de Marseille','França',81,.7,1],['Monaco','França',81,.6,1],['Lille','França',80,.5,1],['Nice','França',78,.4,1],['Lens','França',78,.3,1],['Rennes','França',78,.4,1],['Strasbourg','França',77,.3,1],['Toulouse','França',75,.2,1],['Troyes','França',70,.08,1],['Brest','França',75,.15,1],['Auxerre','França',72,.1,1],['Angers','França',71,.1,1],['Le Havre','França',71,.1,1],['Lorient','França',71,.1,1],['Le Mans','França',69,.05,1],['Paris FC','França',72,.2,1],['Napoli','Itália',85,1.2,1],['Roma','Itália',82,1.2,1],['Lazio','Itália',80,.6,1],['Atalanta','Itália',82,.8,1],['Fiorentina','Itália',79,.5,1],['Bologna','Itália',79,.4,1],['Como','Itália',78,.4,1],['Torino','Itália',76,.3,1],['Udinese','Itália',75,.25,1],['Genoa','Itália',74,.2,1],['Sassuolo','Itália',74,.25,1],['Cagliari','Itália',73,.15,1],['Lecce','Itália',72,.12,1],['Parma','Itália',73,.2,1],['Monza','Itália',72,.15,1],['Venezia','Itália',72,.15,1],['Frosinone','Itália',71,.1,1],['Sporting','Portugal',81,.6,1],['Braga','Portugal',77,.3,1],['Vitória de Guimarães','Portugal',74,.15,1],['Famalicão','Portugal',72,.08,1],['Gil Vicente','Portugal',71,.06,1],['Moreirense','Portugal',70,.05,1],['Rio Ave','Portugal',70,.06,1],['Estoril','Portugal',71,.07,1],['Casa Pia','Portugal',70,.05,1],['Santa Clara','Portugal',70,.05,1],['Arouca','Portugal',70,.05,1],['Nacional da Madeira','Portugal',69,.04,1],['Estrela da Amadora','Portugal',69,.04,1],['Alverca','Portugal',68,.04,1],['Marítimo','Portugal',69,.05,1],['Académico de Viseu','Portugal',68,.03,1],['Al-Ahli','Arábia',80,.6,1],['Al-Qadsiah','Arábia',77,.3,1],['Al-Ettifaq','Arábia',75,.2,1],['Al-Shabab','Arábia',75,.2,1],['Al-Taawoun','Arábia',74,.15,1],['Al-Fateh','Arábia',72,.1,1],['Al-Khaleej','Arábia',71,.1,1],['Al-Fayha','Arábia',71,.08,1],['Al-Riyadh','Arábia',70,.08,1],['Al-Kholood','Arábia',70,.08,1],['Al-Hazem','Arábia',69,.06,1],['Al-Okhdood','Arábia',69,.06,1],['Damac','Arábia',70,.07,1],['Al-Najma','Arábia',68,.05,1],['NEOM','Arábia',70,.1,1]];
+/* premiações aproximadas (R$) */
+const PREMIO={'Brasileirão Série D':.5e6,'Campeonato Brasileiro':50e6,'Brasileirão Série B':3e6,'Brasileirão Série C':1e6,/* copas: premiação paga fase a fase durante a temporada */'La Liga':120e6,'Premier League':200e6,'Bundesliga':100e6,'Ligue 1':80e6,'Serie A italiana':100e6,'Liga Portugal':40e6,'Saudi Pro League':30e6};
+const LIGAS={Espanha:'La Liga',Inglaterra:'Premier League',Alemanha:'Bundesliga','França':'Ligue 1','Itália':'Serie A italiana',Portugal:'Liga Portugal','Arábia':'Saudi Pro League'};
+const CAPITAL=[[2e9,'R$ 2 bilhões'],[500e6,'R$ 500 milhões'],[100e6,'R$ 100 milhões'],[20e6,'R$ 20 milhões (começar de baixo)']];
+
+let s=null,tela='menu',tab='meus',filtro='A',filtroExt='Inglaterra',evAtual=null;
+const R=Math.random,rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(R()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fmt(v){const n=Math.abs(v),sg=v<0?'-':'',f=(x,d)=>x.toLocaleString('pt-BR',{maximumFractionDigits:d});let t;
+ if(n>=1e12)t=f(n/1e12,2)+' tri';else if(n>=1e9)t=f(n/1e9,2)+' bi';else if(n>=1e6)t=f(n/1e6,1)+' mi';else if(n>=1e3)t=Math.round(n/1e3).toLocaleString('pt-BR')+' mil';else t=Math.round(n).toLocaleString('pt-BR');
+ return sg+'R$ '+t}
+function wpick(arr,w){const ws=arr.map(w),tot=ws.reduce((a,b)=>a+b,0);let r=R()*tot;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
+const cl=id=>s.clubes.find(c=>c.id===id);
+const MDIV={A:1,B:.45,C:.25,D:.12};
+const valor=c=>Math.round(c.vb*(c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1)/1e5)*1e5;
+/* piso de receita por divisão (dados reais 2025: na Série A quase todo clube passa de R$ 100 mi só de TV; Série B tem mínimo de R$ 14 mi) */
+const RB_MIN={A:330e6,B:45e6,C:10e6,D:3e6};
+/* a receita não segue mais o valor do clube (isso criava bola de neve). Ela cresce devagar com desempenho e títulos, entre 70% e 180% da receita inicial */
+const receitaBase=c=>{const b=c.rbase||rbIni(c);return c.liga==='BR'?Math.max(b*MDIV[c.div]/MDIV[c.divIni],RB_MIN[c.div]||0):b};
+/* dívida inicial aprox. (R$): Forbes/Sports Value 2026 = valuation − valor líquido; demais = estimativa */
+const DIVIDA_REAL={'Flamengo':310e6,'Palmeiras':696e6,'São Paulo':635e6,'Cruzeiro':1153e6,'Atlético-MG':1857e6,'Corinthians':2500e6,'Vasco':690e6,'Botafogo':1500e6};
+const dividaIni=c=>DIVIDA_REAL[c.nome]||Math.round(c.vb*(c.liga!=='BR'?.1:{A:.3,B:.25,C:.2,D:.15}[c.div])/1e6)*1e6;
+/* preço do clube = valor − metade da dívida (desconto por assumir a dívida), nunca abaixo de 35% do valor */
+const liquido=c=>Math.max(valor(c)*.35,valor(c)-(c.divida||0)*.5);
+const JUROS=.12;
+/* sócio minoritário (menos de 51%) recebe sua % sobre 8% da receita do clube todo ano */
+const PART_REC=.08;
+/* valor do jogador calibrado pelo mercado real (Transfermarkt, € × 6):
+   over 60 ≈ R$ 1,2 mi (Série C) · 70 ≈ R$ 8 mi (Série B forte) · 75 ≈ R$ 25 mi (titular de Série A) · 80 ≈ R$ 70 mi · 85 ≈ R$ 200 mi · 90 ≈ R$ 600 mi
+   Jovem vale também pelo potencial: até 24 anos, soma uma parte do valor que ele pode chegar a ter. */
+const VPTS=[[40,.1e6],[50,.3e6],[55,.55e6],[60,1.2e6],[65,3e6],[70,8e6],[75,25e6],[80,70e6],[85,200e6],[90,600e6],[94,1100e6],[97,1500e6]];
+function valorBase(o){if(o<=VPTS[0][0])return VPTS[0][1];for(let k=1;k<VPTS.length;k++){const[a,va]=VPTS[k-1],[b,vb]=VPTS[k];if(o<=b)return Math.exp(Math.log(va)+(Math.log(vb)-Math.log(va))*(o-a)/(b-a))}return VPTS[VPTS.length-1][1]}
+const fatIdade=i=>i<=27?1:i===28?.9:i===29?.8:i===30?.7:i===31?.55:i===32?.45:i===33?.35:.25;
+const fatPot=i=>i<=17?.35:{18:.3,19:.26,20:.22,21:.18,22:.13,23:.08,24:.04}[i]||0;
+const valorJogador=(over,idade,pot)=>Math.round((valorBase(over)*fatIdade(idade)+fatPot(idade)*Math.max(0,valorBase(pot||over)-valorBase(over)))/1e5)*1e5;
+/* potencial: teto que o jogador pode alcançar (definido uma vez) */
+function potDe(p){if(p.pot==null){const i=p.idade,o=p.over;p.pot=clamp(o+(i<=19?ri(4,16):i<=21?ri(3,11):i<=23?ri(1,7):i<=26?ri(0,3):0),o,95)}return p.pot}
+const estrelas=p=>{const q=potDe(p),n=q>=88?5:q>=82?4:q>=76?3:q>=70?2:1;return `<span style="color:#eab308;letter-spacing:-1px">${'★'.repeat(n)}</span><span style="color:#475569;letter-spacing:-1px">${'★'.repeat(5-n)}</span>`};
+const divNome=c=>c.liga==='BR'?'Série '+c.div:c.liga;
+const cotas=()=>s.clubes.filter(c=>c.cota>0);
+const meus=()=>s.clubes.filter(c=>c.cota>=51);
+const patrimonio=()=>s.dinheiro+cotas().reduce((a,c)=>a+liquido(c)*c.cota/100,0);
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){}}
+function load(){try{const t=localStorage.getItem(SAVE);if(t){s=JSON.parse(t);migrar();completar()}}catch(e){s=null}}
+function completar(){cotas().forEach(c=>{if(c.valorCompra==null)c.valorCompra=c.pago>0?Math.round(c.pago/(c.cota/100)+(c.divida||0)):valor(c)});
+s.clubes.forEach(c=>{if(c.divida==null)c.divida=dividaIni(c)});
+if(!s.recebidoOk){cotas().forEach(c=>{if(c.recebido===undefined&&c.anoCompra){const anos=Math.max(0,s.ano-c.anoCompra);c.recebido=cotas().length===1?s.fin.filter(f=>f.ano>=c.anoCompra).reduce((x,f)=>x+f.res,0):Math.round((c.lucroUlt||0)*c.cota/100*anos)}});s.recebidoOk=1}
+setTimeout(()=>{if(s){ajustarSave();save();render()}},0);
+if(s.elencoReal!==3){s.clubes.forEach(c=>{if(REAIS[c.nome]&&c.cota<51){c.elenco=null;delete c.bonus}});s.elencoReal=3;save()}
+if(s.extOk!==2){const nomes=new Set(INT.map(x=>x[0]));s.clubes=s.clubes.filter(c=>c.liga==='BR'||nomes.has(c.nome)||c.cota>0);s.temp&&Object.keys(LIGAS).forEach(k=>{if(s.temp.jogos[k])delete s.temp.jogos[k]});const novos=buildClubes().filter(n=>n.liga!=='BR'&&!s.clubes.some(c=>c.nome===n.nome));novos.forEach((n,i)=>{n.id='x'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.extOk=2;save()}
+if(!s.masterFix){s.clubes.forEach(c=>{if(c.master&&c.master.fim>s.ano+2)c.master.fim=s.ano+2});s.masterFix=1}
+if(!s.dOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='D'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='d'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.dOk=1;save()}
+if(!s.finFix){s.clubes.forEach(c=>{c.rbase=rbIni(c);const lim=vIni(c)*3.5;if(c.vb>lim)c.vb=lim});s.finFix=1;save()}
+return; /* clubes novos só entram em jogo novo (divisões de 2027) */
+ novos.forEach((c,i)=>{c.id='n'+i+Math.random().toString(36).slice(2,6);s.clubes.push(c)});
+ ['A','B','C'].forEach(d=>{const l=s.clubes.filter(c=>c.liga==='BR'&&c.div===d);if(l.length%2){const x=novos.find(c=>c.liga==='BR'&&c.div===d);if(x)x.div=d}});
+ s.temp=null;save()}
+function migrar(){if(!s||!s.clubes||s.clubes.every(c=>c.vb>0&&c.divIni!==undefined))return;
+ const novos=buildClubes();
+ s.clubes.forEach(o=>{const n=novos.find(x=>x.nome===o.nome);if(!n)return;
+  ['cota','pago','investido','anoCompra','lucroUlt','posUlt'].forEach(k=>{if(o[k]!==undefined)n[k]=o[k]});
+  if(o.cota>0&&o.liga==='BR'&&o.div&&o.div!==n.div)n.div=o.div});
+ s.clubes=novos;s.clubes.forEach(c=>{c.cota=c.cota||0;c.pago=c.pago||0;c.investido=c.investido||0;c.ofertas=[]});save()}
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2600)}
+function addLog(t){s.log.push({ano:s.ano,t})}
+function feito(msg){if(msg){addLog(msg);toast(msg)}s.clubes.forEach(c=>c.f=clamp(c.f,45,97));save();render()}
+
+function vIni(c){if(!Object.keys(VINI).length){BR_A.concat(BR_B,BR_C,BR_D).forEach(x=>VINI[x[0]]=x[2]*1e6);INT.forEach(x=>VINI[x[0]]=x[3]*1e9*USD)}return VINI[c.nome]||c.vb}
+const rbIni=c=>vIni(c)*(c.liga==='BR'?.25:.16);
+function buildClubes(){let id=0;const out=[],mk=(nome,liga,div,f,vb,est)=>out.push({id:'c'+(id++),nome,liga,div,divIni:div,vb,est:!!est,f,base:f,divida:null,cota:0,pago:0,investido:0,lucroUlt:null,posUlt:null,inv:false,ofertas:[]});
+ BR_A.forEach(([n,f,v,e])=>mk(n,'BR','A',f,v*1e6,e));BR_B.forEach(([n,f,v,e])=>mk(n,'BR','B',f,v*1e6,e));BR_C.forEach(([n,f,v,e])=>mk(n,'BR','C',f,v*1e6,e));BR_D.forEach(([n,f,v,e])=>mk(n,'BR','D',f,v*1e6,e));INT.forEach(([n,l,f,v,e])=>mk(n,l,null,f,v*1e9*USD,e));out.forEach(c=>c.divida=dividaIni(c));return out}
+function lerCap(){const v=parseFloat(String(document.getElementById('cVal').value).replace(/\./g,'').replace(',','.'));return Math.round((v||0)*+document.getElementById('cUni').value)}
+function prevCap(){const c=lerCap();document.getElementById('cPrev').textContent=c>0?fmt(c):'—'}
+function novoJogo(){tela='jogo';const nome=(document.getElementById('cNome').value.trim()||'Meu Grupo').slice(0,30),cap=lerCap();if(!(cap>0))return toast('Digite um valor de dinheiro inicial.');
+ s={nome,ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
+ addLog(`🏦 ${nome} chegou ao futebol com ${fmt(cap)} pra investir.`);tab='brasil';save();render()}
+
+/* ---------- temporada ---------- */
+function simClubes(){const tb={};
+ s.clubes.forEach(c=>{const k=c.liga==='BR'?c.div:c.liga;(tb[k]=tb[k]||[]).push(c)});
+ Object.keys(tb).forEach(k=>{if(['A','B','C','D'].includes(k))tb[k]=ordenar(k);else if(s.temp&&s.temp.jogos[k]&&tb[k].every(c=>c.tb&&c.tb.j>0))tb[k]=ordLiga(k);else simLiga(tb[k])});
+ if(s.quad&&s.quad.ano===s.ano&&tb.C){const q=quadOrdenado(),a1=q.A[0],b1=q.B[0],camp=(a1.tq.p>b1.tq.p||(a1.tq.p===b1.tq.p&&(a1.tq.gp-a1.tq.gc)>=(b1.tq.gp-b1.tq.gc)))?a1:b1,vice=camp===a1?b1:a1;
+  const promo=[camp,vice,q.A[1],q.B[1]];tb.C=promo.concat(tb.C.filter(c=>!promo.includes(c)))}
+ const md=s.temp&&s.temp.copas&&s.temp.copas.d;if(md&&md.camp&&tb.D){const semi=md.semis.map(cl),top=[cl(md.camp),cl(md.vice)].concat(semi.filter(c=>c.id!==md.camp&&c.id!==md.vice));tb.D=top.concat(tb.D.filter(c=>!top.includes(c)))}
+ return{tab:tb}}
+function titulosDe(c,T){const o=[];
+ const cp=(s.temp&&s.temp.copas)||{};
+ if(c.liga==='BR'){if(T.tab[c.div]&&T.tab[c.div][0]===c)o.push({A:'Campeonato Brasileiro',B:'Brasileirão Série B',C:'Brasileirão Série C',D:'Brasileirão Série D'}[c.div])}
+ else if(T.tab[c.liga][0]===c)o.push(LIGAS[c.liga]);
+ ['cb','lib','sul','ucl'].forEach(k=>{if(cp[k]&&cp[k].camp===c.id)o.push(cp[k].nome)});return o}
+function gerarOfertas(c,log){c.ofertas=[];const n=R()<.2?0:R()<.65?1:R()<.85?2:3;
+ for(let i=0;i<n;i++){const fora=c.liga==='BR'&&R()<.5;
+  let pool=s.clubes.filter(x=>x.id!==c.id&&x.cota<51&&(c.liga!=='BR'||fora?x.liga!=='BR':x.liga==='BR'&&x.f>=c.f-2));if(!pool.length)pool=s.clubes.filter(x=>x.id!==c.id&&x.liga!=='BR');
+  const comp=pick(pool),idade=ri(18,32),over=clamp(Math.round(c.f+ri(0,6)),40,97);
+  c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:pick(NM)+' '+pick(SOBR),pos:pick(Object.keys(POS)),idade,over,comp:comp.nome,pais:comp.liga==='BR'?'':comp.liga,
+   v:0,perda:Math.round(rnd(.8,2)*10)/10})}
+ {const top=elenco(c).slice().sort((a,b)=>b.over-a.over).slice(0,10);c.ofertas.forEach(o=>{if(!top.length)return;const p=top.splice(Math.floor(R()*top.length),1)[0];Object.assign(o,{nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,lim:null})})}
+ c.ofertas.forEach(o=>{const fora=c.liga==='BR'&&!['',null].includes(o.pais)&&o.pais!=='Arábia'?rnd(1,1.3):o.pais==='Arábia'?rnd(1.1,1.5):rnd(.8,1.05),pj=o.jid&&elenco(c).find(x=>x.id===o.jid);o.v=Math.round((o.lim!=null?o.lim:(pj?vj(pj):valorJogador(o.over,o.idade))*fora)/1e5)*1e5});
+ if(n)log(`📩 ${c.nome}: ${n===1?'chegou 1 proposta':`chegaram ${n} propostas`} por jogadores.`)}
+
+function simularAno(evMsg){
+ const rep={ano:s.ano,ev:evMsg,linhas:[],fin:[],det:[]},log=t=>{rep.linhas.push(t);addLog(t)};
+ if(evMsg)addLog('💭 '+evMsg);
+ const vIni={};cotas().forEach(c=>vIni[c.id]=valor(c));
+ const T=simClubes();
+ cotas().forEach(c=>{const V=valor(c),n=T.tab[c.liga==='BR'?c.div:c.liga].length,perf=1-(c.posUlt-1)/(n-1),tits=titulosDe(c,T);
+  const RB=receitaBase(c),D=perf,pr=tits.reduce((a,t)=>a+(PREMIO[t]||0),0);
+  const mA=masterAtivo(c),mv=mA?mA.v:(c.cota<51?valorMaster(c):0);
+  const det=[['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mv?[[`👕 Patrocínio máster${mA?' ('+mA.marca+')':''}`,mv]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))],['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]];
+  if(pr)det.push(['🏆 Premiações',pr]);
+  if(c.premCopa)det.push(['🏆 Copas (premiação por fase)',c.premCopa]);c.premCopa=0;
+  if(c.vendasAno)det.push(['💸 Venda de jogadores',c.vendasAno]);c.vendasAno=0;
+  det.push(['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços)',-c.comprasAno]);c.comprasAno=0;if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras e multas',-c.obrasAno]);c.obrasAno=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
+  c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0);c.lucroUlt=l;
+  const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);
+  if(c.cota<51)dist=Math.round(recBruta*PART_REC); /* sócio: recebe % da receita, mesmo se o clube der prejuízo */
+  if(l<0){c.divida+=-l;log(`🏦 ${c.nome} fechou no prejuízo: ${fmt(-l)} viraram dívida (agora ${fmt(c.divida)}).`)}
+  else if(c.cota>=51&&c.autoPag&&c.divida>0){const a=Math.min(c.divida,Math.round(l*c.autoPag));c.divida-=a;dist-=a;log(`🏦 ${c.nome} usou ${fmt(a)} do lucro pra pagar dívida (resta ${fmt(c.divida)}).`)}
+  if(c.divida>RB*2.5&&c.cota>=51){if(c.elenco){c.bonus=(c.bonus||0)-1;syncF(c)}else c.f-=1;log(`⚠️ ${c.nome} em crise financeira: dívida alta atrapalha o time (over −1).`)}
+  c.distUlt=dist;
+  rep.fin.push({t:`${c.nome} (${c.cota}%${c.cota<51?' · participação na receita':''}) · ${c.posUlt}º ${c.liga==='BR'?'na '+divNome(c):'em '+c.liga}`,v:Math.round(dist*c.cota/100)});c.recebido=(c.recebido||0)+Math.round(dist*c.cota/100);
+  rep.det.push({c:c.nome,cota:c.cota,det:c.det,l,dAnt,dDep:c.divida,dist});
+  {const m=metaDe(c);if(m){const tab=T.tab[m.key]||[],pos=tab.indexOf(c)+1,mm=s.temp&&s.temp.copas&&s.temp.copas.d;
+   const ok=m.key==='D'?!!mm&&(m.alvo===4?mm.semis.includes(c.id):mm.ini.includes(c.id)):pos>0&&pos<=m.alvo;
+   if(ok){c.vb*=1.03;mudaHumor(c,+20);log(`🎯 ${c.nome} bateu a meta (${m.desc})${pos?`: terminou em ${pos}º`:''}. Torcida em festa e o clube valoriza 3%.`)}
+   else{mudaHumor(c,-25,'meta não cumprida');log(`🎯 ${c.nome} não bateu a meta (${m.desc})${pos?`: terminou em ${pos}º`:''}. A torcida está na bronca: ${humorTxt(c)}.`)}}}
+  if(tits.length)c.vb*=1+.04*tits.length;
+  {const recT=c.det.filter(x=>x[1]>0&&!x[0].includes('Venda de jogadores')).reduce((a,x)=>a+x[1],0),mult=c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1,vbImp=recT*(c.liga==='BR'?4.7:7.3)/mult;c.vb=c.vb*.7+vbImp*.3;
+   const r0=rbIni(c);c.rbase=clamp((c.rbase||r0)*(1+.01+.04*(D-.5)+.02*tits.length),r0*.75,r0*1.35)}
+  tits.forEach(t=>{s.titulos.push({ano:s.ano,clube:c.nome,nome:t});log(`🏆 ${c.nome} (${c.cota}% seu) foi campeão: ${t}!`)})});
+ rep.antes=s.dinheiro;rep.total=rep.fin.reduce((a,b)=>a+b.v,0);s.dinheiro+=rep.total;rep.depois=s.dinheiro;
+ const vAnt={};cotas().forEach(c=>vAnt[c.id]=valor(c));
+ const {A,B,C}=T.tab,sobe=[],cai=[];
+ s.ult={A:A.map(c=>c.id),cb:s.temp&&s.temp.copas&&s.temp.copas.cb&&s.temp.copas.cb.camp,ligas:Object.fromEntries(Object.keys(LIGAS).map(k=>[k,(T.tab[k]||[]).map(c=>c.id)]))};
+ A.slice(-4).forEach(c=>{c.div='B';cai.push(c)});B.slice(0,4).forEach(c=>{c.div='A';sobe.push(c)});
+ B.slice(-4).forEach(c=>{c.div='C';cai.push(c)});C.slice(0,4).forEach(c=>{c.div='B';sobe.push(c)});
+ {const Dd=T.tab.D||[],md=s.temp&&s.temp.copas&&s.temp.copas.d;if(md&&md.camp&&Dd.length>=4){C.slice(-4).forEach(c=>{c.div='D';cai.push(c)});Dd.slice(0,4).forEach(c=>{c.div='C';sobe.push(c)})}}
+ sobe.forEach(c=>{Object.keys(SLOTS).forEach(k=>{const p=patroAtivo(c,k);if(p&&p.fim>s.ano){const nv=Math.round(Math.min(p.v*1.5,Math.max(p.v*1.2,(p.v+valorMaster(c)*SLOTS[k].f)/2))/5e4)*5e4;if(c.cota)log(`👕 ${c.nome} subiu e a ${p.marca} (${SLOTS[k].nome.toLowerCase()}) aumentou: ${fmt(p.v)} → ${fmt(nv)}/ano.`);p.v=nv}});const m=masterAtivo(c);if(m&&m.fim>s.ano){const nv=Math.round(Math.min(m.v*1.5,Math.max(m.v*1.2,(m.v+valorMaster(c))/2))/1e5)*1e5; /* aumento de 20% a 50% */if(c.cota)log(`👕 ${c.nome} subiu e a ${m.marca} aumentou o patrocínio máster: ${fmt(m.v)} → ${fmt(nv)} por ano até ${m.fim}.`);m.v=nv}});
+ sobe.forEach(c=>{if(c.cota>=51){s.stats=s.stats||{};s.stats.acessos=(s.stats.acessos||0)+1}});
+ sobe.forEach(c=>{if(c.cota)log(`⬆️ ${c.nome} subiu para a ${divNome(c)}! Sua parte: ${fmt(vAnt[c.id]*c.cota/100)} → ${fmt(valor(c)*c.cota/100)}.`)});
+ cai.forEach(c=>{if(c.cota)log(`⬇️ ${c.nome} caiu para a ${divNome(c)}. Sua parte: ${fmt(vAnt[c.id]*c.cota/100)} → ${fmt(valor(c)*c.cota/100)}.`)});
+ s.clubes.forEach(c=>{if(c.cota>=51){if(c.elenco)c.bonus=(c.bonus||0)*.7;else if(!c.inv)c.f-=.3+R()*.7}else c.f+=(c.base-c.f)*.25+rnd(-1.5,1.5);c.f=clamp(Math.round(c.f*10)/10,45,97);c.inv=false;if(c.cota<51)c.ofertas=[]});
+ meus().forEach(c=>gerarOfertas(c,log));
+ movimentaGrupos(log);
+ s.fin.push({ano:s.ano,res:rep.total,pat:patrimonio()});
+ /* empresa com caixa negativo 3 temporadas seguidas vai à falência e perde tudo */
+ if(s.dinheiro<0){s.negSeq=(s.negSeq||0)+1;
+  if(s.negSeq===1)log(`⚠️ ${s.nome} terminou a temporada com caixa negativo (${fmt(s.dinheiro)}). Com 3 temporadas seguidas assim, a empresa vai à falência.`);
+  if(s.negSeq===2)log(`🚨 2ª temporada seguida com caixa negativo! Se terminar a próxima no vermelho, ${s.nome} vai à falência e perde todos os clubes.`);
+  if(s.negSeq>=3){const l=cotas(),pat=patrimonio();l.forEach(c=>{const a=socios(c).find(x=>x.tipo==='assoc');if(a)a.pct+=c.cota;c.cota=0;c.pago=0;c.investido=0;c.recebido=0;c.anoCompra=null;c.ofertas=[];c.autoPag=0});
+   s.falido={ano:s.ano,clubes:l.map(c=>c.nome),pat,caixa:s.dinheiro};s.dinheiro=0;log(`💀 FALÊNCIA: ${s.nome} fechou 3 temporadas seguidas com caixa negativo. A Justiça tomou ${l.length?l.map(c=>c.nome).join(', '):'tudo'} e a empresa ficou sem nada.`)}}
+ else s.negSeq=0;
+ rep.valz=cotas().map(c=>{const a=vIni[c.id]||valor(c),b=valor(c);c.valorTempAnt=a;c.valorTempFim=b;return{c:c.nome,a,b}});
+ envelhecer();s.ano++;checaConq();meus().forEach(c=>{if(c.master&&c.master.fim===s.ano-1){const m=`👕 Acabou o patrocínio máster do ${c.nome} com ${c.master.marca}. Veja as novas propostas.`;rep.linhas.push(m);addLog(m)}});s.ultRep=rep;return rep}
+
+/* ============ GRUPOS RIVAIS ============ */
+function grupos(){if(!s.grupos)s.grupos=GRUPOS.map(([ic,n,l])=>({ic,nome:n,l:l.map(x=>x.slice())}));
+ /* dez/2026: o Botafogo social retomou 99% da SAF; a Eagle (Textor) não manda mais */
+ if(!s.gFix1){s.grupos=s.grupos.filter(g=>!/Eagle/.test(g.nome));s.gFix1=1}return s.grupos}
+function grupoDe(c){return grupos().find(g=>g.l.some(x=>x[0]===c.nome))}
+function movimentaGrupos(log){const G=grupos(),livres=s.clubes.filter(c=>!c.cota&&!grupoDe(c)&&valor(c)>3e8);
+ if(R()<.6&&livres.length){const g=pick(G),gv=valorGrupos().find(x=>x.nome===g.nome),cap=(gv?gv.v:5e9)*.6,op=livres.filter(c=>valor(c)<cap);
+  if(op.length){const c=pick(op),pc=ri(51,100);g.l.push([c.nome,pc]);log(`💼 ${g.ic} ${g.nome} comprou ${pc}% do ${c.nome} (${fmt(valor(c)*pc/100)}).`)}}
+ if(R()<.15){const g=pick(G.filter(x=>x.l.length>1));if(g){const i=ri(0,g.l.length-1),[nm]=g.l[i];g.l.splice(i,1);log(`💼 ${g.ic} ${g.nome} vendeu sua parte do ${nm}.`)}}
+ meus().forEach(c=>{if(R()<.22){const g=pick(G.filter(x=>x.nome!==(grupoDe(c)||{}).nome)),v=Math.round(liquido(c)*c.cota/100*rnd(1.1,1.45)/1e6)*1e6;
+  c.ofertaGrupo={g:g.nome,ic:g.ic,v,ate:s.ano+1};log(`📨 ${g.ic} ${g.nome} quer comprar seus ${c.cota}% do ${c.nome} por ${fmt(v)}. Veja no card do clube.`)}})}
+function aceitarGrupo(cid){const c=cl(cid),o=c.ofertaGrupo;if(!o)return;const g=grupos().find(x=>x.nome===o.g),p=c.cota,base=c.pago+c.investido;
+ confirmar(`Vender seus <b>${p}%</b> do ${esc(c.nome)} para ${o.ic} <b>${esc(o.g)}</b> por <b>${fmt(o.v)}</b>?<br><span class="sm ${o.v-base<0?'neg':'pos'}">${o.v-base<0?'Prejuízo':'Lucro'}: ${fmt(Math.abs(o.v-base))}</span>`,()=>{
+  s.dinheiro+=o.v;s.vendas.push({nome:c.nome,pct:p,de:c.anoCompra||s.ano,ate:s.ano,custo:base,venda:o.v});if(g)g.l.push([c.nome,p]);
+  c.cota=0;c.pago=0;c.investido=0;c.recebido=0;c.anoCompra=null;c.ofertas=[];c.ofertaGrupo=null;c.autoPag=0;
+  feito(`🤝 Você vendeu ${p}% do ${c.nome} para ${o.g} por ${fmt(o.v)}.`)})}
+function recusarGrupo(cid){const c=cl(cid);c.ofertaGrupo=null;save();render()}
+/* ============ ESTRUTURA: ESTÁDIO, CT E TÉCNICO ============ */
+const EST_N=['Estádio acanhado','Estádio reformado','Arena moderna','Arena padrão FIFA'],CT_N=['CT básico','CT equipado','CT moderno','CT de elite'];
+const custoEst=c=>Math.round(receitaBase(c)*(.6+.4*(c.est||0))/1e5)*1e5,custoCT=c=>Math.round(receitaBase(c)*(.3+.2*(c.ct||0))/1e5)*1e5;
+function obra(cid,tipo,modo){const c=cl(cid),lv=c[tipo]||0;if(lv>=3)return;const x=tipo==='est'?custoEst(c):custoCT(c);
+ if(modo==='clube'){c.obrasAno=(c.obrasAno||0)+x}else{if(s.dinheiro<x)return toast('Dinheiro insuficiente no caixa.');s.dinheiro-=x;c.investido+=x}
+ c[tipo]=lv+1;if(tipo==='est')c.vb*=1.05;
+ feito(tipo==='est'?`🏟️ ${c.nome} agora tem: ${EST_N[c.est]}! Bilheteria +${c.est*15}% e o clube valoriza 5%. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`:`🏋️ ${c.nome} agora tem: ${CT_N[c.ct]}! Jogadores evoluem +${c.ct*20}% e a base revela mais talentos. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`)}
+const TEC_NOMES=['Renato Valente','Jorge Sampaio','Otávio Brandão','Hélio Furtado','Wagner Teles','Sérgio Amaral','Caio Lacerda','Ramiro Ortega','Diego Ferraro','Marcos Quintela','Nuno Barreiros','Álvaro Cienfuegos','Lucas Prado','Ivan Petrović','Gustavo Rangel','Edson Batista'];
+const tecB=c=>c.tec?(c.tec.nivel-3)*.8:0;
+function mercadoTec(c){if(c.mtec&&c.mtec.ano===s.ano)return c.mtec.l;const RB=receitaBase(c),us=new Set([(c.tec||{}).nome]);
+ const l=[1,2,3,4].map(()=>{let n;do n=pick(TEC_NOMES);while(us.has(n));us.add(n);const nivel=clamp(ri(2,5)+(R()<.15?1:0),1,5);return{nome:n,nivel,sal:Math.round(RB*(.008+.012*nivel)*rnd(.85,1.15)/1e5)*1e5}}).sort((a,b)=>b.nivel-a.nivel);
+ c.mtec={ano:s.ano,l};return l}
+const estrelasTec=n=>`<span style="color:#f5c542">${'★'.repeat(n)}</span><span style="color:#475569">${'★'.repeat(5-n)}</span>`;
+function contratarTec(cid,i){const c=cl(cid),t=mercadoTec(c)[i];if(!t)return;const multa=c.tec?Math.round(c.tec.sal*.5):0;
+ confirmar(`Contratar <b>${esc(t.nome)}</b> (${estrelasTec(t.nivel)}) por <b>${fmt(t.sal)}/ano</b>?${c.tec?`<br><span class="sm">${esc(c.tec.nome)} será demitido · multa de ${fmt(multa)} (despesa do clube)</span>`:''}<br><span class="sm mut">Efeito no over: ${tecB({tec:t})>=0?'+':''}${tecB({tec:t}).toFixed(1)}</span>`,()=>{
+  if(multa)c.obrasAno=(c.obrasAno||0)+multa;const ant=c.tec;c.tec={nome:t.nome,nivel:t.nivel,sal:t.sal,desde:s.ano};c.mtec.l=c.mtec.l.filter(x=>x!==t);
+  if(ant&&humor(c)<50)mudaHumor(c,+8);syncF(c);feito(`🧑‍💼 ${t.nome} é o novo técnico do ${c.nome}. Over: ${c.f.toFixed(1)}.`)})}
+function tecPadrao(c){if(!c.tec){const RB=receitaBase(c);c.tec={nome:pick(TEC_NOMES),nivel:3,sal:Math.round(RB*.044/1e5)*1e5,desde:s.ano}}return c.tec}
+function quadroEstrutura(c,dono){const t=tecPadrao(c),pag=(tipo,x)=>dono&&(c[tipo]||0)<3?`<div class="btns" style="margin-top:6px"><button type="button" class="btn mini" style="flex:1" onclick="obra('${c.id}','${tipo}','clube')">Clube paga ${fmt(x)}</button><button type="button" class="btn sec mini" style="flex:1" onclick="obra('${c.id}','${tipo}','eu')">Seu caixa paga</button></div>`:'';
+ const nv=(n,max)=>`<span style="color:#f5c542">${'■'.repeat(n)}</span><span style="color:#334155">${'■'.repeat(max-n)}</span>`;
+ return `<h3 style="margin:0 0 4px">🧑‍💼 Técnico</h3><p class="sm" style="margin:0"><b>${esc(t.nome)}</b> ${estrelasTec(t.nivel)} · ${fmt(t.sal)}/ano · over ${tecB(c)>=0?'+':''}${tecB(c).toFixed(1)}</p>
+ ${dono?`<p class="sm mut" style="margin:8px 0 2px">Disponíveis no mercado (trocar demite o atual com multa de 50% do salário):</p>${mercadoTec(c).map((x,i)=>`<div class="item"><div class="tx"><b>${esc(x.nome)}</b><span class="sm mut">${estrelasTec(x.nivel)} · ${fmt(x.sal)}/ano · over ${tecB({tec:x})>=0?'+':''}${tecB({tec:x}).toFixed(1)}</span></div><button type="button" class="btn mini" onclick="contratarTec('${c.id}',${i})">Contratar</button></div>`).join('')}`:''}
+ <h3 style="margin:16px 0 4px">🏟️ Estádio</h3><p class="sm" style="margin:0">${nv(c.est||0,3)} <b>${EST_N[c.est||0]}</b> · bilheteria +${(c.est||0)*15}%</p>${(c.est||0)<3?`<p class="sm mut" style="margin:4px 0 0">Próximo: ${EST_N[(c.est||0)+1]} · bilheteria +15% e clube valoriza 5%</p>`:''}${pag('est',custoEst(c))}
+ <h3 style="margin:16px 0 4px">🏋️ Centro de treinamento</h3><p class="sm" style="margin:0">${nv(c.ct||0,3)} <b>${CT_N[c.ct||0]}</b> · evolução +${(c.ct||0)*20}%</p>${(c.ct||0)<3?`<p class="sm mut" style="margin:4px 0 0">Próximo: ${CT_N[(c.ct||0)+1]} · jogadores evoluem mais rápido e a base revela joias com mais frequência</p>`:''}${pag('ct',custoCT(c))}`}
+/* ============ BASE ============ */
+function revelarBase(c,log){const n=ri(1,3),nov=[];for(let k=0;k<n;k++){const o=Math.min(66,Math.round(c.f-rnd(9,15))),joia=R()<.06+.04*(c.ct||0),p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade:ri(16,18),over:clamp(o,40,80),base:true};
+ p.pot=clamp(p.over+ri(8,18)+3*(c.ct||0)+(joia?ri(8,12):0),p.over,95);elenco(c).push(p);nov.push(p)}
+ log(`🌱 Base do ${c.nome} revelou: ${nov.map(p=>`${p.nome} (${p.idade} anos, ${p.pos}, over ${p.over}, potencial ${p.pot>=88?'⭐ JOIA':p.pot})`).join(', ')}.`)}
+/* ============ CONQUISTAS E RECORDES ============ */
+const CONQ=[['primeiro','🏟️','Primeiro clube','Comprar cotas de um clube',()=>cotas().length>0],['dono','👑','Dono','Mandar num clube (51%+)',()=>meus().length>0],
+ ['multi','🌐','Multiclubes','Mandar em 3 clubes ao mesmo tempo',()=>meus().length>=3],['acesso','⬆️','Primeiro acesso','Subir de divisão',()=>(s.stats||{}).acessos>0],
+ ['daD','🚀','Da D à A','Levar um clube da Série D à Série A',()=>cotas().some(c=>c.divCompra==='D'&&c.liga==='BR'&&c.div==='A')],['titulo','🏆','Campeão','Ganhar um título',()=>s.titulos.length>0],
+ ['copa','🥇','Copeiro','Ganhar a Copa do Brasil',()=>s.titulos.some(t=>t.nome==='Copa do Brasil')],['liberta','🌎','Glória eterna','Ganhar a Libertadores',()=>s.titulos.some(t=>t.nome==='Libertadores')],
+ ['ucl','⭐','Orelhuda','Ganhar a Champions League',()=>s.titulos.some(t=>t.nome==='Champions League')],['triplice','👑','Tríplice coroa','3 títulos no mesmo ano',()=>{const g={};s.titulos.forEach(t=>g[t.ano]=(g[t.ano]||0)+1);return Object.values(g).some(n=>n>=3)}],
+ ['venda','💸','Venda milionária','Vender um jogador por R$ 100 mi ou mais',()=>((s.rec||{}).venda||{v:0}).v>=1e8],['joia','💎','Revelou uma joia','Jogador da base chegar a over 80',()=>meus().some(c=>(c.elenco||[]).some(p=>p.base&&p.over>=80))],
+ ['bi','💰','Grupo bilionário','Patrimônio de R$ 1 bi',()=>patrimonio()>=1e9],['dezbi','💎','Gigante','Patrimônio de R$ 10 bi',()=>patrimonio()>=1e10],
+ ['topgrupo','🥇','Maior grupo do mundo','1º no ranking de grupos',()=>{const g=valorGrupos();return g[0]&&g[0].eu&&g[0].v>0}],['estadio','🏟️','Arena FIFA','Estádio no nível máximo',()=>cotas().some(c=>c.est>=3)]];
+function checaConq(){s.conq=s.conq||{};s.rec=s.rec||{};const nov=[];CONQ.forEach(([id,ic,n,d,f])=>{if(!s.conq[id]){let ok=false;try{ok=f()}catch(e){}if(ok){s.conq[id]=s.ano;nov.push(ic+' '+n)}}});
+ const pt=patrimonio();if(!s.rec.pat||pt>s.rec.pat.v)s.rec.pat={v:pt,ano:s.ano};
+ nov.forEach(x=>{addLog(`🏅 Conquista desbloqueada: ${x}!`);setTimeout(()=>toast(`🏅 Conquista: ${x}!`),400)})}
+function recVenda(nome,clube,v){s.rec=s.rec||{};if(!s.rec.venda||v>s.rec.venda.v)s.rec.venda={nome,clube,v,ano:s.ano}}
+function quadroConq(){s.conq=s.conq||{};const n=Object.keys(s.conq).length,r=s.rec||{};
+ return `<div class="card"><h3>🏅 Conquistas · ${n}/${CONQ.length}</h3><div class="conq">${CONQ.map(([id,ic,nm,d])=>`<div class="${s.conq[id]?'on':''}" title="${esc(d)}"><i>${s.conq[id]?ic:'🔒'}</i><b>${esc(nm)}</b><span>${s.conq[id]?s.conq[id]:esc(d)}</span></div>`).join('')}</div></div>
+ <div class="card"><h3>📊 Recordes</h3><table>
+ <tr><td>Maior patrimônio</td><td class="r">${r.pat?`${fmt(r.pat.v)} <span class="sm mut">(${r.pat.ano})</span>`:'–'}</td></tr>
+ <tr><td>Maior venda de jogador</td><td class="r">${r.venda?`${fmt(r.venda.v)}<br><span class="sm mut">${esc(r.venda.nome)} · ${esc(r.venda.clube)} (${r.venda.ano})</span>`:'–'}</td></tr>
+ <tr><td>Títulos</td><td class="r">${s.titulos.length}</td></tr><tr><td>Acessos</td><td class="r">${(s.stats||{}).acessos||0}</td></tr></table></div>`}
+
+/* ---------- decisões do ano ---------- */
+const EVENTOS=[
+{id:'crise',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`O elenco do ${cl(id).nome} está insatisfeito com salários atrasados e ameaça greve.`,op:[
+ {t:'Pagar os atrasados',fx:id=>{const c=cl(id),v=Math.round(receitaBase(c)*.05);s.dinheiro-=v;c.bonus=(c.bonus||0)+.5;syncF(c);return`Você pagou ${fmt(v)} e o elenco abraçou o projeto.`}},
+ {t:'Deixar rolar',fx:id=>{const c=cl(id);c.bonus=(c.bonus||0)-2.5;syncF(c);return`O ${cl(id).nome} jogou de cara fechada e perdeu rendimento.`}}]},
+{id:'camisa',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`Uma empresa quer um patrocínio pontual na manga da camisa do ${cl(id).nome} nesta temporada.`,op:[
+ {t:'Fechar o patrocínio',fx:id=>{const v=Math.round(receitaBase(cl(id))*rnd(.05,.12)*cl(id).cota/100);s.dinheiro+=v;return`Contrato fechado (sua parte): ${fmt(v)}.`}},
+ {t:'Manter a camisa limpa',fx:id=>{const c=cl(id);c.bonus=(c.bonus||0)+.3;syncF(c);return'A torcida adorou a camisa limpa e lotou o estádio.'}}]},
+{id:'fundo',cond:()=>cotas().length>0,val:()=>{const c=pick(cotas());return{id:c.id,m:rnd(1.15,1.5)}},txt:o=>{const c=cl(o.id);return`Um grupo de investidores americano quer comprar seus ${c.cota}% do ${c.nome} por ${fmt(liquido(c)*c.cota/100*o.m)} (${Math.round((o.m-1)*100)}% acima do valor).`},op:[
+ {t:'Vender pra eles',fx:o=>{const c=cl(o.id),v=Math.round(liquido(c)*c.cota/100*o.m);return venderCotaInterno(c,c.cota,v)}},
+ {t:'Recusar',fx:o=>`Você segurou o ${cl(o.id).nome}.`}]},
+{id:'tecnico',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`Um técnico europeu famoso aceita treinar o ${cl(id).nome}, mas quer ${fmt(receitaBase(cl(id))*.04)} por ano.`,op:[
+ {t:'Contratar',fx:id=>{const c=cl(id);s.dinheiro-=Math.round(receitaBase(c)*.04);c.bonus=(c.bonus||0)+2;syncF(c);return`O técnico chegou e o over do time subiu 2.`}},
+ {t:'Manter o atual',fx:()=>'O técnico atual segue no cargo.'}]},
+{id:'estadio',cond:()=>meus().some(c=>c.liga==='BR'),val:()=>pick(meus().filter(c=>c.liga==='BR')).id,txt:id=>`A torcida do ${cl(id).nome} pede reforma do estádio. Custa ${fmt(valor(cl(id))*.15)}, aumenta a bilheteria e valoriza o clube em 8%.`,op:[
+ {t:'Reformar',fx:id=>{const c=cl(id);s.dinheiro-=Math.round(valor(c)*.15);c.vb*=1.08;c.bonus=(c.bonus||0)+1;syncF(c);return`Estádio novo! O ${c.nome} ficou mais forte (+1,5).`}},
+ {t:'Agora não',fx:()=>'A reforma ficou pra depois.'}]}];
+const POR_VEZ=6;
+function gerarRodadas(ids){const a=ids.slice();if(a.length%2)a.push(null);const n=a.length,rs=[];
+ for(let r=0;r<n-1;r++){const j=[];for(let i=0;i<n/2;i++){const h=a[i],w=a[n-1-i];j.push(r%2?[w,h]:[h,w])}rs.push(j);a.splice(1,0,a.pop())}
+ return rs.concat(rs.map(j=>j.map(([h,w])=>[w,h])))}
+function iniciarTemporada(){const jogos={};s.clubes.forEach(c=>c.premCopa=0);
+ {const l=s.clubes.filter(c=>c.liga==='BR'&&c.div==='D').sort((a,b)=>b.f-a.f),G=[[],[],[],[]];l.forEach((c,i)=>{const r=Math.floor(i/4),g=r%2?3-i%4:i%4;G[g].push(c);c.grpD=g;c.tb={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};c.divUlt='D';c.posUlt=null});
+  if(l.length>=8){const fx=G.map(g=>gerarRodadas(g.map(c=>c.id).sort(()=>R()-.5)));jogos.D=Array.from({length:Math.max(...fx.map(x=>x.length))},(_,r)=>fx.flatMap(x=>x[r]||[]))}}
+ ['A','B','C'].forEach(d=>{const l=s.clubes.filter(c=>c.liga==='BR'&&c.div===d);l.forEach(c=>{c.tb={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};c.divUlt=d;c.posUlt=null});{const r=gerarRodadas(l.map(c=>c.id).sort(()=>R()-.5));jogos[d]=d==='C'?r.slice(0,r.length/2):r} /* Série C: turno único, como na vida real */});
+ Object.keys(LIGAS).forEach(k=>{const l=s.clubes.filter(c=>c.liga===k);if(l.length<2)return;l.forEach(c=>{c.tb={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};c.posUlt=null});jogos[k]=gerarRodadas(l.map(c=>c.id).sort(()=>R()-.5))});
+ s.temp={ano:s.ano,rodada:0,total:Math.max(...Object.values(jogos).map(r=>r.length)),jogos};s.temp.copas=montarCopas();meus().forEach(metaDe);meus().forEach(c=>revelarBase(c,addLog));meus().forEach(c=>{if(c.ofertaGrupo&&c.ofertaGrupo.ate<s.ano)c.ofertaGrupo=null})}
+function ordLiga(k){const l=s.clubes.filter(c=>c.liga===k&&c.tb);l.sort((a,b)=>b.tb.p-a.tb.p||b.tb.v-a.tb.v||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc)||b.tb.gp-a.tb.gp);l.forEach((c,i)=>c.posUlt=i+1);return l}
+function jogar(h,a,res,rod,k){k=k||'tb';const gh=pois(Math.min(4,1.4*Math.exp((h.f-a.f)*.035))),ga=pois(Math.min(4,1.1*Math.exp((a.f-h.f)*.035)));
+ const H=h[k],A=a[k];H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;
+ if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}
+ [[h,gh,ga],[a,ga,gh]].forEach(([c,m,s2])=>{if(c.cota)res.push({rod,c:c.nome,txt:`${k==='tq'?'Quadrangular · ':''}${h.nome} ${gh} x ${ga} ${a.nome}`,r:m>s2?'✅':m<s2?'❌':'➖'})})}
+function ordenar(d){const l=s.clubes.filter(c=>c.liga==='BR'&&c.divUlt===d&&c.tb);
+ l.sort((a,b)=>b.tb.p-a.tb.p||b.tb.v-a.tb.v||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc)||b.tb.gp-a.tb.gp);l.forEach((c,i)=>c.posUlt=i+1);return l}
+/* ============ COPAS (jogadas durante a temporada) ============ */
+const SUD_LIB=[['River Plate',79],['Boca Juniors',78],['Racing',77],['Estudiantes',76],['Vélez Sarsfield',75],['Talleres',74],['Argentinos Juniors',73],['Peñarol',74],['Nacional-URU',73],['Olimpia',72],['Cerro Porteño',72],['Libertad',72],['LDU Quito',74],['Independiente del Valle',75],['Barcelona SC',72],['Atlético Nacional',74],['Junior Barranquilla',73],['Millonarios',72],['Colo-Colo',73],['Universidad de Chile',73],['Universitario',72],['Sporting Cristal',71],['Bolívar',71],['Always Ready',68],['Deportivo Táchira',67]],SUD_SUL=[['Independiente',73],['San Lorenzo',72],['Lanús',73],['Rosario Central',73],['Huracán',71],['Belgrano',71],['Defensa y Justicia',71],['Godoy Cruz',70],['Danubio',68],['Defensor Sporting',69],['Liverpool-URU',68],['Guaraní-PAR',69],['Nacional-PAR',67],['Emelec',69],['Deportivo Cuenca',67],['América de Cali',71],['Independiente Medellín',71],['Once Caldas',70],['Universidad Católica',71],['Palestino',68],['Alianza Lima',71],['Melgar',69],['The Strongest',69],['Blooming',66],['Universidad Central',66],['Caracas',66]],SUDF={};SUD_LIB.concat(SUD_SUL).forEach(([n,f])=>SUDF[n]=f);
+const ent=id=>id.startsWith('S:')?{id,nome:id.slice(2),f:SUDF[id.slice(2)],fake:1}:cl(id);
+const PREMCOPA={cb:{av:[1.5e6,2.5e6,4e6,6e6,10e6],camp:60e6,vice:25e6},lib:{part:16e6,av:{Oitavas:7e6,Quartas:9e6,Semifinal:12e6},camp:130e6,vice:38e6},
+ sul:{part:5e6,av:{Oitavas:2.5e6,Quartas:3e6,Semifinal:4e6},camp:35e6,vice:12e6},ucl:{part:100e6,av:{Oitavas:60e6,Quartas:70e6,Semifinal:90e6},camp:130e6,vice:100e6},d:{av:[],camp:0,vice:0}};
+function pagaCopa(id,v){if(v&&!id.startsWith('S:')){const c=cl(id);if(c)c.premCopa=(c.premCopa||0)+v}}
+function ordUlt(ids,fb){return ids&&ids.length?ids.map(cl).filter(Boolean):fb}
+function montarCopas(){const C={},A=s.clubes.filter(c=>c.liga==='BR'&&c.div==='A'),antA=ordUlt(s.ult&&s.ult.A,null)||A.slice().sort((a,b)=>b.f-a.f);
+ const br=antA.filter(c=>c.liga==='BR');
+ /* Copa do Brasil: Séries A, B e C (64 clubes), mata-mata */
+ const cb=s.clubes.filter(c=>c.liga==='BR'&&['A','B','C'].includes(c.div)).map(c=>c.id).sort(()=>R()-.5);
+ C.cb={id:'cb',nome:'Copa do Brasil',fases:['1ª fase','2ª fase','Oitavas','Quartas','Semifinal','Final'],datas:[4,8,13,20,27,34],vivos:cb,hist:[],ida2:[2,5]};
+ /* Libertadores: 6 primeiros do Brasileirão + campeão da Copa do Brasil (ou o 7º) */
+ let lb=br.slice(0,6);const cbc=s.ult&&s.ult.cb&&cl(s.ult.cb);lb.push(cbc&&!lb.includes(cbc)&&cbc.liga==='BR'?cbc:br[6]);lb=lb.filter(Boolean);
+ const sl=br.filter(c=>!lb.includes(c)).slice(0,6);
+ C.lib=copaGrupos('lib','Libertadores',lb.map(c=>c.id).concat(SUD_LIB.map(x=>'S:'+x[0])).slice(0,32));
+ C.sul=copaGrupos('sul','Sul-Americana',sl.map(c=>c.id).concat(SUD_SUL.map(x=>'S:'+x[0])).slice(0,32));
+ /* Champions: 6 de Inglaterra, Espanha, Itália, Alemanha; 4 de França e Portugal */
+ const q=[];[['Inglaterra',6],['Espanha',6],['Itália',6],['Alemanha',6],['França',4],['Portugal',4]].forEach(([k,n])=>{const l=ordUlt(s.ult&&s.ult.ligas&&s.ult.ligas[k],null)||s.clubes.filter(c=>c.liga===k).sort((a,b)=>b.f-a.f);q.push(...l.filter(c=>c.liga===k).slice(0,n).map(c=>c.id))});
+ if(q.length>=16)C.ucl=copaGrupos('ucl','Champions League',q.slice(0,32));
+ Object.values(C).forEach(cp=>{const P=PREMCOPA[cp.id];if(P&&P.part)(cp.ids||[]).forEach(id=>pagaCopa(id,P.part))});
+ return C}
+function copaGrupos(id,nome,ids){ids=ids.slice();const n=Math.floor(ids.length/4),G=[];ids=ids.slice(0,n*4).sort(()=>R()-.5);for(let g=0;g<n;g++)G.push(ids.slice(g*4,g*4+4));
+ const tb={};ids.forEach(x=>tb[x]={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0});const fx=G.map(g=>gerarRodadas(g));
+ const datas=id==='ucl'?[3,6,9,12,15,18,22,27,32,36]:[3,6,9,12,15,18,23,28,33,37];
+ return{id,nome,ids,G,tb,fx,fases:['Grupos 1','Grupos 2','Grupos 3','Grupos 4','Grupos 5','Grupos 6','Oitavas','Quartas','Semifinal','Final'],datas,vivos:[],hist:[],ida2:[6,8]}}
+function montarMataD(rod,res){const G=[0,1,2,3].map(g=>s.clubes.filter(c=>c.liga==='BR'&&c.divUlt==='D'&&c.grpD===g&&c.tb).sort((a,b)=>b.tb.p-a.tb.p||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc)||b.tb.gp-a.tb.gp));
+ const v=[];for(let g=0;g<4;g++){const o=G[(g+1)%4];if(G[g][0]&&o[3])v.push(G[g][0].id,o[3].id);if(G[g][1]&&o[2])v.push(G[g][1].id,o[2].id)}
+ addLog(`🏁 Fim da fase de grupos da Série D. ${v.length} clubes no mata-mata.`);
+ v.forEach(id=>{const c=cl(id);if(c.cota)res.push({rod,c:c.nome,txt:'Classificado pro mata-mata da Série D!',r:'🏁'})});
+ return{id:'d',nome:'Série D (mata-mata)',fases:['Oitavas','Quartas','Semifinal','Final'],datas:[rod+2,rod+4,rod+6,rod+8],vivos:v,ini:v.slice(),hist:[],ida2:[0,3],semis:[]}}
+/* narração: quem fez os gols e lances do jogo */
+function artilheiro(c){if(!c.fake)elenco(c);if(c.fake||!c.elenco)return pick(['o camisa 9','o centroavante','o meia','o ponta','o zagueiro, de cabeça']);
+ const w={ATA:6,MEI:3,VOL:1,LAT:1,ZAG:.8,GOL:0},l=c.elenco.filter(p=>w[p.pos]),tot=l.reduce((a,p)=>a+w[p.pos]*Math.exp((p.over-70)/8),0);let r=R()*tot;
+ for(const p of l){r-=w[p.pos]*Math.exp((p.over-70)/8);if(r<=0)return p.nome}return l[0]?l[0].nome:'um jogador'}
+function narrar(h,a,gh,ga){const ev=[];const add=(c,n)=>{for(let k=0;k<n;k++)ev.push({m:ri(1,90),t:`⚽ GOL do ${c.nome}! ${artilheiro(c)}`})};add(h,gh);add(a,ga);
+ for(let k=ri(1,3);k>0;k--){const c=R()<.5?h:a;ev.push({m:ri(5,88),t:pick([`🟨 Cartão amarelo pro ${c.nome}`,`🧤 Defesaça do goleiro do ${c.nome}!`,`😱 Bola na trave do ${c.nome}!`,`🚩 Gol anulado do ${c.nome}, impedimento`])})}
+ ev.sort((x,y)=>x.m-y.m);let sh=0,sa=0;return ev.map(e=>{if(e.t.startsWith('⚽')){if(e.t.includes(h.nome+'!'))sh++;else sa++;return `${e.m}' ${e.t} (${sh}x${sa})`}return `${e.m}' ${e.t}`})}
+function golsCopa(h,a){return[pois(Math.min(4,1.35*Math.exp((h.f-a.f)*.035))),pois(Math.min(4,1.15*Math.exp((a.f-h.f)*.035)))]}
+function resCopa(cp,h,a,gh,ga,res,rod,extra){[[h,gh,ga],[a,ga,gh]].forEach(([c,m,o])=>{if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${extra||''}`,r:m>o?'✅':m<o?'❌':'➖'})})}
+function faseCopa(cp,i,res,rod){const fase=cp.fases[i];
+ if(fase.startsWith('Grupos')){const md=+fase.split(' ')[1]-1;cp.fx.forEach(f=>(f[md]||[]).forEach(([hi,ai])=>{if(!hi||!ai)return;const h=ent(hi),a=ent(ai),[gh,ga]=golsCopa(h,a),H=cp.tb[hi],A=cp.tb[ai];
+   H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}resCopa(cp,h,a,gh,ga,res,rod)}));
+  if(md===5){const ord=cp.G.map(g=>grupoOrd(cp,g)),n=ord.length,v=[];for(let g=0;g<n;g++)v.push(ord[g][0],ord[(g+1)%n][1]);cp.vivos=v;
+   v.forEach(id=>{const c=ent(id);if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome}: classificado pras oitavas!`,r:'🏁'})});
+   cp.ids.filter(x=>!v.includes(x)).forEach(id=>{const c=ent(id);if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome}: eliminado na fase de grupos.`,r:'❌'})})}
+  return}
+ if(fase==='Semifinal'&&cp.semis)cp.semis=cp.vivos.slice();
+ const P=PREMCOPA[cp.id]||{},v=cp.vivos,nx=[],linhas=[];
+ for(let k=0;k+1<v.length;k+=2){const a=ent(v[k]),b=ent(v[k+1]),legs=[];let ga=0,gb=0,txt;
+  if(i>=cp.ida2[0]&&i<=cp.ida2[1]){const[x1,y1]=golsCopa(a,b),[x2,y2]=golsCopa(b,a);ga=x1+y2;gb=y1+x2;legs.push([a,b,x1,y1,'ida'],[b,a,x2,y2,'volta']);resCopa(cp,a,b,x1,y1,res,rod,` (ida, ${fase})`);resCopa(cp,b,a,x2,y2,res,rod,` (volta, ${fase})`);txt=`${a.nome} ${x1}x${y1} / ${y2}x${x2} ${b.nome}`}
+  else{[ga,gb]=golsCopa(a,b);legs.push([a,b,ga,gb,'']);resCopa(cp,a,b,ga,gb,res,rod,` (${fase})`);txt=`${a.nome} ${ga} x ${gb} ${b.nome}`}
+  let w=ga>gb?a:gb>ga?b:null,pen=false;if(!w){w=R()<.5+(a.f-b.f)*.01?a:b;txt+=` (pênaltis: ${w.nome})`;pen=true}const l=w===a?b:a;
+  if((!a.fake&&a.cota)||(!b.fake&&b.cota))res.push({vivo:{titulo:`${cp.nome} · ${fase}`,jogos:legs.map(([h,x,gh,gx,lg])=>({lg,h:h.nome,a:x.nome,gh,gx,ev:narrar(h,x,gh,gx)})),fim:`${legs.length>1?`Agregado: ${a.nome} ${ga} x ${gb} ${b.nome}. `:''}${pen?`Decisão nos pênaltis: `:''}${w.nome} ${fase==='Final'?'é CAMPEÃO! 🏆':'avança.'}`,ganhou:!w.fake&&w.cota}})
+  nx.push(w.id);linhas.push(txt);
+  if(!l.fake&&l.cota)res.push({rod,c:l.nome,txt:`${cp.nome}: eliminado ${fase==='Final'?'na final':fase.startsWith('1')||fase.startsWith('2')?'na '+fase:'nas '+fase.toLowerCase()} para o ${w.nome}.`,r:'❌'});
+  if(fase!=='Final'){const av=Array.isArray(P.av)?P.av[i]:P.av&&P.av[cp.fases[i+1]];pagaCopa(w.id,av||0)}
+  else{cp.camp=w.id;cp.vice=l.id;pagaCopa(w.id,P.camp||0);pagaCopa(l.id,P.vice||0);addLog(`🏆 ${w.nome} é campeão da ${cp.nome} ${s.ano}!`);if(!w.fake&&w.cota)res.push({rod,c:w.nome,txt:`🏆 CAMPEÃO da ${cp.nome}!`,r:'🏆'})}}
+ cp.hist.push({fase,linhas});cp.vivos=nx}
+function grupoOrd(cp,g){return g.slice().sort((x,y)=>{const a=cp.tb[x],b=cp.tb[y];return b.p-a.p||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp})}
+function tCopa(cp){if(!cp)return '<p class="sm mut">Essa copa começa junto com a temporada.</p>';
+ const meu=id=>{const c=ent(id);return !c.fake&&c.cota};
+ const T=s.temp,prox=cp.datas.find(d=>!T||d>T.rodada),fi=cp.datas.indexOf(prox);
+ let h=`<p class="sm mut" style="margin:8px 0">${cp.camp?`🏆 Campeão: <b>${esc(ent(cp.camp).nome)}</b>`:prox?`Próxima fase: <b>${cp.fases[fi]}</b> na rodada ${prox}`:''}</p>`;
+ if(cp.G&&!cp.vivos.length)h+=cp.G.map((g,gi)=>`<p class="sm" style="margin:10px 0 4px"><b>Grupo ${'ABCDEFGH'[gi]}</b></p><table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${grupoOrd(cp,g).map((id,i)=>{const c=ent(id),b=cp.tb[id];return `<tr class="lin ${i<2?'sobe':''} ${meu(id)?'meu':''}"><td>${i+1}</td><td>${c.fake?esc(c.nome):`<div class="tcl">${escudo(c,20)}<b>${esc(c.nome)}</b></div>`}</td><td class="r"><b>${b.p}</b></td><td class="r">${b.j}</td><td class="r">${b.gp-b.gc>0?'+':''}${b.gp-b.gc}</td></tr>`}).join('')}</table>`).join('');
+ else if(cp.vivos.length>1&&!cp.camp)h+=`<p class="sm"><b>Ainda vivos (${cp.vivos.length}):</b> ${cp.vivos.map(id=>meu(id)?`<b class="pos">${esc(ent(id).nome)}</b>`:esc(ent(id).nome)).join(', ')}</p>`;
+ h+=cp.hist.slice().reverse().map(x=>`<p class="sm" style="margin:10px 0 2px"><b>${x.fase}</b></p>${x.linhas.map(l=>`<p class="sm mut" style="margin:1px 0">${esc(l)}</p>`).join('')}`).join('');
+ return h}
+/* Série C: 8 melhores da 1ª fase vão pra 2 quadrangulares (ida e volta). Os 2 primeiros de cada grupo sobem. */
+const ordTq=l=>l.slice().sort((a,b)=>b.tq.p-a.tq.p||b.tq.v-a.tq.v||(b.tq.gp-b.tq.gc)-(a.tq.gp-a.tq.gc)||b.tq.gp-a.tq.gp);
+function montarQuadrangular(T,rod,res){const top=ordenar('C').slice(0,8),gA=[top[0],top[3],top[4],top[7]],gB=[top[1],top[2],top[5],top[6]];
+ [gA,gB].forEach((g,i)=>{g.forEach(c=>c.tq={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0});const rs=gerarRodadas(g.map(c=>c.id));T.jogos['Q'+'AB'[i]]=Array(rod).fill(null).concat(rs)});
+ s.quad={ano:s.ano,A:gA.map(c=>c.id),B:gB.map(c=>c.id)};T.total=Math.max(T.total,rod+6);
+ const m=top.filter(c=>c.cota).map(c=>c.nome);const txt=`🏁 Fim da 1ª fase da Série C. Classificados pro quadrangular: ${top.map(c=>c.nome).join(', ')}.`;addLog(txt);
+ if(m.length)res.push({rod,c:m[0],txt:'Classificado pro quadrangular da Série C!',r:'🏁'})}
+function quadOrdenado(){if(!s.quad)return null;return{A:ordTq(s.quad.A.map(cl)),B:ordTq(s.quad.B.map(cl))}}
+function meuNaC(){return cotas().some(c=>c.liga==='BR'&&c.div==='C')}
+function emQuad(T){return !!(T&&T.jogos.QA&&T.rodada<T.jogos.QA.length&&meuNaC())}
+/* seus clubes ainda têm jogo nesta temporada (liga, quadrangular, mata-mata ou copa)? */
+function temJogo(c,T){const r0=T.rodada;
+ for(const rs of Object.values(T.jogos))for(let r=r0;r<rs.length;r++)if((rs[r]||[]).some(([h,a])=>h===c.id||a===c.id))return true;
+ if(c.liga==='BR'&&c.divUlt==='D'&&T.copas&&!T.copas.d&&T.jogos.D&&r0<T.jogos.D.length)return true;
+ if(c.liga==='BR'&&c.divUlt==='C'&&T.jogos.C&&!T.jogos.QA&&r0<=T.jogos.C.length)return true;
+ return Object.values(T.copas||{}).some(cp=>!cp.camp&&cp.datas.some(d=>d>r0)&&(cp.vivos.includes(c.id)||(!cp.vivos.length&&cp.ids&&cp.ids.includes(c.id))))}
+const acabouPraMim=T=>cotas().length>0&&!cotas().some(c=>temJogo(c,T));
+/* calendário: rodadas por mês */
+const MESES=[['Fevereiro',1,3],['Março',4,7],['Abril',8,11],['Maio',12,15],['Junho',16,18],['Julho',19,22],['Agosto',23,26],['Setembro',27,30],['Outubro',31,34],['Novembro',35,37],['Dezembro',38,99]];
+const mesDe=r=>(MESES.find(m=>r>=m[1]&&r<=m[2])||MESES[MESES.length-1]);
+/* janela de transferências: pré-temporada (janeiro) e julho */
+function janelaAberta(){const T=s.temp&&s.temp.ano===s.ano?s.temp:null;return !T||T.rodada===0||(T.rodada>=18&&T.rodada<22)}
+const txtJanela=()=>janelaAberta()?'🔓 Janela de transferências aberta':'🔒 Janela fechada · abre em julho (e de novo na pré-temporada)';
+function checaJanela(){if(janelaAberta())return true;toast('🔒 Janela de transferências fechada. Abre em julho e na pré-temporada.');return false}
+/* jogo decisivo de um clube seu numa rodada (mata-mata de copa ou da Série D) */
+function decisivo(T,r){for(const cp of Object.values(T.copas||{})){const i=cp.datas.indexOf(r);if(i<0||cp.camp||cp.fases[i].startsWith('Grupos'))continue;
+  const m=cp.vivos.find(id=>{const c=ent(id);return !c.fake&&c.cota});if(m)return{cp,fase:cp.fases[i],c:ent(m)}}return null}
+function proxFim(T){const ini=T.rodada,nC=T.jogos.C?T.jogos.C.length:0;
+ if(acabouPraMim(T))return T.total;
+ if(emQuad(T))return ini+1;
+ if(decisivo(T,ini+1))return ini+1;
+ let fim=Math.min(T.total,mesDe(ini+1)[2]);
+ for(let r=ini+2;r<=fim;r++)if(decisivo(T,r)){fim=r-1;break}
+ if(meuNaC()&&!T.jogos.QA&&nC&&ini<nC&&fim>nC)fim=nC;return fim}
+function jogarBloco(){const T=s.temp,ini=T.rodada,fim=proxFim(T),res=[];
+ s.clubes.forEach(c=>c.f=clamp(c.f,45,97));
+ for(let r=ini;r<fim;r++){Object.entries(T.jogos).forEach(([lg,rs])=>(rs[r]||[]).forEach(([h,a])=>{if(h&&a)jogar(cl(h),cl(a),res,r+1,lg[0]==='Q'?'tq':'tb')}));
+  if(T.jogos.C&&r+1===T.jogos.C.length&&!T.jogos.QA)montarQuadrangular(T,r+1,res);
+  if(T.jogos.D&&r+1===T.jogos.D.length&&T.copas&&!T.copas.d)T.copas.d=montarMataD(r+1,res);
+  if(T.copas)Object.values(T.copas).forEach(cp=>{const i=cp.datas.indexOf(r+1);if(i>=0)faseCopa(cp,i,res,r+1)})}
+ T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
+ if(fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
+ if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep)}
+ else{showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
+function blocoVivo(res){const v=res.filter(x=>x.vivo).map(x=>x.vivo);if(!v.length)return '';let d=-.3;
+ return v.map(x=>`<div class="card vivo"><h3>🎙️ Ao vivo · ${esc(x.titulo)}</h3>${x.jogos.map(j=>`${j.lg?`<p class="sm mut" style="margin:6px 0 2px">Jogo de ${j.lg}</p>`:''}<p class="sm" style="margin:2px 0"><b>${esc(j.h)} x ${esc(j.a)}</b></p>${j.ev.map(e=>`<p class="sm lv" style="animation-delay:${(d+=.45).toFixed(2)}s">${esc(e)}</p>`).join('')}<p class="sm lv" style="animation-delay:${(d+=.45).toFixed(2)}s"><b>Fim: ${esc(j.h)} ${j.gh} x ${j.gx} ${esc(j.a)}</b></p>`).join('')}<p class="lv ${x.ganhou?'pos':'neg'}" style="animation-delay:${(d+=.6).toFixed(2)}s;font-weight:700;margin-top:8px">${esc(x.fim)}</p></div>`).join('')}
+function showBloco(a,b,res){const T=s.temp,meusBR=cotas().filter(c=>c.tb);res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
+ const lid=['A','B','C','D'].map(d=>{const l=ordenar(d)[0];return l?`Série ${d}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''}).concat([...new Set(cotas().filter(c=>c.liga!=='BR').map(c=>c.liga))].map(k=>{const l=ordLiga(k)[0];return l?`${LIGAS[k]}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''})).filter(Boolean).join('<br>');
+ openModal(`<h2>${mesDe(b)[0]} · ${a===b?`rodada ${a}`:`rodadas ${a}–${b}`}</h2><p class="sm mut">Temporada ${s.ano} · faltam ${T.total-b} rodadas${b===18?' · 🔓 a janela de transferências abriu!':b===22?' · 🔒 a janela de transferências fechou':''}</p>${blocoVivo(res)}${T.jogos.QA&&b>=T.jogos.C.length&&meuNaC()?tabQuad():''}
+ ${meusBR.length?'<p class="sm mut" style="margin:12px 0 4px"><b>SEUS CLUBES</b></p>':''}${meusBR.map(c=>`<div class="card"><h3 class="row" style="gap:8px;margin:0 0 4px">${escudo(c,26)}<span style="flex:1">${esc(c.nome)}</span> <span class="pill">${c.liga==='BR'&&c.divUlt==='D'&&c.grpD!=null?(s.clubes.filter(x=>x.liga==='BR'&&x.divUlt==='D'&&x.grpD===c.grpD&&x.tb&&(x.tb.p>c.tb.p||(x.tb.p===c.tb.p&&x.tb.gp-x.tb.gc>c.tb.gp-c.tb.gc))).length+1)+'º no grupo '+'ABCD'[c.grpD]+' da Série D':c.posUlt+'º '+(c.liga==='BR'?'na Série '+c.div:'na '+LIGAS[c.liga])} · ${c.tb.p} pts</span></h3>${metaTxt(c)}<div style="margin-top:6px">${res.filter(r=>r.c===c.nome).map(r=>`<p class="sm" style="margin:3px 0;display:flex;gap:6px"><span>${r.r}</span><span class="mut" style="min-width:26px">R${r.rod}</span><span>${esc(r.txt)}</span></p>`).join('')}</div></div>`).join('')}
+ <details class="card sm"><summary><b>🏆 Líderes dos campeonatos</b></summary><div style="margin-top:6px">${lid}</div></details>
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="fecharModal()">Continuar</button></div>`)}
+function passarAno(){if(!s)return;
+ if(s.temp&&s.temp.ano===s.ano){jogarBloco();return}
+ iniciarTemporada();
+ const el=EVENTOS.filter(e=>e.id!==s.ultEv&&e.cond());
+ if(!el.length||R()<.25){concluir(null);return}
+ const e=pick(el);s.ultEv=e.id;evAtual={e,v:e.val?e.val():undefined};
+ openModal(`<p class="mut sm">${s.ano} · decisão do ano</p><div class="evtxt">${esc(e.txt(evAtual.v))}</div><div class="opts">${e.op.map((o,i)=>`<button type="button" class="btn ${i?'sec':''}" onclick="escolher(${i})">${esc(o.t)}</button>`).join('')}</div>`)}
+function escolher(i){if(!evAtual)return;const {e,v}=evAtual;evAtual=null;concluir(e.op[i].fx(v))}
+function concluir(msg){s.evMsg=msg;fecharModal();save();render();if(msg)toast(msg)}
+
+/* ============ ESCUDOS (cores dos clubes) ============ */
+const CORES={'Flamengo':['#c8102e','#111'],'Palmeiras':['#006437','#fff'],'Botafogo':['#111','#fff'],'São Paulo':['#fff','#c8102e'],'Corinthians':['#fff','#111'],'Atlético-MG':['#111','#fff'],'Cruzeiro':['#1d4ed8','#fff'],'Fluminense':['#7a1f3d','#0f766e'],'Internacional':['#c8102e','#fff'],'Athletico-PR':['#c8102e','#111'],'Grêmio':['#38a3e0','#111'],'Bahia':['#1d4ed8','#c8102e'],'Bragantino':['#fff','#c8102e'],'Vasco':['#111','#fff'],'Santos':['#fff','#111'],'Vitória':['#c8102e','#111'],'Fortaleza':['#1d4ed8','#c8102e'],'Sport':['#c8102e','#111'],'Juventude':['#15803d','#fff'],'Ceará':['#111','#fff'],
+ 'Coritiba':['#15803d','#fff'],'Náutico':['#c8102e','#fff'],'Remo':['#1e3a8a','#fff'],'Paysandu':['#38bdf8','#fff'],'Goiás':['#15803d','#fff'],'Chapecoense':['#15803d','#fff'],'Santa Cruz':['#111','#c8102e'],'Guarani':['#15803d','#fff'],'Ponte Preta':['#111','#fff'],'América-MG':['#15803d','#111'],'Mirassol':['#facc15','#15803d'],'Cuiabá':['#15803d','#facc15'],'Criciúma':['#facc15','#111'],'Atlético-GO':['#c8102e','#111'],
+ 'Real Madrid':['#fff','#d4af37'],'Barcelona':['#a50044','#004d98'],'Atlético de Madrid':['#c8102e','#fff'],'Manchester United':['#da291c','#111'],'Liverpool':['#c8102e','#fff'],'Manchester City':['#6cabdd','#fff'],'Arsenal':['#ef0107','#fff'],'Chelsea':['#034694','#fff'],'Bayern de Munique':['#dc052d','#fff'],'Borussia Dortmund':['#fde100','#111'],'PSG':['#004170','#da291c'],'Lyon':['#fff','#1d4ed8'],'Inter de Milão':['#0068a8','#111'],'Juventus':['#111','#fff'],'Milan':['#c8102e','#111'],'Benfica':['#e00000','#fff'],'Porto':['#003da5','#fff'],'Al-Hilal':['#005baa','#fff'],'Al-Nassr':['#facc15','#1e3a8a'],'Al-Ittihad':['#facc15','#111']};
+function corNome(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return[`hsl(${h} 60% 38%)`,'#fff']}
+function sigla(n){const p=n.replace(/-/g,' ').split(' ').filter(Boolean);return(p.length>1?p[0][0]+p[1][0]+(p[2]?p[2][0]:''):n.slice(0,3)).toUpperCase()}
+function escudo(c,sz=30){const [a,b]=CORES[c.nome]||corNome(c.nome),light=['#fff','#facc15','#fde100','#38bdf8','#6cabdd'].includes(a);
+ return `<span class="esc" style="width:${sz}px;height:${Math.round(sz*1.12)}px;font-size:${Math.round(sz*.32)}px;padding-bottom:${Math.round(sz*.12)}px;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,${a} 0 52%,${b} 52% 100%);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 1px #000">${sigla(c.nome)}</span>`}
+/* seções recolhíveis que lembram se estão abertas */
+const abertos=new Set();
+function sec(key,titulo,valor,html,abrirPadrao){const open=abertos.has(key)||(abrirPadrao&&!abertos.has('x'+key));
+ return `<details class="sec" ${open?'open':''} ontoggle="tgSec(this,'${key}')"><summary>${titulo}${valor?`<span class="sv">${valor}</span>`:''}</summary><div class="in">${html}</div></details>`}
+function tgSec(el,k){if(el.open){abertos.add(k);abertos.delete('x'+k)}else{abertos.delete(k);abertos.add('x'+k)}}
+
+/* ---------- ações ---------- */
+/* ---------- outros acionistas (fundos) ---------- */
+const FUNDOS=['Atlântico Capital','Grupo Horizonte','Fundo Andes','Pátria Sports','Eagle Football Group','Red Point Investimentos','Oriental Sports Holding','Sul Invest','Vega Partners','Gulf Sports Fund','Norte Capital','Trident Holdings','Maré Alta Investimentos','Liberty Goal Partners'];
+function socios(c){if(!c.socios)c.socios=[];const assoc=c.liga==='BR'?`Associação ${c.nome}`:`Acionistas do ${c.nome}`;
+ let soma=c.socios.reduce((a,x)=>a+x.pct,0),falta=100-c.cota-soma;
+ if(falta!==0){let a=c.socios.find(x=>x.tipo==='assoc');if(!a){a={nome:assoc,pct:0,tipo:'assoc',prem:1};c.socios.unshift(a)}a.pct+=falta;
+  if(a.pct<0){let resto=-a.pct;a.pct=0;c.socios.filter(x=>x.tipo!=='assoc').forEach(x=>{const t=Math.min(x.pct,resto);x.pct-=t;resto-=t})}}
+ c.socios=c.socios.filter(x=>x.pct>0||x.tipo==='assoc');return c.socios}
+const assocPct=c=>{const a=socios(c).find(x=>x.tipo==='assoc');return a?a.pct:0};
+function abrirRecompra(id,i){const c=cl(id),h=socios(c)[i];if(!h||h.pct<=0)return;const ini=Math.min(h.pct,Math.max(1,51-c.cota>0?51-c.cota:10));
+ openModal(`<p class="sm mut">${esc(c.nome)} · você tem ${c.cota}%</p><h2>Recomprar de ${esc(h.nome)}</h2><p class="sm mut">Eles têm ${h.pct}% e pedem ${Math.round((h.prem-1)*100)}% acima do preço da cota.</p>
+ <div style="text-align:center;margin:14px 0 6px"><span id="rcPct" style="font-size:44px;font-weight:900">${ini}%</span></div>
+ <input id="rcRange" type="range" min="1" max="${h.pct}" value="${Math.min(ini,h.pct)}" style="width:100%;accent-color:#e8c35a" oninput="atuRecompra('${id}',${i})">
+ <div class="btns">${[...new Set([10,51-c.cota,h.pct])].filter(v=>v>0&&v<=h.pct).map(v=>`<button type="button" class="btn sec mini" onclick="document.getElementById('rcRange').value=${v};atuRecompra('${id}',${i})">${v===h.pct?'Tudo ('+v+'%)':v===51-c.cota?'Chegar a 51%':v+'%'}</button>`).join('')}</div>
+ <div class="card" id="rcInfo"></div>
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="recomprar('${id}',${i},+document.getElementById('rcRange').value)">Recomprar</button><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Cancelar</button></div>`);atuRecompra(id,i)}
+const precoRecompra=(c,h,p)=>Math.round(liquido(c)*p/100*h.prem);
+function atuRecompra(id,i){const c=cl(id),h=socios(c)[i],p=+document.getElementById('rcRange').value,v=precoRecompra(c,h,p),fica=c.cota+p;
+ document.getElementById('rcPct').textContent=p+'%';
+ document.getElementById('rcInfo').innerHTML=`<table><tr><td>Você paga</td><td class="r"><b>${fmt(v)}</b></td></tr><tr><td>Você fica com</td><td class="r"><b>${fica}%</b> ${fica>=51?'👑':'🤝'}</td></tr></table>${c.cota<51&&fica>=51?'<p class="sm pos" style="margin:6px 0 0">👑 Você passa a mandar no clube!</p>':''}${v>s.dinheiro?'<p class="sm neg" style="margin:6px 0 0">Dinheiro insuficiente.</p>':''}`}
+function recomprar(id,i,p){const c=cl(id),h=socios(c)[i];if(!h||p<=0||p>h.pct)return;const v=precoRecompra(c,h,p);if(s.dinheiro<v)return toast('Dinheiro insuficiente.');
+ const antes=c.cota;s.dinheiro-=v;h.pct-=p;c.cota+=p;c.pago+=v;if(!antes){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div}if(c.cota>=51){elenco(c);syncF(c)}socios(c);fecharModal();
+ feito(`🔁 Você recomprou ${p}% do ${c.nome} de ${h.nome} por ${fmt(v)}. Agora tem ${c.cota}%${antes<51&&c.cota>=51?': VOCÊ MANDA NO CLUBE!':'.'}`)}
+function blocoSocios(c){const l=socios(c);
+ return `<div style="margin:4px 0 10px 14px;border-left:2px solid var(--line);padding-left:10px">${l.filter(h=>h.pct>0).map(h=>{const i=l.indexOf(h);return `<div class="row" style="justify-content:space-between;padding:4px 0"><span class="sm">${h.tipo==='assoc'?'🏛️':'💼'} ${esc(h.nome)} <b>${h.pct}%</b></span>${h.tipo==='assoc'?`<button type="button" class="btn sec mini" onclick="abrirCotas('${c.id}')">Comprar</button>`:`<button type="button" class="btn sec mini" onclick="abrirRecompra('${c.id}',${i})">Recomprar</button>`}</div>`}).join('')||'<span class="sm mut">Ninguém mais: 100% é seu.</span>'}</div>`}
+function abrirCotas(id){const c=cl(id),V=liquido(c),cota=c.cota,livre=assocPct(c),fundos=socios(c).filter(h=>h.tipo!=='assoc'&&h.pct>0);
+ const ops=[10,25,51-cota,livre].filter((p,i,a)=>p>0&&p<=livre&&a.indexOf(p)===i).sort((a,b)=>a-b);
+ openModal(`<div class="row">${escudo(c,40)}<h2>${esc(c.nome)}</h2></div><p class="sm mut">${divNome(c)} · over ${c.f.toFixed(1)}${c.tb?` · ${c.posUlt}º (${c.tb.p} pts)`:''} · vale ${fmt(valor(c))}${c.divida>0?` − desconto pela dívida ${fmt(valor(c)-V)} = <b>${fmt(V)}</b> (preço de 100%)<br>🏦 Dívida que vem junto: <b class="neg">${fmt(c.divida)}</b> · juros de ${fmt(c.divida*jurosDe(c))}/ano`:''}</p>
+ <div class="card sm">${cota?`Você tem <b>${cota}%</b>. `:''}Com <b>51% ou mais</b> você manda: reforços, venda de jogadores e decisões. Abaixo disso é sócio: recebe sua % sobre 8% da receita do clube todo ano (mesmo com prejuízo) e ganha com a valorização.</div>
+ ${ops.map(p=>{const v=Math.round(V*p/100),fica=cota+p;return `<div class="item"><div class="tx"><b>+${p}% → fica com ${fica}%</b><span class="sm mut">${fmt(v)}${fica>=51&&cota<51?' · 👑 você passa a mandar':''}</span></div><button type="button" class="btn mini" onclick="comprarCota('${c.id}',${p})" ${s.dinheiro>=v?'':'disabled'}>Comprar</button></div>`}).join('')}
+ ${livre<=0?'<p class="sm mut">A associação não tem mais cotas pra vender.</p>':`<p class="sm mut">Compra da ${c.liga==='BR'?'associação':'acionistas'} (${livre}% disponível) pelo preço da cota.</p>`}
+ ${fundos.length?`<div class="card"><b class="sm">💼 Fundos com cotas (vendem mais caro)</b>${fundos.map(h=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span class="sm">${esc(h.nome)} <b>${h.pct}%</b></span><button type="button" class="btn sec mini" onclick="abrirRecompra('${c.id}',${socios(c).indexOf(h)})">Recomprar</button></div>`).join('')}</div>`:''}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
+function comprarCota(id,p){setTimeout(checaConq,50);const c=cl(id),v=Math.round(liquido(c)*p/100),cota=c.cota;if(p<=0||p>assocPct(c)||s.dinheiro<v)return toast('Dinheiro insuficiente.');
+ s.dinheiro-=v;socios(c).find(x=>x.tipo==='assoc').pct-=p;c.cota=cota+p;c.pago+=v;if(c.cota>=51){elenco(c);syncF(c)}if(!cota){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div}fecharModal();
+ feito(cota<51&&c.cota>=51?`👑 ${s.nome} comprou ${p}% do ${c.nome} e agora tem ${c.cota}%: VOCÊ MANDA NO CLUBE! (${fmt(v)})`:`🏟️ Comprou ${p}% do ${c.nome}, agora tem ${c.cota}% (${fmt(v)}).`)}
+function venderCotaInterno(c,p,v){const fr=p/c.cota,base=Math.round((c.pago+c.investido)*fr),l=v-base,mandava=c.cota>=51;socios(c);
+ let f=c.socios.find(x=>x.tipo!=='assoc'&&R()<.5);if(!f){const usados=c.socios.map(x=>x.nome);f={nome:pick(FUNDOS.filter(n=>!usados.includes(n)))||'Investidor anônimo',pct:0,tipo:'fundo',prem:Math.round(rnd(1.1,1.3)*100)/100};c.socios.push(f)}
+ s.dinheiro+=v;c.pago=Math.round(c.pago*(1-fr));c.investido=Math.round(c.investido*(1-fr));c.cota-=p;f.pct+=p;if(c.cota<51)c.ofertas=[];
+ s.vendas.push({nome:c.nome,pct:p,de:c.anoCompra||s.ano,ate:s.ano,custo:base,venda:v});
+ return `Vendeu ${p}% do ${c.nome} para ${f.nome} por ${fmt(v)}. ${l>=0?'Lucro':'Prejuízo'}: ${fmt(Math.abs(l))}.${mandava&&c.cota<51?' Você não manda mais no clube.':''}`}
+function abrirVenda(id){const c=cl(id),max=c.cota,ini=Math.min(10,max);
+ const atalhos=[10,25,c.cota>51?c.cota-51:0,max].filter((v,i,a)=>v>0&&v<=max&&a.indexOf(v)===i).sort((a,b)=>a-b);
+ openModal(`<p class="sm mut">${esc(c.nome)} · você tem ${max}%</p><h2>Quanto quer vender?</h2>
+ <div style="text-align:center;margin:14px 0 6px"><span id="vpPct" style="font-size:44px;font-weight:900">${ini}%</span></div>
+ <input id="vpRange" type="range" min="1" max="${max}" value="${ini}" style="width:100%;accent-color:#e8c35a" oninput="atuVenda('${id}')">
+ <div class="row" style="justify-content:space-between" class="sm mut"><span class="sm mut">1%</span><span class="sm mut">${max}%</span></div>
+ <div class="btns">${atalhos.map(v=>`<button type="button" class="btn sec mini" onclick="document.getElementById('vpRange').value=${v};atuVenda('${id}')">${v===max?'Tudo ('+v+'%)':v===c.cota-51?'Ficar com 51%':v+'%'}</button>`).join('')}</div>
+ <div class="card" id="vpInfo"></div>
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="venderCota('${id}',+document.getElementById('vpRange').value)">Vender</button><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Cancelar</button></div>`);atuVenda(id)}
+function atuVenda(id){const c=cl(id),p=+document.getElementById('vpRange').value,v=Math.round(liquido(c)*p/100*.95),base=Math.round((c.pago+c.investido)*p/c.cota),l=v-base,fica=c.cota-p;
+ document.getElementById('vpPct').textContent=p+'%';
+ document.getElementById('vpInfo').innerHTML=`<table><tr><td>Você recebe</td><td class="r"><b>${fmt(v)}</b></td></tr><tr><td>${l<0?'Prejuízo':'Lucro'} nessa parte</td><td class="r ${l<0?'neg':'pos'}">${l<0?'-':'+'}${fmt(Math.abs(l))}</td></tr><tr><td>Você fica com</td><td class="r"><b>${fica}%</b> ${fica>=51?'👑':fica>0?'🤝':''}</td></tr></table>${c.cota>=51&&fica<51?'<p class="sm neg" style="margin:6px 0 0">⚠️ Abaixo de 51% você deixa de mandar no clube.</p>':''}`}
+function venderCota(id,p){const c=cl(id);p=Math.min(p,c.cota);if(p<=0)return;const v=Math.round(liquido(c)*p/100*.95);
+ const fr=p/c.cota,base=Math.round((c.pago+c.investido)*fr),l=v-base,perde=c.cota>=51&&c.cota-p<51;
+ confirmar(`Vender <b>${p}%</b> do ${esc(c.nome)} por <b>${fmt(v)}</b>?<br><span class="sm ${l<0?'neg':'pos'}">${l<0?'Prejuízo':'Lucro'} nessa parte: ${fmt(Math.abs(l))}</span>${perde?'<br><span class="sm neg">⚠️ Você vai ficar com menos de 51% e deixa de mandar no clube.</span>':''}<br><span class="sm mut">Você fica com ${c.cota-p}%.</span>`,()=>feito('🏟️ '+venderCotaInterno(c,p,v)))}
+function confirmar(html,acao){window._acao=acao;openModal(`<h2>Confirmar</h2><div class="card">${html}</div><div class="btns"><button type="button" class="btn" style="flex:1" onclick="const f=window._acao;window._acao=null;fecharModal();f&&f()">Confirmar</button><button type="button" class="btn sec" style="flex:1" onclick="window._acao=null;fecharModal()">Cancelar</button></div>`)}
+/* ---------- elencos e propostas por jogadores ---------- */
+const NOMES={BR:[['Lucas','Pedro','Gabriel','Rafael','Thiago','Bruno','Matheus','Diego','Caio','João','Vinícius','Igor','Wesley','Kauã','Gerson','Everton','Danilo','Arthur'],['Silva','Santos','Oliveira','Souza','Lima','Pereira','Costa','Almeida','Ferreira','Rocha','Barbosa','Paraíba','Baiano','Henrique','Ribeiro']],
+ Espanha:[['Pablo','Sergio','Álvaro','Iker','Dani','Pedri','Marcos'],['García','Martínez','López','Sánchez','Ruiz','Navarro','Torres']],
+ Inglaterra:[['Jack','Harry','James','Tom','Ben','Declan','Bukayo'],['Smith','Walker','Taylor','Brown','Wilson','Rice','Foden']],
+ Alemanha:[['Lukas','Jonas','Leon','Felix','Niklas','Florian'],['Müller','Schmidt','Wagner','Becker','Hoffmann','Wirtz']],
+ 'França':[['Hugo','Théo','Lucas','Antoine','Kylian','Ousmane'],['Dubois','Martin','Bernard','Moreau','Laurent','Konaté']],
+ 'Itália':[['Marco','Luca','Matteo','Lorenzo','Federico','Nicolò'],['Rossi','Bianchi','Romano','Ricci','Esposito','Barella']],
+ Portugal:[['João','Diogo','Rúben','Gonçalo','Tiago','Bernardo'],['Silva','Costa','Fernandes','Pereira','Neves','Leão']],
+ 'Arábia':[['Salem','Fahad','Saud','Abdullah','Nasser','Yasser'],['Al-Dawsari','Al-Shahrani','Al-Faraj','Al-Bulayhi','Al-Ghannam']]};
+/* Elencos reais. Brasil: dezembro de 2026 (fim da temporada). Exterior: meados de 2026. Over = estimativa. Formato: Nome|POS|over|idade */
+const REAIS={
+'Flamengo':'Rossi|GOL|81|31;Andrew|GOL|74|25;Léo Ortiz|ZAG|82|30;Léo Pereira|ZAG|82|30;Danilo|ZAG|79|35;Vitão|ZAG|79|26;Alex Sandro|LAT|78|35;Ayrton Lucas|LAT|78|29;Emerson Royal|LAT|78|27;Guillermo Varela|LAT|77|33;Erick Pulgar|VOL|80|32;Jorginho|VOL|82|35;Saúl Ñíguez|VOL|79|32;Evertton Araújo|VOL|78|23;Arrascaeta|MEI|87|32;Lucas Paquetá|MEI|85|29;Jorge Carrascal|MEI|81|28;Nicolás De la Cruz|MEI|81|29;Pedro|ATA|83|29;Samuel Lino|ATA|81|26;Gonzalo Plata|ATA|80|26;Bruno Henrique|ATA|78|35;Luiz Araújo|ATA|78|30',
+'Palmeiras':'Carlos Miguel|GOL|80|28;Marcelo Lomba|GOL|72|40;Gustavo Gómez|ZAG|81|33;Murilo|ZAG|80|29;Alexander Barboza|ZAG|79|31;Bruno Fuchs|ZAG|78|27;Benedetti|ZAG|74|20;Piquerez|LAT|81|28;Agustín Giay|LAT|78|22;Khellven|LAT|77|25;Jefté|LAT|75|22;Marlon Freitas|VOL|81|31;Emiliano Martínez|VOL|79|27;Lucas Evangelista|VOL|77|31;Andreas Pereira|MEI|82|30;Jhon Arias|MEI|83|29;Mauricio|MEI|79|25;Felipe Anderson|MEI|78|33;Vitor Roque|ATA|84|21;Flaco López|ATA|81|26;Ramón Sosa|ATA|79|27;Paulinho|ATA|79|26',
+'Botafogo':'Gabriel Batista|GOL|76|28;Cristhian Loor|GOL|70|20;Nahuel Ferraresi|ZAG|76|28;Kaio Pantaleão|ZAG|75|31;Arthur Chaves|ZAG|73|25;Lucas Monzón|ZAG|73|25;Anthony|ZAG|70|21;Vitinho|LAT|77|27;Alex Telles|LAT|77|34;Mateo Ponte|LAT|74|23;Marçal|LAT|72|37;Cristian Medina|VOL|79|24;Danilo Santos|VOL|75|25;Allan|VOL|74|35;Danilo|MEI|79|27;Hakim Ziyech|MEI|78|33;Álvaro Montoro|MEI|78|19;Jordan Barrera|MEI|74|20;Edenílson|MEI|73|37;Huguinho|MEI|72|19;Arthur Cabral|ATA|77|28;Matheus Martins|ATA|77|23;Júnior Santos|ATA|76|32;Luciano Villalba|ATA|74|25;Tiquinho Soares|ATA|73|35',
+'São Paulo':'Rafael|GOL|78|37;Carlos Coronel|GOL|75|29;Robert Arboleda|ZAG|77|35;Rafael Tolói|ZAG|76|36;Sabino|ZAG|75|30;Domingos Duarte|ZAG|75|31;Wendell|LAT|76|33;Enzo Díaz|LAT|75|31;Aurélio Buta|LAT|74|29;Cédric Soares|LAT|73|35;Pablo Maia|VOL|78|24;Marcos Antônio|VOL|77|26;Danielzinho|VOL|74|32;Lucas Moura|MEI|80|34;Damián Bobadilla|MEI|77|25;Cauly|MEI|76|31;Calleri|ATA|78|33;Luciano|ATA|76|33;Artur|ATA|76|28;Ferreira|ATA|75|28;André Silva|ATA|75|29',
+'Corinthians':'Hugo Souza|GOL|79|27;Felipe Longo|GOL|70|21;Gustavo Henrique|ZAG|77|33;André Ramalho|ZAG|76|34;Gabriel Paulista|ZAG|75|36;João Pedro|ZAG|72|22;Matheuzinho|LAT|77|26;Matheus Bidu|LAT|75|27;Fabrizio Angileri|LAT|75|32;Pedro Milans|LAT|74|24;Raniele|VOL|76|29;Allan|VOL|75|29;Alex Santana|VOL|74|31;Charles|VOL|74|30;Rodrigo Garro|MEI|80|28;Jesse Lingard|MEI|79|34;Breno Bidon|MEI|78|21;André Carrillo|MEI|75|35;Memphis Depay|ATA|81|32;Yuri Alberto|ATA|79|25;Kaio César|ATA|75|22;Pedro Raul|ATA|74|30;Vitinho|ATA|74|33',
+'Atlético-MG':'Everson|GOL|77|36;Gabriel Delfim|GOL|74|24;Lyanco|ZAG|77|29;Ruan Tressoldi|ZAG|76|27;Léo Duarte|ZAG|75|30;Vitor Hugo|ZAG|75|35;Renan Lodi|LAT|78|28;Ángelo Preciado|LAT|76|28;Natanael|LAT|76|24;Fred|VOL|79|33;Alan Franco|VOL|77|28;Kevin Castaño|VOL|77|26;Alexsander|VOL|76|23;Maycon|VOL|75|29;Gustavo Scarpa|MEI|79|32;Bernard|MEI|76|34;Igor Gomes|MEI|75|27;Reinier|MEI|75|24;Tomás Cuello|ATA|77|26;Dudu|ATA|75|34;Mateo Cassierra|ATA|75|29;Alan Minda|ATA|75|23',
+'Cruzeiro':'Cássio|GOL|77|39;Otávio|GOL|72|20;Fabrício Bruno|ZAG|79|30;Lucas Villalba|ZAG|76|32;João Marcelo|ZAG|74|26;Jonathan Jesus|ZAG|74|22;Gabriel Rojas|LAT|76|29;William|LAT|76|31;Matías Viña|LAT|75|29;Kauã Moraes|LAT|72|20;Lucas Romero|VOL|77|32;Matheus Henrique|VOL|76|29;Lucas Silva|VOL|75|33;Matheus Pereira|MEI|82|30;Gerson|MEI|81|29;Nicolás Villarreal|MEI|73|21;Kaio Jorge|ATA|81|24;Luis Sinisterra|ATA|78|27;Keny Arroyo|ATA|77|20;Gabriel Pec|ATA|75|25;Marquinhos|ATA|75|23;Wanderson|ATA|74|32',
+'Fluminense':'Fábio|GOL|74|46;Vitor Eudes|GOL|72|28;Thiago Silva|ZAG|78|42;Ignácio|ZAG|76|30;Juan Pablo Freytes|ZAG|76|26;Jhohan Millán|ZAG|75|28;Igor Rabello|ZAG|74|31;Guilherme Arana|LAT|78|29;Guga|LAT|74|28;Samuel Xavier|LAT|73|36;Renê|LAT|73|34;Martinelli|VOL|77|25;Hércules|VOL|77|26;Nonato|VOL|75|28;Otávio|VOL|75|32;Lucho Acosta|MEI|78|32;Paulo Henrique Ganso|MEI|74|37;Alisson|MEI|74|33;Jefferson Savarino|ATA|79|30;Hulk|ATA|78|40;Agustín Canobbio|ATA|77|28;Yeferson Soteldo|ATA|77|29;Kevin Serna|ATA|76|29;John Kennedy|ATA|75|24;Germán Cano|ATA|74|38',
+'Internacional':'Sergio Rochet|GOL|79|33;Anthoni|GOL|73|24;Guillermo Maripán|ZAG|77|32;Félix Torres|ZAG|76|29;Gabriel Mercado|ZAG|74|39;Juninho|ZAG|74|31;Victor Gabriel|ZAG|74|22;Alexandro Bernabei|LAT|78|26;Braian Aguirre|LAT|75|26;Matheus Bahia|LAT|74|27;Rodrigo Villagra|VOL|75|25;Thiago Maia|VOL|75|29;Bruno Gomes|VOL|75|25;Ronaldo|VOL|74|30;Bruno Henrique|VOL|74|37;Alan Patrick|MEI|78|35;Paulinho Paula|MEI|74|29;Antonio Sanabria|ATA|76|30;Johan Carbonero|ATA|76|27;Vitinho|ATA|75|27;Alerrandro|ATA|74|26;Kayky|ATA|72|23',
+'Grêmio':'Weverton|GOL|77|38;Gabriel Grando|GOL|73|26;Fabián Balbuena|ZAG|76|35;Walter Kannemann|ZAG|75|35;Gustavo Martins|ZAG|75|24;Wagner Leonardo|ZAG|74|27;Marlon|LAT|74|29;João Pedro|LAT|74|30;Caio Paulista|LAT|74|28;Marcos Rocha|LAT|72|38;Mathías Villasanti|VOL|77|29;Juan Nardoni|VOL|76|24;Dodi|VOL|75|30;Danilo Barbosa|VOL|74|30;Edwin Noriega|VOL|74|25;Filip Krovinović|MEI|76|31;Cristian Pavón|ATA|77|30;Francis Amuzu|ATA|76|27;Carlos Vinícius|ATA|76|31;Jhonatan Enamorado|ATA|75|27;Martin Braithwaite|ATA|75|35;Jovane Cabral|ATA|73|28',
+'Bahia':'Ronaldo|GOL|75|30;Gastón Herrera|GOL|75|34;Léo Vieira|GOL|74|36;Kanu|ZAG|76|29;David Duarte|ZAG|75|31;Marco Moreno|ZAG|74|25;Ramiro Gómez|ZAG|74|22;Luciano Juba|LAT|78|27;Zé Guilherme|LAT|72|21;Caio Alexandre|VOL|77|27;Nicolás Acevedo|VOL|77|27;Jean Lucas|VOL|76|28;Erick|VOL|75|29;Everton Ribeiro|MEI|77|37;Michel Araújo|MEI|76|30;Rodrigo Nestor|MEI|76|26;Erick Pulga|ATA|76|26;Cristian Olivera|ATA|76|24;Alejo Véliz|ATA|75|23;Willian José|ATA|74|35;Ademir|ATA|74|31',
+'Vasco':'Léo Jardim|GOL|79|31;Daniel Fuzato|GOL|72|29;Carlos Cuesta|ZAG|76|27;Robert Renan|ZAG|74|23;Lucas Freitas|ZAG|73|25;Alan Saldivia|ZAG|73|24;Lucas Piton|LAT|76|26;Paulo Henrique|LAT|75|30;Cuiabano|LAT|74|23;Santiago Sosa|VOL|76|27;Thiago Mendes|VOL|75|34;Jair|VOL|75|32;Tchê Tchê|VOL|73|34;Nuno Moreira|MEI|75|27;Alex Lescano|MEI|73|25;Andrés Gómez|ATA|76|24;Facundo Colidio|ATA|76|26;Claudio Spinelli|ATA|75|29;Brenner|ATA|74|26;Adson|ATA|73|26;David|ATA|72|31',
+'Santos':'Gabriel Brazão|GOL|77|26;Diógenes|GOL|70|25;Lucas Veríssimo|ZAG|75|31;Luan Peres|ZAG|74|32;Rafael Gonzaga|ZAG|70|18;João Ananias|ZAG|70|19;Gonzalo Escobar|LAT|74|29;Igor Vinícius|LAT|74|29;Rodinei|LAT|72|34;Willian Arão|VOL|75|34;Gabriel Menino|VOL|75|26;João Schmidt|VOL|74|33;Christian Oliva|VOL|74|30;Arthur|VOL|74|30;Philippe Coutinho|MEI|78|34;Miguel Terceros|MEI|74|22;Thaciano|MEI|73|31;Neymar|ATA|83|34;Gabriel Barbosa|ATA|77|30;Álvaro Barreal|ATA|75|26;Rony|ATA|75|31;Benjamín Rollheiser|ATA|74|26;Guilherme Caballero|ATA|73|25',
+'Real Madrid':'Thibaut Courtois|GOL|89|34;Éder Militão|ZAG|85|28;Antonio Rüdiger|ZAG|86|33;Dean Huijsen|ZAG|83|21;Dani Carvajal|LAT|84|34;Trent Alexander-Arnold|LAT|86|27;Fran García|LAT|79|26;Aurélien Tchouaméni|VOL|86|26;Federico Valverde|VOL|89|27;Eduardo Camavinga|VOL|84|23;Jude Bellingham|MEI|90|23;Arda Güler|MEI|85|21;Kylian Mbappé|ATA|92|27;Vinícius Júnior|ATA|90|26;Rodrygo|ATA|85|25;Endrick|ATA|79|20',
+'Barcelona':'Joan García|GOL|85|25;Marc-André ter Stegen|GOL|85|34;Ronald Araujo|ZAG|85|27;Pau Cubarsí|ZAG|85|19;Eric García|ZAG|81|25;Jules Koundé|LAT|85|27;Alejandro Balde|LAT|82|22;Frenkie de Jong|VOL|86|29;Pedri|MEI|89|23;Gavi|MEI|84|22;Fermín López|MEI|82|23;Lamine Yamal|ATA|91|19;Raphinha|ATA|89|29;Robert Lewandowski|ATA|85|37;Ferran Torres|ATA|80|26;Marcus Rashford|ATA|81|28',
+'Manchester City':'Gianluigi Donnarumma|GOL|89|27;Rúben Dias|ZAG|87|29;Joško Gvardiol|ZAG|85|24;Abdukodir Khusanov|ZAG|79|22;Matheus Nunes|LAT|80|27;Rodri|VOL|90|30;Tijjani Reijnders|MEI|84|28;Bernardo Silva|MEI|85|31;Phil Foden|MEI|86|26;Rayan Cherki|MEI|82|22;Erling Haaland|ATA|91|26;Omar Marmoush|ATA|83|27;Jérémy Doku|ATA|82|24;Savinho|ATA|80|22',
+'Liverpool':'Alisson|GOL|88|33;Virgil van Dijk|ZAG|89|35;Ibrahima Konaté|ZAG|85|27;Jeremie Frimpong|LAT|83|25;Milos Kerkez|LAT|81|22;Ryan Gravenberch|VOL|86|24;Alexis Mac Allister|VOL|86|27;Dominik Szoboszlai|MEI|85|25;Florian Wirtz|MEI|88|23;Mohamed Salah|ATA|88|34;Alexander Isak|ATA|88|26;Hugo Ekitiké|ATA|84|24;Cody Gakpo|ATA|84|27',
+'Arsenal':'David Raya|GOL|87|30;William Saliba|ZAG|88|25;Gabriel Magalhães|ZAG|87|28;Jurriën Timber|LAT|83|25;Riccardo Calafiori|LAT|81|24;Declan Rice|VOL|88|27;Martín Zubimendi|VOL|85|27;Martin Ødegaard|MEI|87|27;Eberechi Eze|MEI|84|28;Bukayo Saka|ATA|88|24;Viktor Gyökeres|ATA|85|28;Gabriel Martinelli|ATA|83|25;Noni Madueke|ATA|80|24',
+'PSG':'Lucas Chevalier|GOL|84|24;Marquinhos|ZAG|86|32;Willian Pacho|ZAG|85|24;Achraf Hakimi|LAT|89|27;Nuno Mendes|LAT|87|24;Vitinha|VOL|89|26;João Neves|VOL|87|21;Fabián Ruiz|MEI|85|30;Ousmane Dembélé|ATA|90|29;Khvicha Kvaratskhelia|ATA|88|25;Désiré Doué|ATA|86|21;Bradley Barcola|ATA|84|23;Gonçalo Ramos|ATA|80|25',
+'Bayern de Munique':'Manuel Neuer|GOL|86|40;Dayot Upamecano|ZAG|85|27;Jonathan Tah|ZAG|85|30;Kim Min-jae|ZAG|83|29;Alphonso Davies|LAT|83|25;Konrad Laimer|LAT|81|29;Joshua Kimmich|VOL|88|31;Leon Goretzka|VOL|83|31;Jamal Musiala|MEI|88|23;Michael Olise|ATA|87|24;Luis Díaz|ATA|86|29;Serge Gnabry|ATA|81|31;Harry Kane|ATA|90|33',
+'Manchester United':'Senne Lammens|GOL|79|24;Matthijs de Ligt|ZAG|82|26;Lisandro Martínez|ZAG|83|28;Harry Maguire|ZAG|79|33;Diogo Dalot|LAT|80|27;Noussair Mazraoui|LAT|79|28;Casemiro|VOL|81|34;Manuel Ugarte|VOL|79|25;Bruno Fernandes|MEI|86|31;Matheus Cunha|ATA|83|27;Bryan Mbeumo|ATA|83|26;Benjamin Šeško|ATA|80|23;Amad Diallo|ATA|80|24',
+'Chelsea':'Robert Sánchez|GOL|80|28;Levi Colwill|ZAG|82|23;Trevoh Chalobah|ZAG|80|27;Reece James|LAT|84|26;Marc Cucurella|LAT|82|28;Moisés Caicedo|VOL|87|24;Enzo Fernández|MEI|85|25;Cole Palmer|MEI|87|24;Estêvão|ATA|82|19;João Pedro|ATA|83|24;Pedro Neto|ATA|81|26;Liam Delap|ATA|78|23',
+'Atlético de Madrid':'Jan Oblak|GOL|87|33;Robin Le Normand|ZAG|81|29;José María Giménez|ZAG|82|31;Marcos Llorente|LAT|83|31;Koke|VOL|81|34;Pablo Barrios|VOL|82|23;Álex Baena|MEI|84|25;Julián Álvarez|ATA|87|26;Antoine Griezmann|ATA|84|35;Alexander Sørloth|ATA|81|30',
+'Inter de Milão':'Yann Sommer|GOL|83|37;Alessandro Bastoni|ZAG|86|27;Francesco Acerbi|ZAG|80|38;Denzel Dumfries|LAT|83|30;Federico Dimarco|LAT|84|28;Nicolò Barella|VOL|86|29;Hakan Çalhanoğlu|VOL|85|32;Henrikh Mkhitaryan|MEI|81|37;Lautaro Martínez|ATA|88|28;Marcus Thuram|ATA|84|28',
+'Juventus':'Michele Di Gregorio|GOL|81|29;Gleison Bremer|ZAG|84|29;Federico Gatti|ZAG|80|28;Andrea Cambiaso|LAT|82|26;Manuel Locatelli|VOL|82|28;Teun Koopmeiners|MEI|81|28;Kenan Yildiz|MEI|85|21;Dušan Vlahović|ATA|82|26;Jonathan David|ATA|83|26;Francisco Conceição|ATA|81|23',
+'Milan':'Mike Maignan|GOL|87|30;Strahinja Pavlović|ZAG|80|25;Matteo Gabbia|ZAG|79|26;Luka Modrić|MEI|83|40;Adrien Rabiot|MEI|82|31;Youssouf Fofana|VOL|80|27;Christian Pulisic|ATA|84|27;Rafael Leão|ATA|85|27;Santiago Giménez|ATA|80|25',
+'Borussia Dortmund':'Gregor Kobel|GOL|85|28;Nico Schlotterbeck|ZAG|84|26;Waldemar Anton|ZAG|81|30;Julian Ryerson|LAT|79|28;Ramy Bensebaini|LAT|78|31;Julian Brandt|MEI|81|30;Serhou Guirassy|ATA|85|30;Karim Adeyemi|ATA|80|24',
+'Benfica':'Anatoliy Trubin|GOL|81|25;Nicolás Otamendi|ZAG|79|38;António Silva|ZAG|80|22;Fredrik Aursnes|MEI|79|30;Georgiy Sudakov|MEI|80|24;Vangelis Pavlidis|ATA|81|27',
+'Porto':'Diogo Costa|GOL|84|26;Alan Varela|VOL|80|25;Pepê|ATA|78|29;Samu Aghehowa|ATA|81|22',
+'Al-Nassr':'Bento|GOL|78|27;Iñigo Martínez|ZAG|81|35;Mohamed Simakan|ZAG|79|26;Marcelo Brozović|VOL|80|33;João Félix|MEI|80|26;Sadio Mané|ATA|80|34;Kingsley Coman|ATA|81|30;Cristiano Ronaldo|ATA|84|41',
+'Al-Hilal':'Yassine Bounou|GOL|83|35;Kalidou Koulibaly|ZAG|80|35;Theo Hernández|LAT|84|28;Rúben Neves|VOL|83|29;Sergej Milinković-Savić|MEI|83|31;Malcom|ATA|82|29;Darwin Núñez|ATA|81|27;Marcos Leonardo|ATA|78|23',
+'Al-Ittihad':'Karim Benzema|ATA|84|38;Steven Bergwijn|ATA|79|28',
+'Athletico-PR':'Mycael|GOL|74|22;Gilberto Junior|ZAG|69|21;Léo|ZAG|68|30;Arthur Dias|ZAG|66|19;Felipinho|MEI|72|25;Léo Derik|ZAG|71|21;Stiven Mendoza|ATA|72|34;João Cruz|MEI|70|20;Kevin Viveros|ATA|75|26;Bruno Zapelli|MEI|73|24;Gilberto|ZAG|72|33;Luiz Gustavo|VOL|68|39;Jádson|MEI|68|33;Alejandro García|MEI|69|25;Kerwin Vargas|ATA|74|24;Jorge Rivaldo|ATA|71|23;Leozinho|ATA|68|28;Carlos Terán|ZAG|73|26;Santos|GOL|67|36;Dantas|ZAG|66|22;Claudinho|ZAG|66|21;Juan Portilla|VOL|66|28;Gastón Benavídez|ZAG|69|31;Vitinho|LAT|60|19;Juan Felipe Aguirre|LAT|65|30;Lucas Esquivel|LAT|73|25;Matheus Soares|GOL|68|21;Felipe Chiqueti|MEI|65|21',
+'Bragantino':'Cleiton|GOL|74|29;Guzmán Rodríguez|ZAG|71|26;Eduardo Santos|ZAG|69|29;Alíx Vinícius|ZAG|69|27;Fabinho|MEI|73|24;Gabriel|VOL|71|34;Eric Ramires|MEI|74|26;Eduardo Sasha|ATA|72|34;Isidro Pitta|ATA|75|27;Fernando|ATA|72|27;Vanderlan|ZAG|74|24;Ignacio Sosa|VOL|73|23;Gustavo Marques|ZAG|75|25;Vinicinho|ATA|69|22;Tiago Volpi|GOL|72|36;Bruninho|ATA|74|23;Rodriguinho|MEI|73|22;Lucas Barbosa|MEI|69|25;Gustavo Neves|MEI|69|22;Agustín Sant\'Anna|LAT|65|29;Bruno Praxedes|MEI|73|24;Davi Gomes|ATA|69|21;Juninho Capixaba|LAT|74|29;Henry Mosquera|ATA|66|25;José Hurtado|LAT|70|25;Matheus Fernandes|VOL|73|28;Fabrício|GOL|69|26',
+'Vitória':'Lucas Arcanjo|GOL|72|28;Emanuel Brítez|ZAG|67|34;Darlan|ZAG|69|23;Camutanga|ZAG|67|33;Riccieli|ZAG|68|28;Leandro Martínez|MEI|65|32;Marinho|ATA|63|36;Tomás Pochettino|MEI|72|30;Alex Bruno|ATA|68|27;Matheuzinho|MEI|71|29;Diego Tarzia|MEI|68|23;Ramon|ZAG|66|25;Walace|VOL|69|31;Ismael|MEI|69|27;Kike Saverio|ATA|70|27;Lucas Rodrigues|ATA|70|27;Dudu|MEI|68|27;Fabrício Santos|ATA|70|26;Cacá|ZAG|64|27;Erick|ATA|71|29;Fintelman|GOL|62|25;Luan Cândido|LAT|63|25;Edu|ZAG|64|26;Gabriel Baralhas|VOL|63|28;Nathan Mendes|LAT|62|24;Ignacio Laquintana|MEI|61|27;Renato Kayzer|ATA|72|30;Jamerson|LAT|61|28',
+'Coritiba':'Pedro Morisco|GOL|71|22;Tinga|LAT|68|33;Maicon|ZAG|66|38;Nicolás Fonseca|VOL|68|28;Felipe Jonatan|LAT|66|28;Joaquín Lavega|ATA|70|21;Josué|VOL|70|36;Lucas Ronier|ATA|68|22;Keiller|GOL|63|30;Fabricio Bustos|LAT|65|30;Alejandro Ararat|MEI|65|20;Brian Ocampo|MEI|64|27;Paulo Roberto|ATA|65|21;Sebastián Gómez|MEI|71|30;Keno|ATA|61|37;Thiago Santos|ZAG|66|37;Pedro Rangel|GOL|64|26;Tiago Cóser|ZAG|64|22;Richard|VOL|59|32;Bruno Melo|LAT|60|34;Pedro Rocha|ATA|62|32;Vini Paulista|MEI|60|25;Gustavo|MEI|59|24;Jacy|ZAG|64|29;Rodrigo Gelado|ZAG|62|23;Breno Lopes|ATA|61|30;Renato Marques|ATA|59|23;Rodrigo Rodrigues|ATA|63|30',
+'Mirassol':'Georgemy|GOL|66|31;Lucas Oliveira|ZAG|65|30;Willian Machado|ZAG|65|30;Japa|MEI|68|22;Reinaldo|LAT|70|37;Shaylon|MEI|64|29;Denilson|MEI|68|25;André Luís|ATA|67|32;Chico Kim|MEI|62|35;Negueba|ATA|71|27;Victor Luis|LAT|65|33;Fernandinho|ATA|68|29;Elias|ZAG|67|27;Gustavo Silva|ATA|64|29;Daniel Borges|LAT|68|33;José Aldo|VOL|63|28;Walter|GOL|71|39;Alex Muralha|GOL|64|37;Neto Moura|VOL|60|30;Bruno Santos|ATA|63|30;Igor Formiga|LAT|60|27;João Victor|ZAG|63|29;Gabriel Knesowitsch|ZAG|61|23;Gustavo Cazonatti|MEI|63|30;Alesson|MEI|61|27;Wallisson|MEI|62|29;Edson Carioca|ATA|70|29;Zé Roberto|ATA|59|33',
+'Remo':'Marcos Alexandre|GOL|64|20;Matheus Alexandre|LAT|64|27;Matheus Felipe|ZAG|60|28;Léo Andrade|ZAG|64|28;Marlon|LAT|61|32;Jajá Silva|ATA|63|28;Patrick|VOL|59|34;Gabriel Poveda|ATA|60|28;Jáderson|ATA|67|26;Alef Manga|ATA|61|32;Marllon|ZAG|64|34;Leonel Picco|VOL|68|28;Vitor Bueno|MEI|67|32;Cristian Tassano|ZAG|59|30;Duplexe Tchamba|ZAG|64|28;Gabriel Taliari|ATA|60|29;Antonio Galeano|ATA|61|26;Yago Pikachu|LAT|59|34;Franco Catarozzi|MEI|58|26;David Braga|MEI|60|25;José Ivaldo|ZAG|56|29;José Welison|VOL|60|31;Edson Fernando|MEI|55|28;Eduardo Melo|ATA|55|25;Zé Ricardo|MEI|57|27;Mayk|ZAG|59|27;Marcelinho|ZAG|57|28;Marcelo Rangel|GOL|67|38',
+'Tottenham':'Andrew Robertson|LAT|81|32;Tosin Adarabioyo|ZAG|81|29;Marcos Senesi|ZAG|79|29;Jan Paul van Hecke|ZAG|80|26;Xavi Simons|MEI|85|23;Conor Gallagher|VOL|82|26;Richarlison|ATA|79|29;James Maddison|MEI|82|30;Mathys Tel|ATA|81|21;Destiny Udogie|LAT|81|24;Archie Gray|VOL|79|20;Lucas Bergvall|VOL|81|20;Sandro Tonali|VOL|85|26;Sávio|MEI|82|22;Mateus Fernandes|MEI|79|22;Dominic Solanke|ATA|81|29;Mohammed Kudus|MEI|84|26;Dejan Kulusevski|MEI|83|26;Omar Marmoush|ATA|84|27;Pedro Porro|LAT|83|27;Mykhaylo Mudryk|MEI|78|25;Wilson Odobert|ATA|76|22;Rodrigo Bentancur|VOL|81|29;Antonín Kinský|GOL|78|23;Ben Davies|LAT|80|33;Micky van de Ven|ZAG|85|25;Martin Dúbravka|GOL|73|37;Brandon Austin|GOL|78|27',
+'Newcastle':'Nick Pope|GOL|82|34;Tino Livramento|LAT|81|24;Lewis Hall|LAT|81|22;Sven Botman|ZAG|82|26;Fabian Schär|ZAG|82|34;Nico González|VOL|82|24;Joelinton|ATA|81|30;Aladji Bamba|MEI|79|20;Yoane Wissa|ATA|82|30;William Osula|ATA|79|23;Harvey Barnes|MEI|79|28;Malick Thiaw|ZAG|81|25;Sean Steur|MEI|75|18;Anthony Elanga|ATA|80|24;Lukáš Horníček|GOL|79|24;Jacob Murphy|MEI|82|31;Joe Willock|VOL|82|27;Dan Burn|ZAG|82|34;Amar Dedić|LAT|79|24;Jacob Ramsey|MEI|79|25;Lewis Miley|VOL|78|20;Matias Fernandez-Pardo|ATA|76|21;Mark Gillespie|GOL|75|34;Miodrag Pivaš|ZAG|75|21',
+'Aston Villa':'Zion Suzuki|GOL|79|24;Matty Cash|LAT|80|29;Victor Lindelöf|ZAG|78|32;Taylor Harwood-Bellis|ZAG|79|24;Tyrone Mings|ZAG|79|33;Ross Barkley|MEI|80|32;John McGinn|MEI|80|32;Boubacar Kamara|VOL|82|27;Emi Buendía|MEI|79|29;Nicolas Jackson|ATA|81|25;Matteo Ruggeri|LAT|77|24;Pau Torres|ZAG|82|29;Alejandro Garnacho|ATA|82|22;Tammy Abraham|ATA|78|29;Ibrahim Mbaye|ATA|78|18;Ian Maatsen|LAT|80|24;Amadou Onana|VOL|82|25;Lamare Bogarde|ZAG|78|22;Leon Goretzka|VOL|82|31;Aaron Wan-Bissaka|LAT|75|29;João Gomes|VOL|81|25;Marco Bizot|GOL|73|35;Johan Manzambi|MEI|74|21;Alysson Edward|ATA|76|20',
+'Napoli':'Alex Meret|GOL|80|29;Alessandro Buongiorno|ZAG|83|27;Benoît Badiashile|ZAG|83|25;Billy Gilmour|VOL|80|25;David Neres|ATA|81|29;Scott McTominay|MEI|86|30;Kevin De Bruyne|MEI|85|35;Amir Rrahmani|ZAG|81|32;Rafa Marín|ZAG|83|24;Mathías Olivera|LAT|80|29;Rasmus Højlund|ATA|82|23;Lorenzo Lucca|ATA|81|26;Matteo Politano|ATA|79|33;Giovanni Di Lorenzo|LAT|82|33;Giovane|ATA|81|23;Antonio Vergara|ATA|80|23;Alisson Santos|ATA|84|24;Sam Beukema|ZAG|81|28;Vanja Milinković-Savić|GOL|81|29;Luca Marianucci|ZAG|79|22;Leonardo Spinazzola|LAT|77|33;Stanislav Lobotka|VOL|84|32;Noa Lang|MEI|80|27;André-Frank Zambo Anguissa|VOL|82|31;Costantino Favasuli|MEI|76|22;Nikita Contini|GOL|78|30',
+'Roma':'Devyne Rensch|LAT|77|23;Konstantinos Koulierakis|ZAG|78|23;Bryan Cristante|VOL|79|31;Evan Ndicka|ZAG|82|27;Lorenzo Pellegrini|MEI|79|30;Santiago Castro|ATA|78|22;Donyell Malen|ATA|81|27;Marten de Roon|VOL|78|35;Manu Koné|VOL|83|25;Matías Soulé|ATA|81|23;Nahuel Molina|LAT|77|29;Paulo Dybala|ATA|82|33;Mario Hermoso|ZAG|79|31;Gianluca Mancini|ZAG|81|30;Leonardo Balerdi|ZAG|80|27;Devis Vásquez|GOL|77|28;Wesley|LAT|81|23;Niccolò Pisilli|MEI|82|22;Rodrigo Mora|MEI|71|19;Daniele Ghilardi|ZAG|76|23;Pierluigi Gollini|GOL|75|31;Mile Svilar|GOL|85|27',
+'Atalanta':'Odilon Kossounou|ZAG|81|25;Isak Hien|ZAG|81|27;Kamaldeen Sulemana|ATA|82|24;Mario Pašalić|MEI|78|31;Gianluca Scamacca|ATA|81|27;Lazar Samardžić|MEI|79|24;Jonathan Rowe|ATA|80|23;Éderson|VOL|83|27;Raoul Bellanova|LAT|80|26;Charles De Ketelaere|ATA|83|25;Giacomo Raspadori|ATA|80|26;Franck Kessié|VOL|80|30;Sead Kolašinac|ZAG|77|33;Marco Carnesecchi|GOL|82|26;Thomas Thiesson Kristensen|LAT|81|24;Giorgio Scalvini|ZAG|81|23;Marco Sportiello|GOL|77|34;Nicola Zalewski|LAT|82|24;Gianluca Gaetano|ATA|76|26;Davide Zappacosta|LAT|73|34;Nikola Krstović|ATA|80|26;Eljif Elmas|MEI|76|27;Lorenzo Bernasconi|MEI|73|23',
+'Bayer Leverkusen':'Mark Flekken|GOL|81|33;Facundo Medina|ZAG|81|27;Miguel Gutiérrez|LAT|79|25;Jarell Quansah|ZAG|81|23;Loïc Badé|ZAG|81|26;Ezequiel Fernández|VOL|82|24;Jonas Hofmann|MEI|81|34;Robert Andrich|VOL|80|32;Afonso Moreira|ATA|81|21;Malik Tillman|MEI|82|24;Martin Terrier|ATA|80|29;Edmond Tapsoba|ZAG|83|27;Patrik Schick|ATA|82|30;Tim Oermann|ZAG|81|23;Lucas Vázquez|LAT|81|35;Moussa Diaby|ATA|81|27;Guéla Doué|LAT|79|24;Victor Boniface|ATA|80|26;Nathan Tella|ATA|80|27;Aleix García|VOL|82|29;Janis Blaswich|GOL|73|35;Eliesse Ben Seghir|MEI|76|21;Ibrahim Maza|MEI|80|21;Christian Kofane|ATA|77|20',
+'RB Leipzig':'Ørjan Nyland|GOL|80|36;Abdoul Koné|ZAG|81|21;Maxime Estève|ZAG|78|24;Willi Orbán|ZAG|79|34;Ezechiel Banzuzi|VOL|79|21;Antonio Nusa|MEI|81|21;Assan Ouédraogo|MEI|80|20;Marc Guiu|ATA|77|20;Brajan Gruda|MEI|79|22;Johan Bakayoko|ATA|81|23;Nicolas Seiwald|VOL|80|25;Christoph Baumgartner|MEI|81|27;Lukas Klostermann|ZAG|79|30;Ridle Baku|LAT|78|28;Rocco Reitz|MEI|79|24;Neil El Aynaoui|VOL|80|25;David Raum|LAT|81|28;Castello Lukeba|ZAG|81|24;Maarten Vandevoordt|GOL|80|24;Tidiam Gomis|ATA|75|20;Christopher Nkunku|ATA|82|29;Benjamin Henrichs|LAT|75|29;Rômulo|ATA|75|24;Max Finkgräfe|LAT|74|22',
+'Olympique de Marseille':'Jeffrey de Lange|GOL|76|28;CJ Egan-Riley|ZAG|79|23;Tochukwu Nnadi|MEI|78|23;Angel Gomes|MEI|80|26;Himad Abdelli|MEI|81|27;Amine Gouiri|ATA|81|26;Neal Maupay|ATA|76|30;Derek Cornelius|ZAG|81|29;Igor Paixão|ATA|82|26;Bamo Meïté|ZAG|78|25;Geoffrey Kondogbia|VOL|79|33;Nayef Aguerd|ZAG|81|30;Timothy Weah|ATA|79|26;Pierre-Emile Højbjerg|VOL|82|31;Ulisses Garcia|LAT|77|30;Faris Moumbagna|ATA|81|26;Emerson Palmieri|LAT|78|32;Jelle Van Neck|GOL|77|22;Nouhoum Kamissoko|MEI|77|22;Amine Harit|MEI|75|29;Théo Vermot|GOL|77|29;Kelyann Bezahaf|LAT|77|20',
+'Monaco':'Lukáš Hrádecký|GOL|79|37;Vanderson|LAT|81|25;Jordan Teze|ZAG|77|27;Denis Zakaria|VOL|82|30;Mathys Detourbet|ATA|74|19;Lamine Camara|VOL|81|22;Folarin Balogun|ATA|81|25;Aleksandr Golovin|MEI|81|30;Matthis Abline|ATA|80|23;Christian Mawissa|ZAG|81|21;Mika Biereth|ATA|79|23;Eric Dier|ZAG|79|32;Philipp Köhn|GOL|81|28;Stanis Idumbo Muzambo|MEI|79|21;Takumi Minamino|MEI|80|31;Flávio Nazinho|LAT|78|23;Mohammed Salisu|ZAG|80|27;Mamadou Coulibaly|VOL|79|22;Paris Brunner|ATA|74|20;Ansu Fati|ATA|78|24;Edan Diop|MEI|77|22;Sadibou Sané|LAT|74|22',
+'Sporting':'Rui Silva|GOL|80|32;Silas Andersen|MEI|77|22;Sergi Altimira|VOL|78|25;Zeno Debast|ZAG|79|23;Fotis Ioannidis|ATA|80|26;João Simões|MEI|72|19;Rafael Nel|ATA|78|21;Geny Catamo|ATA|79|25;Nuno Santos|ZAG|78|31;Giorgos Vagiannidis|LAT|77|25;Rodrigo Zalazar|MEI|80|27;Nestory Irankunda|ATA|77|20;Maximiliano Araújo|LAT|81|26;Pedro Lima|MEI|79|23;Iván Fresneda|LAT|76|22;Gonçalo Inácio|ZAG|82|25;Kaique|GOL|81|23;Luis Guilherme|ATA|79|20;Diego Callai|GOL|76|22;Eduardo Quaresma|ZAG|79|24;Issa Doumbia|VOL|73|23;Luis Suárez|ATA|81|29;Ibrahima Ba|ZAG|76|21',
+'Novorizontino':'César Augusto|GOL|62|31;João Scapin|GOL|66|22;Jordi|GOL|68|33;Carlinhos|ZAG|61|31;Eduardo Brock|ZAG|64|35;Gabriel Bahia|ZAG|61|28;J. Lora|ZAG|62|26;Madson|LAT|65|34;Maykon Jesus|LAT|61|21;Sander|LAT|63|36;Diego Galo|MEI|65|21;Jardiel|MEI|65|21;Juninho|MEI|66|25;Léo Naldi|MEI|63|25;Luís Oyama|VOL|68|29;Matheus Bianqui|VOL|63|28;Carlão|ATA|61|34;Diego Mathias|ATA|65|27;Hélio Borges|ATA|61|26;Reidiney|ATA|59|20;Robson|ATA|67|35;Ronald Barcellos|ATA|59|24;Tavinho|ATA|61|22;Vinícius Paiva|ATA|57|25',
+'Sport':'Brenno|GOL|66|27;Dênis|GOL|61|39;Thiago Couto|GOL|68|27;Augusto Pucci|ZAG|59|19;Baraka|ZAG|64|23;Benevenuto|ZAG|62|30;Habraão|ZAG|65|25;Kayky Almeida|LAT|66|21;Marcelo Ajul|LAT|67|24;Zé Marcos|LAT|62|28;Adriel|MEI|65|20;Biel|MEI|63|24;Fábio Matheus|MEI|64|23;Fernando Sobral|VOL|68|32;Murilo Rhikman|MEI|64|20;Patrick de Paula|VOL|69|27;Thalis|MEI|63|21;Willian Oliveira|VOL|67|33;Chrystian Barletta|ATA|70|25;D. Hernández|ATA|62|26;Juan Alano|ATA|60|30;K. Andrade|ATA|59|21;Neto Pessoa|ATA|62|32;Perotti|ATA|61|29',
+'Ceará':'Gustavo Martins|GOL|67|20;Bryan Borges|LAT|67|30;Éder|ZAG|63|31;Gabriel Silva|ZAG|66|20;Janderson|ZAG|68|20;Júlio César|ZAG|68|23;Luizão|ZAG|66|34;Rafael Ramos|LAT|64|31;Sánchez|ZAG|66|31;Thalisson|LAT|68|24;Giovanni Pavani|VOL|69|30;João Gabriel|MEI|63|20;L. Mugni|MEI|70|34;Matheus Araújo|MEI|67|24;Melk|MEI|63|20;Zanocelo|VOL|63|25;Lenny Lobato|ATA|63|25;Lucca|ATA|69|23;N. Ferreira|ATA|61|24;R. López|ATA|68|32;Rian Santana|ATA|63|25;Fernando Miguel|GOL|60|40',
+'Al-Ahli':'Abdullah Abdo|GOL|80|24;Abdulrahman Al Sanbi|GOL|78|25;Édouard Mendy|GOL|81|34;A. Kinteh|ZAG|76|20;Ali Majrashi|ZAG|78|27;Merih Demiral|ZAG|82|28;Mohammed Sulaiman|ZAG|80|22;Rayan Hamed|ZAG|80|24;Roger Ibañez|LAT|81|28;Saad Balobaid|LAT|78|26;Zakaria Hawsawi|LAT|79|25;Artem Bondarenko|MEI|78|26;Eduard Spertsyan|MEI|78|26;Ibrahim Diaby|MEI|76|19;Valentin Atangana|VOL|75|21;Ziyad Al Johani|VOL|79|25;Abdullah Radif|ATA|78|23;Feras Al Brikan|ATA|76|26;Galeno|ATA|82|29;Ivan Toney|ATA|83|30;Matheus Gonçalves|ATA|76|21;Meshal Al Mutairi|ATA|76|27;Saleh Abu Al Shamat|ATA|73|24;Francisco Trincão|ATA|82|26',
+'Fortaleza':'João Ricardo|GOL|72|38;Magrão|GOL|66|26;Vinicius|GOL|67|32;Gastón Ávila|ZAG|66|25;Bruno Pacheco|LAT|68|34;Benjamín Kuscevic|ZAG|72|30;Eros Mancuso|ZAG|71|27;Diogo Barbosa|LAT|70|34;Lucas Gazal|ZAG|70|27;Weverson|LAT|70|26;João Costa|MEI|69|21;Emmanuel Martínez|VOL|69|32;Yeison Guzmán|MEI|73|28;Matheus Rossetto|MEI|66|30;Rodrigo Santos|MEI|67|26;Pierre|VOL|70|24;Lucca Prior|MEI|66|22;Pablo|MEI|67|26;Lucas Sasha|VOL|65|36;Lucas Crispim|MEI|66|32;Juan Martín Lucero|ATA|72|35;Deyverson|ATA|71|35;Allanzinho|ATA|64|26;Adam Bareiro|ATA|72|30;Moisés|ATA|63|30;Kayke|ATA|63|20',
+'Juventude':'Marcos Miranda|GOL|67|34;Jandrei|GOL|69|33;Gastón Guruceaga|GOL|65|31;Ewerton|ZAG|66|26;Luan|ZAG|63|25;Wilker Ángel|ZAG|65|33;Cipriano|ZAG|65|24;Marcelo Hermes|LAT|63|31;Abner|LAT|63|22;Alan Ruschel|LAT|65|37;Igor Marques|ZAG|63|27;Rodrigo Sam|ZAG|65|31;Natã|ZAG|66|25;Hudson|ZAG|63|25;Reginaldo|ZAG|64|33;Juan Sforza|VOL|67|24;Daniel Giraldo|VOL|65|34;Enmerson Batalla|MEI|69|25;Lucas Fernandes|MEI|59|29;Luis Mandaca|MEI|60|25;Peixoto|MEI|59|29;Caique|VOL|61|31;Ênio|MEI|59|25;Gabriel Veron|ATA|70|24;Giovanny|ATA|60|29;Matheus Babi|ATA|69|29;Émerson Galego|ATA|62|27;Bilu|ATA|61|27',
+'Vila Nova':'Helton Leite|GOL|66|36;Dalberson|GOL|59|29;Gabriel Átila|GOL|60|23;Tiago Pagnussat|ZAG|62|36;Douglas Mendes|ZAG|63|22;Willian Camargo|ZAG|60|31;Anderson Jesus|ZAG|59|31;Hayner|LAT|62|31;Jonathan Costa|LAT|61|31;Higor|LAT|62|21;João Pedro Vieira|MEI|61|29;Willian Maranhão|VOL|59|30;Marquinhos Gabriel|MEI|59|36;Enzo|MEI|59|23;Nathan|MEI|61|21;Higor Meritão|MEI|60|32;Dodô|MEI|64|32;Bruno Xavier|VOL|63|29;André Luis|ATA|58|29;Rafael Silva|ATA|56|34;Lincoln|ATA|58|25;Ryan Lima|ATA|56|25;Everton Galdino|ATA|55|29;Dellatorre|ATA|55|34;Emerson Lima|ATA|58|25',
+'Goiás':'Thiago Rodrigues|GOL|59|38;Ezequiel|GOL|61|23;Tadeu|GOL|63|34;Rodrigo|ZAG|64|33;Luiz Felipe|ZAG|61|33;Ramon Menezes|ZAG|59|31;Nicolas|ZAG|62|29;Lucas Ribeiro|LAT|63|27;Luis Fellipe|ZAG|60|23;Murilo Camara|ZAG|62|20;Silva|LAT|59|32;Marcos Vinicius|LAT|61|29;Vítor Castro|MEI|64|21;Machado|VOL|62|30;Lucas Lima|MEI|59|36;Wellington Rato|MEI|65|34;Gegê|MEI|61|32;Luquinhas|MEI|57|19;Guilherme Baldória|MEI|59|21;Brayann|MEI|60|29;Lourenço|VOL|55|29;Anselmo Ramon|ATA|55|38;Felipe Clemente|ATA|58|27;Esli García|ATA|66|26;Pedrinho|ATA|58|29;Cadu|ATA|59|22;Kadu|ATA|55|24'};
+const POS_EL=['GOL','ZAG','ZAG','LAT','LAT','VOL','VOL','MEI','MEI','ATA','ATA','GOL','ZAG','LAT','VOL','MEI','ATA','ATA'];
+const ORD_POS=['GOL','ZAG','LAT','VOL','MEI','ATA'];
+function nomeJog(c){const k=c.liga==='BR'||R()<.2?'BR':c.liga,[a,b]=NOMES[k]||NOMES.BR;return pick(a)+' '+pick(b)}
+function novoJog(c,pos,over,idade){const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos,idade,over:clamp(Math.round(over),40,97)};potDe(p);return p}
+function elenco(c){if(!c.elenco){
+  if(REAIS[c.nome]){c.elenco=REAIS[c.nome].split(';').map(x=>{const [nome,pos,o,i]=x.split('|');return{id:'j'+Math.random().toString(36).slice(2,9),nome,pos,idade:+i,over:+o,real:true}});
+   const falta={};POS_EL.forEach(p=>falta[p]=(falta[p]||0)+1);c.elenco.forEach(p=>falta[p.pos]--);
+   Object.entries(falta).forEach(([pos,n])=>{for(let k=0;k<n;k++)c.elenco.push(novoJog(c,pos,c.f-rnd(4,9),ri(18,30)))});}
+  else c.elenco=POS_EL.map((pos,i)=>novoJog(c,pos,c.f+(i<11?rnd(-3,4):rnd(-9,-3)),ri(18,34)));
+  c.bonus=clamp(c.f-xi(c),-5,5);if(c.cota>=51)syncF(c);}
+ return c.elenco}
+/* ---------- over do time ligado aos jogadores ---------- */
+const XI={GOL:1,ZAG:2,LAT:2,VOL:2,MEI:2,ATA:2};
+function titulares(c){const el=elenco(c),us=new Set(),imp=new Set();
+ for(const [pos,n] of Object.entries(XI)){const l=el.filter(p=>p.pos===pos&&!us.has(p)).sort((a,b)=>b.over-a.over).slice(0,n);l.forEach(p=>us.add(p));
+  for(let k=l.length;k<n;k++){const r=el.filter(p=>!us.has(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);imp.add(r)}}}
+ return{set:us,imp}}
+function xi(c){const t=titulares(c),v=[...t.set].map(p=>t.imp.has(p)?p.over-5:p.over);while(v.length<11)v.push(40);return v.reduce((a,b)=>a+b,0)/11}
+function syncF(c){if(!c.elenco)return;if(c.bonus===undefined)c.bonus=clamp(c.f-xi(c),-5,5);c.f=Math.round(clamp(xi(c)+c.bonus+tecB(c),45,97)*10)/10}
+function dF(c,mud){const a=c.f,el=c.elenco.slice(),b=c.bonus;mud();syncF(c);const r=c.f-a;c.elenco=el;c.bonus=b;c.f=a;return r}
+function cortar(c){const t=titulares(c).set,lim=25+Math.min(3,c.elenco.filter(p=>p.base&&p.idade<=19).length);while(c.elenco.length>lim){const r=c.elenco.filter(p=>!t.has(p)&&!(p.base&&p.idade<=19)).sort((a,b)=>a.over-b.over)[0];if(!r)break;c.elenco=c.elenco.filter(p=>p!==r)}}
+function ajustarSave(){meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
+ if(gap>3){const t=titulares(c).set,add=Math.round((gap-3)*11/t.size);t.forEach(p=>p.over=clamp(p.over+add,40,97))}
+ c.bonus=clamp(c.f-xi(c),-3,3);syncF(c)})}
+const vj=p=>valorJogador(p.over,p.idade,potDe(p));
+const vVenda=p=>Math.round(vj(p)/1e5)*1e5;
+function abrirClube(id){const c=cl(id),el=elenco(c).slice().sort((a,b)=>ORD_POS.indexOf(a.pos)-ORD_POS.indexOf(b.pos)||b.over-a.over),V=valor(c),meu=c.cota>=51,temClube=meus().some(x=>x.id!==id),tset=titulares(c).set;
+ openModal(`<div class="row">${escudo(c,44)}<h2 style="flex:1">${esc(c.nome)}</h2><span class="ovr">OVER <b>${c.f.toFixed(1)}</b></span></div>
+ <p class="sm mut" style="margin:2px 0 0">${divNome(c)}${c.posUlt&&c.tb?` · ${c.posUlt}º (${c.tb.p} pts)`:''} · clube vale ${fmt(V)}${c.cota?` · você tem ${c.cota}%`:''}</p>
+ <div class="btns">${c.cota<100?`<button type="button" class="btn mini" onclick="abrirCotas('${c.id}')">${c.cota?'Comprar mais cotas':'Comprar cotas'}</button>`:''}<button type="button" class="btn sec mini" onclick="fecharModal()">Fechar</button></div>
+ ${!meu&&!temClube?`<div class="card sm">Pra fazer proposta por jogadores você precisa mandar (51% ou mais) em algum clube.</div>`:''}
+ ${meu?(()=>{syncF(c);return `<div class="card sm">Over do time <b>${c.f.toFixed(1)}</b> = média dos titulares <b>${xi(c).toFixed(1)}</b> ${c.bonus>=0?'+':'−'} técnico e entrosamento <b>${Math.abs(c.bonus).toFixed(1)}</b>. ⭐ = titular.</div>`})():''}<div class="card"><h3>Elenco (${el.length})</h3>${REAIS[c.nome]?'<p class="sm mut" style="margin:0 0 4px">Jogadores reais: elencos brasileiros de dezembro de 2026 (os de fora, de meados de 2026). O over é uma estimativa. Nomes da base são gerados.</p>':''}${el.map(p=>{const bloq=p.fechado===s.ano;return `<div class="item"><div class="tx"><b>${meu&&tset.has(p)?'⭐ ':''}${esc(p.nome)} <span class="pill">${p.pos}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}<br>vale ${fmt(vj(p))}${meu&&p.custo?` · pago ${fmt(p.custo)} <span class="${vj(p)>=p.custo?'pos':'neg'}">(${vj(p)>=p.custo?'+':''}${fmt(vj(p)-p.custo)})</span>`:''}</span></div>
+ ${meu?`<button type="button" class="btn sec mini" onclick="venderMeu('${c.id}','${p.id}')">${p.anuncio&&p.anuncio.ano===s.ano&&p.anuncio.ofertas.length?`Ofertas (${p.anuncio.ofertas.length})`:'Vender'}</button>`:''}${!meu&&temClube?`<button type="button" class="btn mini" onclick="proposta('${c.id}','${p.id}')" ${bloq?'disabled':''}>${bloq?'Fechado':'Proposta'}</button>`:''}</div>`}).join('')}</div>`)}
+function venderMeu(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;syncF(c);const v=vVenda(p),perda=Math.max(0,-dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)}));
+ const an=p.anuncio&&p.anuncio.ano===s.ano?p.anuncio:null;
+ openModal(`<p class="sm mut">${esc(c.nome)} · vender jogador</p><h2>${esc(p.nome)}</h2><p class="sm mut" style="margin:2px 0 0">${POS[p.pos]} · ${p.idade} anos · over ${p.over}</p>
+ <p class="sm">Valor de mercado: <b>${fmt(v)}</b> · se sair, o over do time cai ${perda.toFixed(1)}</p>
+ ${an?`<div class="card"><h3>Ofertas (pedido: ${fmt(an.preco)})</h3>${an.ofertas.length?an.ofertas.map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.clube)}</b><span class="sm mut">${o.pais?esc(o.pais)+' · ':''}oferece <span style="color:#fff;font-weight:700">${fmt(o.v)}</span></span></div><button type="button" class="btn mini" onclick="aceitarVenda('${cid}','${jid}',${i})">Aceitar</button></div>`).join(''):'<p class="sm mut">Ninguém quis pagar esse preço. Tente um valor menor.</p>'}</div>`:''}
+ ${!an||!an.ofertas.length?`<label class="f"><span>Preço pedido (R$)</span><input id="vPreco" inputmode="numeric" value="${an?Math.round(an.preco*.8):v}"></label>
+ <div class="btns">${[.8,1,1.3,1.6].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('vPreco').value=${Math.round(v*m)}">${fmt(v*m)}</button>`).join('')}</div>
+ <p class="sm mut">Quanto mais caro, menos clubes se interessam. ${an?'Última chance nesta temporada.':'Você pode anunciar 2 vezes por temporada.'}</p>
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="anunciar('${cid}','${jid}')" ${an&&an.tent>=2?'disabled':''}>Anunciar e buscar compradores</button></div>`:''}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="abrirClube('${cid}')">Voltar ao elenco</button></div>`)}
+function anunciar(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;
+ const preco=parseInt(String(document.getElementById('vPreco').value).replace(/\D/g,''))||0;if(preco<=0)return;
+ const ant=p.anuncio&&p.anuncio.ano===s.ano?p.anuncio:null;if(ant&&ant.tent>=2)return;
+ const v=vVenda(p),r=preco/v,n=r<=.9?ri(2,3):r<=1.1?ri(1,2):r<=1.4?(R()<.5?1:0):r<=1.7?(R()<.2?1:0):0;
+ const pool=s.clubes.filter(x=>x.id!==cid&&x.cota<51&&(x.f>=p.over-6||x.liga!=='BR')).sort(()=>R()-.5),of=[];
+ for(let i=0;i<n&&pool.length;i++){const b=pool.shift(),fora=b.liga!=='BR';of.push({cid:b.id,clube:b.nome,pais:fora?b.liga:'',v:Math.round(preco*(fora?rnd(.95,1.05):rnd(.85,1))/1e5)*1e5})}
+ of.sort((a,b)=>b.v-a.v);p.anuncio={ano:s.ano,preco,ofertas:of,tent:(ant?ant.tent:0)+1};save();venderMeu(cid,jid)}
+function aceitarVenda(cid,jid,i){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p||!p.anuncio)return;const o=p.anuncio.ofertas[i];if(!o)return;
+ const parte=Math.round(o.v*c.cota/100),a=c.f;
+ c.vendasAno=(c.vendasAno||0)+o.v;recVenda(p.nome,c.nome,o.v);c.elenco=c.elenco.filter(x=>x!==p);syncF(c);
+ const b=cl(o.cid);if(b&&b.elenco)b.elenco.push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over});
+ fecharModal();feito(`💸 ${c.nome} vendeu ${p.nome} ao ${o.clube} por ${fmt(o.v)}. Entra na receita do clube no fim da temporada. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
+let negJ=null;
+/* interesse do jogador em ir pro clube b (0 a 100): nível do time, peso da liga e idade */
+const PREST={Inglaterra:100,Espanha:95,'Itália':88,Alemanha:88,'França':80,'Arábia':72,Portugal:70};
+const prest=c=>c?(c.liga==='BR'?{A:65,B:40,C:25,D:15}[c.div]:PREST[c.liga]||60):60;
+const nomeLiga=c=>c.liga==='BR'?'a Série '+c.div:'a '+LIGAS[c.liga];
+function interesse(p,de,b,extra){const nv=clamp((b.f-p.over)*5,-60,20),lg=(prest(b)-prest(de))*.5,id=p.idade>=31?15:p.idade<=23?-5:0;
+ const v=clamp(Math.round(60+nv+lg+id+(extra||0)),0,100);
+ const motivo=nv<=lg-10?`acha o ${b.nome} fraco demais pra ele (over ${b.f.toFixed(1)})`:`não quer jogar ${nomeLiga(b)}`;return{v,motivo}}
+/* luvas (bônus pro jogador): interesse alto = nada; médio = 10% a 50%; baixo = caminhão de dinheiro (até ~200% do valor) */
+const luvasPct=i=>i>=60?0:i>=35?clamp((60-i)/25*.4+.1,.1,.5):.5+(35-i)*.045;
+function intTxt(p,de,b,extra){const I=interesse(p,de,b,extra);const cor=I.v>=60?'pos':I.v>=35?'':'neg';
+ return `Interesse em ir pro ${esc(b.nome)}: <b class="${cor}">${I.v}/100</b> · ${I.v>=60?'topa vir':I.v>=35?`topa, mas cobra luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`:`🤔 não está convencido (${esc(I.motivo)}). Só vem com um caminhão de dinheiro: luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`}`}
+function proposta(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;
+ if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(p.over>=c.f?1.25:1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}
+ if(!negJ||negJ.jid!==jid)negJ={cid,jid,tent:0,msg:''};renderProposta()}
+function renderProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.jid),v=vj(p),compr=meus().filter(x=>x.id!==c.id);
+ openModal(`<p class="sm mut">Proposta ao ${esc(c.nome)} · tentativa ${negJ.tent+1} de 3</p><h2>${esc(p.nome)}</h2><p class="sm mut" style="margin:2px 0 0">${POS[p.pos]} · ${p.idade} anos · over ${p.over}</p>
+ <p class="sm">Valor de mercado: <b>${fmt(v)}</b></p>${negJ.msg?`<div class="card">${esc(negJ.msg)}</div>`:''}
+ <label class="f"><span>Vai jogar em qual clube seu?</span><select id="pBuy" onchange="document.getElementById('pInt').innerHTML=intTxt(elenco(cl(negJ.cid)).find(x=>x.id===negJ.jid),cl(negJ.cid),cl(this.value),negJ.extra)">${compr.map(x=>`<option value="${x.id}">${esc(x.nome)} (over ${x.f.toFixed(1)})</option>`).join('')}</select></label>
+ <p class="sm" id="pInt" style="margin:6px 0">${compr[0]?intTxt(p,c,compr[0],negJ.extra):''}</p>
+ <label class="f"><span>Sua oferta ao clube (R$)</span><input id="pVal" inputmode="numeric" value="${v}"></label>
+ <label class="f"><span>Quem paga?</span><select id="pPag"><option value="clube">O clube que contrata · despesa (pode virar dívida)</option><option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>
+ <div class="btns">${[.8,1,1.2,1.5].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('pVal').value=${Math.round(v*m)}">${fmt(v*m)}</button>`).join('')}</div>
+
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="enviarProposta()">Enviar proposta</button><button type="button" class="btn sec" onclick="abrirClube('${c.id}')">Voltar</button></div>`)}
+function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.jid);if(!p)return;
+ const of=parseInt(String(document.getElementById('pVal').value).replace(/\D/g,''))||0,b=cl(document.getElementById('pBuy').value);
+ if(of<=0||!b)return;const modo=document.getElementById('pPag').value;
+ const I=interesse(p,c,b);
+ const lv=Math.round(vj(p)*luvasPct(I.v)/1e5)*1e5,tot=of+lv;
+ if(modo==='eu'&&tot>s.dinheiro)return toast('Dinheiro insuficiente'+(lv?` (oferta + luvas de ${fmt(lv)}).`:'.'));if(false)return toast(`O ${b.nome} só pode gastar mais ${fmt(orcLivre(b))} nesta temporada${lv?` (oferta + luvas de ${fmt(lv)})`:''}.`);
+ if(of>=p.pedido){pagar(b,tot,modo);c.elenco=c.elenco.filter(x=>x!==p);
+  const perda=clamp((p.over-c.f+6)*.12,.2,2),ganho=clamp((p.over-b.f)*.15,.1,3),a=b.f;
+  c.f=Math.round((c.f-perda)*10)/10;
+  elenco(b).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:tot});cortar(b);syncF(b);
+  negJ=null;fecharModal();return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lv?` + ${fmt(lv)} de luvas`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
+ negJ.tent++;
+ if(negJ.tent>=3){p.fechado=s.ano;negJ=null;fecharModal();return feito(`🚫 O ${c.nome} encerrou a conversa por ${p.nome}. Só ano que vem.`)}
+ negJ.msg=of>=p.pedido*.85?`Chegou perto! O ${c.nome} aceita por ${fmt(p.pedido)}.`:`O ${c.nome} recusou: oferta muito baixa.`;renderProposta()}
+function envelhecer(){s.clubes.forEach(c=>{if(!c.elenco)return;const meu=c.cota>=51,tit=titulares(c).set,ant={};
+ c.elenco.forEach(p=>{ant[p.id]=[p.over,vj(p)];const q=potDe(p),i=p.idade;let d;
+  if(i<=26&&p.over<q){const taxa=(i<=20?.35:i<=23?.3:.25)*(tit.has(p)?1.25:.65)*(1+.2*(c.ct||0));d=clamp(Math.round((q-p.over)*taxa+rnd(-1,1.5)),0,q-p.over)}
+  else d=i<=29?ri(-1,1):i<=32?-ri(0,2):-ri(1,3);
+  p.idade++;p.over=clamp(Math.round(p.over+d),40,97);if(p.over>p.pot)p.pot=p.over;p.dOver=p.over-ant[p.id][0]});
+ if(c.cota>0){const up=c.elenco.map(p=>({p,dv:vj(p)-ant[p.id][1],dO:p.over-ant[p.id][0]})).filter(x=>x.dO>=2).sort((a,b)=>b.dv-a.dv).slice(0,3);
+  if(up.length)addLog(`📈 ${c.nome}: ${up.map(x=>`${x.p.nome} evoluiu +${x.dO} (over ${x.p.over}, agora vale ${fmt(vj(x.p))})`).join('; ')}.`)}
+ /* aposentadoria: a partir dos 33 anos, chance cresce a cada ano. Quem se aposenta dá lugar a um jogador genérico */
+ const sai=c.elenco.filter(p=>R()<(p.idade>=37?1:{33:.1,34:.25,35:.45,36:.7}[p.idade]||0)),apos=[];
+ sai.forEach(p=>{const n=meu?novoJog(c,p.pos,c.f-rnd(6,11),ri(17,19)):novoJog(c,p.pos,c.f-rnd(1,5),ri(20,27));apos.push(`${p.nome} (${p.idade})`);delete p.custo;delete p.anuncio;Object.assign(p,n,{real:false,dOver:0})});
+ if(c.cota>0&&apos.length)addLog(`👴 ${c.nome}: ${apos.join(', ')} ${apos.length>1?'se aposentaram':'se aposentou'}. ${meu?'Subiram garotos da base no lugar.':'O clube contratou substitutos.'}`);
+ if(meu)syncF(c);else c.bonus=clamp(c.f-xi(c),-8,8)})}
+function venderJog(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const parte=Math.round(o.v*c.cota/100);
+ c.vendasAno=(c.vendasAno||0)+o.v;recVenda(o.nome,c.nome,o.v);if(c.elenco&&o.jid){c.elenco=c.elenco.filter(x=>x.id!==o.jid);syncF(c)}else c.f=Math.round((c.f-o.perda)*10)/10;c.ofertas=c.ofertas.filter(x=>x!==o);
+ feito(`💸 ${c.nome} vendeu ${o.nome} ao ${o.comp}${o.pais?` (${o.pais})`:''} por ${fmt(o.v)}. Entra na receita do clube no fim da temporada.`)}
+function recusar(cid,oid){const c=cl(cid);c.ofertas=c.ofertas.filter(x=>x.id!==oid);save();render()}
+function voltarSite(){location.href=/\/dono-da-saf\/[^/]*$/.test(location.pathname)?'../':'./'}
+function abrirMenu(){openModal(`<h2>Menu</h2><p class="sm mut">${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}</p>
+ <div class="opts"><button type="button" class="btn" onclick="fecharModal()">▶️ Continuar jogando</button>
+ <button type="button" class="btn sec" onclick="fecharModal();tela='menu';render()">🏠 Menu inicial</button>
+ <button type="button" class="btn sec" onclick="reiniciar()">🆕 Começar outro jogo</button>
+ ${NO_SITE?'<button type="button" class="btn sec" onclick="voltarSite()">🏠 Voltar ao site</button>':''}</div>
+ <p class="sm mut" style="margin-top:10px">O jogo é salvo sozinho. Começar outro jogo apaga o atual.</p>`)}
+function reiniciar(){confirmar('Começar outro jogo? <b>O jogo atual será apagado.</b>',()=>{s=null;try{localStorage.removeItem(SAVE)}catch(e){}fecharModal();tela='novo';render()})}
+
+/* ---------- modais ---------- */
+function openModal(h){document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('on');document.getElementById('sheet').scrollTop=0}
+function fecharModal(){document.getElementById('modal').classList.remove('on')}
+function showReport(r){const vv=blocoVivo(r.res||[]);const fl=l=>`<tr><td>${esc(l.t)}</td><td class="r ${l.v<0?'neg':'pos'}">${l.v<0?'':'+'}${fmt(l.v)}</td></tr>`;
+ openModal(`${vv}<h2>Fim da temporada ${r.ano}</h2>${(r.valz||[]).length?`<div class="card"><h3>📈 Valorização na temporada</h3><table>${r.valz.map(v=>`<tr><td><b>${esc(v.c)}</b><br><span class="sm mut">${fmt(v.a)} → ${fmt(v.b)}</span></td><td class="r sm">${varTxt(v.a,v.b)}</td></tr>`).join('')}</table></div>`:''}${(r.res||[]).length?`<div class="card"><h3>Últimas rodadas</h3>${r.res.map(x=>`<p class="sm" style="margin:3px 0">${x.r} R${x.rod}: ${esc(x.txt)}</p>`).join('')}</div>`:''}${r.ev?`<div class="card">💭 ${esc(r.ev)}</div>`:''}
+ ${r.linhas.length?`<div class="card">${r.linhas.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}</div>`:''}
+ ${r.det.map(d=>{const rec=d.det.filter(x=>x[1]>=0),des=d.det.filter(x=>x[1]<0),tr=rec.reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0);
+ return `<div class="card"><h3>${esc(d.c)} <span class="pill">${d.cota}% seu</span></h3><table>
+ <tr><th colspan="2">Receitas</th></tr>${rec.map(([n,v])=>fl({t:n,v})).join('')}
+ <tr><td><b>Total de receitas</b></td><td class="r pos"><b>+${fmt(tr)}</b></td></tr>
+ <tr><th colspan="2" style="padding-top:12px">Despesas</th></tr>${des.map(([n,v])=>fl({t:n,v})).join('')}
+ <tr><td><b>Total de despesas</b></td><td class="r neg"><b>${fmt(td)}</b></td></tr>
+ <tr><td style="padding-top:10px"><b style="font-size:16px">${d.l<0?'❌ Prejuízo':'✅ Lucro'}</b></td><td class="r ${d.l<0?'neg':'pos'}" style="padding-top:10px"><b style="font-size:16px">${d.l<0?'':'+'}${fmt(d.l)}</b></td></tr>
+ ${d.dAnt!==undefined?`<tr><td>🏦 Dívida do clube</td><td class="r">${fmt(d.dAnt)} → <b>${fmt(d.dDep)}</b></td></tr>`:''}
+ ${d.dist!==undefined&&d.dist!==d.l?`<tr><td class="mut">Distribuído aos donos</td><td class="r">${fmt(d.dist)}</td></tr>`:''}</table></div>`}).join('')}
+ <div class="card"><h3>Sua parte nos resultados</h3>${r.fin.length?`<table>${r.fin.map(fl).join('')}<tr><td><b>Total</b></td><td class="r ${r.total<0?'neg':'pos'}"><b>${r.total<0?'':'+'}${fmt(r.total)}</b></td></tr></table>`:'<p class="sm mut">Você ainda não tem clubes.</p>'}
+ <p class="sm" style="margin:10px 0 0">Caixa: ${fmt(r.antes)} → <b>${fmt(r.depois)}</b> · Patrimônio: <b>${fmt(patrimonio())}</b></p></div>
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="fecharModal()">Continuar</button></div>`)}
+
+/* ---------- telas ---------- */
+function render(){const app=document.getElementById('app');document.getElementById('bottom').style.display=s?'block':'none';
+ if(s){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,b=document.getElementById('btnAno');b.innerHTML=T?(()=>{const f=proxFim(T),n=f-T.rodada,sm=x=>`<small style="display:block;font-size:12px;font-weight:600">${x}</small>`;
+  if(emQuad(T)){const qr=T.rodada-T.jogos.C.length+1;return `+1 RODADA ${sm(`quadrangular da Série C · jogo ${qr} de 6`)}`}
+  if(f>=T.total&&n>1&&acabouPraMim(T))return `⏩ PULAR PRO FIM ${sm('seus clubes já terminaram · fecha a temporada '+s.ano)}`;
+  if(f>=T.total)return `${n>1?`ÚLTIMAS ${n} RODADAS`:'ÚLTIMA RODADA'} ${sm('fecha a temporada '+s.ano)}`;
+  if(T.rodada===0)return `▶️ COMEÇAR · ${mesDe(1)[0].toUpperCase()} ${sm(`temporada ${s.ano} · rodadas 1 a ${f}`)}`;
+  const dc=decisivo(T,T.rodada+1);if(dc&&n===1)return `⚔️ JOGO DECISIVO ${sm(`${esc(dc.c.nome)} · ${dc.fase} da ${dc.cp.nome}`)}`;
+  return `▶️ CONTINUAR · ${mesDe(T.rodada+1)[0].toUpperCase()} ${sm(`${f===T.rodada+1?`rodada ${f}`:`rodadas ${T.rodada+1}–${f}`}${f===(T.jogos.C||[]).length&&!T.jogos.QA&&meuNaC()?' · fim da 1ª fase da Série C':decisivo(T,f+1)?' · para antes do jogo decisivo':f===18?' · depois abre a janela':''}`)}`})():`➡️ IR PARA A TEMPORADA ${s.ano} <small style="display:block;font-size:12px;font-weight:600">monta as tabelas e sorteia as copas</small>`}
+ if(!s&&tela==='jogo')tela='menu';
+ if(tela!=='jogo'){document.getElementById('bottom').style.display='none';
+  const logo=`<div class="hero" style="padding-top:34px"><div class="logoMenu"><svg viewBox="0 0 120 120" width="132" height="132"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe38a"/><stop offset="1" stop-color="#d99a14"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d3b2c"/><stop offset="1" stop-color="#0b1a12"/></linearGradient></defs><path d="M60 4 L108 18 V60 C108 88 86 106 60 116 C34 106 12 88 12 60 V18 Z" fill="url(#lg1)"/><path d="M60 12 L100 24 V60 C100 83 82 98 60 107 C38 98 20 83 20 60 V24 Z" fill="url(#lg2)"/><g stroke="#2f6b4c" stroke-width="1.5" fill="none" opacity=".9"><line x1="20" y1="62" x2="100" y2="62"/><circle cx="60" cy="62" r="13"/></g><circle cx="60" cy="58" r="17" fill="#fff"/><path d="M60 47 l7 5 -3 8 h-8 l-3 -8 z" fill="#111"/><path d="M43 55 l6 -4 M77 55 l-6 -4 M50 72 l3 -6 M70 72 l-3 -6" stroke="#111" stroke-width="2.2"/><text x="60" y="96" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="13" fill="#f5c542" letter-spacing="2">SAF</text></svg></div><h1 style="font-size:34px;margin:10px 0 4px">Dono da SAF</h1><p class="mut">Compre clubes, mande no futebol.</p></div>`;
+  if(tela==='regras'){app.innerHTML=`${logo}<div class="card"><h3>📖 Como jogar</h3>
+   <p class="sm">🏟️ <b>Compre cotas</b> de qualquer clube do Brasil (Séries A a D) ou do exterior. Com <b>51%</b> você manda no clube.</p>
+   <p class="sm">⚽ <b>Monte o time:</b> contrate jogadores de outros clubes ou oferecidos por empresários. Eles podem recusar time fraco ou liga pior.</p>
+   <p class="sm">📅 <b>Jogue a temporada</b> de 6 em 6 rodadas: campeonato, Copa do Brasil, Libertadores, Sul-Americana e Champions.</p>
+   <p class="sm">⬆️ <b>Suba de divisão</b> pra aumentar receita e valor. Na Série A a TV passa de R$ 100 mi.</p>
+   <p class="sm">💰 <b>Cuide das finanças:</b> prejuízo do clube vira dívida. Patrocínio máster, premiações e venda de jogadores ajudam.</p>
+   <p class="sm">💸 <b>Lucre:</b> venda o clube valorizado e compre outro. Sócio minoritário recebe parte da receita.</p>
+   <p class="sm">💀 <b>Cuidado:</b> 3 temporadas seguidas com o caixa da empresa negativo e você vai à falência.</p>
+   <div class="btns"><button type="button" class="btn" style="flex:1" onclick="tela='menu';render()">Voltar</button></div></div>`;return}
+  if(tela==='novo'){app.innerHTML=`${logo}<div class="card"><label class="f"><span>Nome do seu grupo</span><input id="cNome" maxlength="30" value="Meu Grupo"></label>
+  <label class="f"><span>Dinheiro inicial (digite o valor que quiser)</span></label>
+  <div class="row" style="gap:8px"><input id="cVal" inputmode="decimal" value="500" oninput="prevCap()" style="flex:1;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:18px;font-weight:700;min-width:0">
+  <select id="cUni" onchange="prevCap()" style="background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:15px">${[['1e3','mil'],['1e6','milhões'],['1e9','bilhões']].map(([v,n])=>`<option value="${v}" ${v==='1e6'?'selected':''}>${n}</option>`).join('')}</select></div>
+  <p class="sm" style="margin:6px 0 0">= <b id="cPrev" style="color:var(--ok)">R$ 500 mi</b></p>
+  
+   <p class="sm" style="margin:12px 0 6px"><b>Ou escolha um nível</b></p>
+   <div class="niveis">${[['💼','Bilionário','2','1e9','R$ 2 bi','Fácil'],['🏦','Investidor','500','1e6','R$ 500 mi','Médio'],['📈','Empresário','100','1e6','R$ 100 mi','Difícil'],['🪙','Do zero','20','1e6','R$ 20 mi','Muito difícil']].map(([ic,n,v,u,vt,d])=>`<button type="button" class="nivel" onclick="document.getElementById('cVal').value='${v}';document.getElementById('cUni').value='${u}';document.getElementById('cNome').value=document.getElementById('cNome').value||'${n}';prevCap();document.querySelectorAll('.nivel').forEach(b=>b.classList.remove('on'));this.classList.add('on')"><i>${ic}</i><b>${n}</b><span>${vt}</span><small>${d}</small></button>`).join('')}</div>
+   <div class="btns"><button type="button" class="btn" style="flex:1" onclick="novoJogo()">⚽ Começar</button><button type="button" class="btn sec" onclick="tela='menu';render()">Voltar</button></div></div>`;return}
+  /* menu inicial */
+  app.innerHTML=`${logo}<div class="card menuIni">
+   ${s?`<button type="button" class="btn" onclick="tela='jogo';render()">▶️ Continuar<small>${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}${s.falido?' · falido':''}</small></button>`:''}
+   <button type="button" class="btn ${s?'sec':''}" onclick="${s?`confirmar('Começar um jogo novo? <b>O jogo atual será apagado.</b>',()=>{s=null;try{localStorage.removeItem(SAVE)}catch(e){}fecharModal();tela='novo';render()})`:`tela='novo';render()`}">🆕 Novo jogo</button>
+   <button type="button" class="btn sec" onclick="tela='regras';render()">📖 Como jogar</button>
+   ${NO_SITE?'<button type="button" class="btn sec" onclick="voltarSite()">🏠 Voltar ao site</button>':''}</div>
+   <p class="sm mut" style="text-align:center;margin-top:14px">Séries A, B, C e D · 7 ligas de fora · copas · ~240 clubes</p>`;return}
+ if(s.falido){document.getElementById('bottom').style.display='none';const f=s.falido;
+  app.innerHTML=`<div class="hero"><div style="font-size:58px;line-height:1">💀</div><h1>Falência</h1><p class="mut">${esc(s.nome)} terminou 3 temporadas seguidas com caixa negativo (a última em ${f.ano}).</p></div>
+  <div class="card"><p class="sm">A Justiça tomou ${f.clubes.length?`<b>${f.clubes.map(esc).join(', ')}</b>`:'tudo'} e a empresa ficou sem nada.</p>
+  <table><tr><td>Patrimônio antes de quebrar</td><td class="r">${fmt(f.pat)}</td></tr><tr><td>Caixa no fim</td><td class="r neg">${fmt(f.caixa)}</td></tr><tr><td>Títulos conquistados</td><td class="r">${(s.titulos||[]).length}</td></tr></table>
+  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="reiniciar()">🆕 Começar outro jogo</button></div></div>`;return}
+ const nm=meus().length,nc=cotas().length;
+ app.innerHTML=`<div class="top"><div class="row"><button type="button" class="voltar" onclick="abrirMenu()" aria-label="Menu">←</button><div class="who"><b>${esc(s.nome)}</b><span>Temporada ${s.ano} · ${nc} clube${nc===1?'':'s'}${nm?`, manda em ${nm}`:''}</span></div>
+  <div class="money ${s.dinheiro<0?'neg':''}">${fmt(s.dinheiro)}<small>em caixa</small></div></div>
+  <div class="subtop"><span>Patrimônio <b>${fmt(patrimonio())}</b></span><span>${s.temp&&s.temp.ano===s.ano?`${s.temp.rodada?mesDe(s.temp.rodada)[0]+' · ':''}Rodada <b>${s.temp.rodada}/${s.temp.total}</b>`:'Pré-temporada'}</span></div>${s.temp&&s.temp.ano===s.ano?`<div class="prog"><i style="width:${Math.round(s.temp.rodada/s.temp.total*100)}%"></i></div>`:''}${s.dinheiro<0||s.negSeq?`<p class="sm neg" style="margin:6px 0 0">🚨 ${s.dinheiro<0?'Caixa negativo. ':''}${s.negSeq?`${s.negSeq} temporada${s.negSeq>1?'s':''} seguida${s.negSeq>1?'s':''} no vermelho: com 3, a empresa vai à falência.`:'Se terminar a temporada assim, conta 1 de 3 pra falência.'}</p>`:''}</div>
+  ${({meus:tMeus,brasil:tBrasil,fora:tFora,rank:tRank,hist:tHist})[tab]()}`;
+ document.getElementById('nav').innerHTML=[['meus','🏟️','Meus'],['brasil','🇧🇷','Brasileirão'],['fora','🌍','Exterior'],['rank','🏅','Ranking'],['hist','📜','Histórico']].map(([k,ic,n])=>`<button type="button" class="${tab===k?'on':''}" onclick="irTab('${k}')"><i>${ic}</i>${n}</button>`).join('')}
+/* ---------- patrocínio máster ----------
+ Referência real: Flamengo/Betano ~R$ 268 mi/ano, Corinthians ~R$ 150 mi, Palmeiras ~R$ 100 mi,
+ Fluminense ~R$ 86 mi, Vasco ~R$ 70 mi, Bahia ~R$ 19 mi, Vitória ~R$ 10 mi (2025/2026). */
+const MARCAS=['Banco Áureo','Velox Telecom','Nexa Energia','Fly Brasil','Mercado Sol','Atlas Seguros','Tropical Bebidas','Orbit Tech','Rota Logística','Prisma Saúde','Vértice Motors','Azul Petróleo'];
+const MASTER_REAL={'Flamengo':268e6,'Corinthians':150e6,'Palmeiras':100e6,'Fluminense':86e6,'Vasco':70e6,'Bahia':19e6,'Fortaleza':17.5e6,'Vitória':10e6};
+const DIVM={A:1,B:.35,C:.12,D:.05};
+function valorMaster(c){const div=c.liga==='BR'?DIVM[c.div]:.5;
+ if(MASTER_REAL[c.nome])return Math.round(MASTER_REAL[c.nome]*Math.exp((c.f-c.base)*.08)*(c.liga==='BR'?DIVM[c.div]/DIVM[c.divIni]:1)/1e5)*1e5;
+ const marca=clamp(Math.sqrt(c.vb/2e9),.2,1.8);
+ const piso=c.liga==='BR'?{A:5e6,B:1.5e6,C:5e5,D:2e5}[c.div]:20e6;
+ return Math.max(piso,Math.round(3e6*Math.exp((c.f-58)*.15)*marca*div*.8/1e5)*1e5)}
+function masterAtivo(c){return c.master&&s.ano<=c.master.fim?c.master:null}
+function propostasMaster(c){if(c.propM&&c.propM.ano===s.ano)return c.propM.lista;const base=valorMaster(c),usadas=new Set(),lista=[];
+ const fat={1:1.05,2:1,3:.96};
+ for(let i=0;i<3;i++){let m;do m=pick(MARCAS);while(usadas.has(m));usadas.add(m);const anos=[2,1,3][i]; /* padrão 2 anos; opções de 1 e 3 */
+  lista.push({marca:m,anos,v:Math.round(base*fat[anos]*rnd(.85,1.15)/1e5)*1e5})}
+ c.propM={ano:s.ano,lista};return lista}
+function assinarMaster(id,i){const c=cl(id),o=propostasMaster(c)[i];if(!o||masterAtivo(c))return;
+ c.master={marca:o.marca,v:o.v,inicio:s.ano,fim:s.ano+o.anos-1};c.propM=null;
+ feito(`👕 ${c.nome} fechou patrocínio máster com ${o.marca}: ${fmt(o.v)} por ano até ${c.master.fim}.`)}
+function quadroMaster(c){const m=masterAtivo(c);
+ if(m)return `<p class="sm" style="margin:12px 0 0">👕 <b>Patrocínio máster:</b> ${esc(m.marca)} · <b class="pos">${fmt(m.v)}/ano</b> · contrato até ${m.fim}${m.fim===s.ano?' (último ano)':''}</p>`;
+ if(c.cota<51)return '';
+ const l=propostasMaster(c);
+ return `<div style="margin-top:12px"><b class="sm">👕 Propostas de patrocínio máster</b><p class="sm mut" style="margin:2px 0 4px">${c.master?'O contrato acabou. ':'Sem patrocinador máster na camisa. '}O valor depende do over, da divisão e do tamanho do clube.</p>
+ ${l.map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)}</b><span class="sm mut">${o.anos} ano${o.anos>1?'s':''} · total ${fmt(o.v*o.anos)}</span><br><span class="sm"><span style="font-weight:700" class="pos">${fmt(o.v)}</span> por ano</span></div><button type="button" class="btn mini" onclick="assinarMaster('${c.id}',${i})">Assinar</button></div>`).join('')}
+ <p class="sm mut" style="margin:4px 0 0">Contrato padrão de 2 anos. Se o clube subir de divisão durante o contrato, o patrocinador dá um aumento. Se o time melhorar, as próximas propostas também sobem.</p></div>`}
+/* patrocínios de costas e manga: valores menores que o máster */
+const SLOTS={costas:{nome:'Costas',f:.25},manga:{nome:'Manga',f:.15}};
+const MARCAS2=['Casa Forte Materiais','Bet Norte','Sabor da Terra','Clínica Vida','Uni Futuro','Moto Já','Farmácia Popular+','Construtora Alvo','Gela Mais','Pix Fácil','Supermercado Bom Preço','Auto Peças Rápido'];
+const patroAtivo=(c,k)=>c.patro&&c.patro[k]&&s.ano<=c.patro[k].fim?c.patro[k]:null;
+function propostasPatro(c,k){c.propP=c.propP||{};if(c.propP[k]&&c.propP[k].ano===s.ano)return c.propP[k].lista;const base=valorMaster(c)*SLOTS[k].f,us=new Set(),lista=[];
+ for(let i=0;i<2;i++){let m;do m=pick(MARCAS2);while(us.has(m));us.add(m);const anos=[2,1][i];lista.push({marca:m,anos,v:Math.max(5e4,Math.round(base*(anos===1?1.05:1)*rnd(.85,1.15)/5e4)*5e4)})}
+ c.propP[k]={ano:s.ano,lista};return lista}
+function assinarPatro(id,k,i){const c=cl(id),o=propostasPatro(c,k)[i];if(!o||patroAtivo(c,k))return;c.patro=c.patro||{};
+ c.patro[k]={marca:o.marca,v:o.v,inicio:s.ano,fim:s.ano+o.anos-1};c.propP[k]=null;feito(`👕 ${c.nome} fechou patrocínio de ${SLOTS[k].nome.toLowerCase()} com ${o.marca}: ${fmt(o.v)} por ano até ${c.patro[k].fim}.`)}
+const linhasPatro=c=>Object.keys(SLOTS).map(k=>{const p=patroAtivo(c,k);return p?[`👕 ${SLOTS[k].nome} (${p.marca})`,p.v]:null}).filter(Boolean);
+function quadroPatros(c){if(c.cota<51&&!Object.keys(SLOTS).some(k=>patroAtivo(c,k)))return '';
+ return Object.keys(SLOTS).map(k=>{const p=patroAtivo(c,k);
+  if(p)return `<p class="sm" style="margin:12px 0 0">👕 <b>${SLOTS[k].nome}:</b> ${esc(p.marca)} · <b class="pos">${fmt(p.v)}/ano</b> · até ${p.fim}${p.fim===s.ano?' (último ano)':''}</p>`;
+  if(c.cota<51)return '';
+  return `<div style="margin-top:12px"><b class="sm">👕 Propostas pra ${SLOTS[k].nome.toLowerCase()}</b>${propostasPatro(c,k).map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)}</b><span class="sm mut">${o.anos} ano${o.anos>1?'s':''} · <span class="pos" style="font-weight:700">${fmt(o.v)}</span>/ano</span></div><button type="button" class="btn mini" onclick="assinarPatro('${c.id}','${k}',${i})">Assinar</button></div>`).join('')}</div>`}).join('')}
+function pagarDivida(id,pct){const c=cl(id),x=Math.min(c.divida,Math.round(c.divida*pct));if(x<=0)return;if(s.dinheiro<x)return toast('Dinheiro insuficiente.');
+ s.dinheiro-=x;c.divida-=x;c.investido+=x;feito(`🏦 Você quitou ${fmt(x)} da dívida do ${c.nome}. Resta ${fmt(c.divida)}.`)}
+function autoPag(id,v){const c=cl(id);c.autoPag=v;save();render()}
+/* ---------- formas de reduzir a dívida (sem dinheiro do dono) ---------- */
+const jurosDe=c=>c.jurosAte>=s.ano?c.jurosTx:c.liga==='BR'?JUROS:.05; /* juros na Europa/Arábia são bem menores */
+const pctTx=x=>(x*100).toFixed(0)+'%';
+function renegociar(id){const c=cl(id);if(c.cota<51||c.renegAno&&s.ano-c.renegAno<3)return;c.renegAno=s.ano;
+ if(R()<.7){const corte=Math.round(c.divida*rnd(.08,.15));c.divida-=corte;c.jurosTx=.07;c.jurosAte=s.ano+4;feito(`🤝 Credores aceitaram! ${c.nome} teve desconto de ${fmt(corte)} e juros de 7% até ${c.jurosAte}.`)}
+ else feito(`❌ Os credores do ${c.nome} recusaram a renegociação. Dá pra tentar de novo em 3 temporadas.`)}
+function venderPatrimonio(id){const c=cl(id);if(c.cota<51||c.patrimVendido)return;
+ confirmar(`Vender terrenos e o CT antigo do ${esc(c.nome)}?<br><span class="sm">Abate <b>${fmt(Math.min(c.divida,valor(c)*.06))}</b> da dívida, mas o clube passa a valer 4% menos. Só dá pra fazer uma vez.</span>`,()=>{
+  const v=Math.round(Math.min(c.divida,valor(c)*.06));c.divida-=v;c.vb*=.96;c.patrimVendido=true;feito(`🏗️ ${c.nome} vendeu imóveis por ${fmt(v)} e abateu a dívida. Resta ${fmt(c.divida)}.`)})}
+function trazerInvestidor(id){const c=cl(id);if(c.cota<51)return;socios(c);const pct=10,v=Math.round(Math.min(c.divida,liquido(c)*pct/100*1.1)),nova=Math.round(c.cota*(100-pct)/100);
+ confirmar(`Emitir ${pct}% de ações novas pra um investidor?<br><span class="sm">O investidor paga <b>${fmt(v)}</b>, que vai direto pra dívida. Todos os sócios são diluídos: você vai de <b>${c.cota}%</b> pra <b>${nova}%</b>.${c.cota>=51&&nova<51?'<br><span class="neg">⚠️ Você deixa de mandar no clube.</span>':''}</span>`,()=>{
+  const usados=c.socios.map(x=>x.nome),f={nome:pick(FUNDOS.filter(n=>!usados.includes(n)))||'Investidor estrangeiro',pct:0,tipo:'fundo',prem:Math.round(rnd(1.1,1.3)*100)/100};
+  c.cota=nova;c.socios.forEach(h=>h.pct=Math.round(h.pct*(100-pct)/100));c.socios.push(f);f.pct=100-c.cota-c.socios.filter(h=>h!==f).reduce((a,h)=>a+h.pct,0);
+  c.divida-=v;if(c.cota<51)c.ofertas=[];feito(`💼 ${f.nome} entrou no ${c.nome} com ${f.pct}% e pagou ${fmt(v)} da dívida. Você ficou com ${c.cota}%.`)})}
+function recuperacaoJudicial(id){const c=cl(id);if(c.cota<51||c.rjFeita)return;
+ confirmar(`Pedir <b>recuperação judicial</b> do ${esc(c.nome)}?<br><span class="sm">• A dívida cai 40% e os juros vão pra 5% por 4 anos<br>• <span class="neg">O over do time cai 3 (instabilidade)</span><br>• <span class="neg">O patrocínio máster é cancelado</span><br>• <span class="neg">O clube passa a valer 10% menos</span><br>Só dá pra fazer uma vez por clube.</span>`,()=>{
+  const corte=Math.round(c.divida*.4);c.divida-=corte;c.jurosTx=.05;c.jurosAte=s.ano+3;c.rjFeita=true;c.master=null;c.vb*=.9;
+  if(c.elenco){c.bonus=(c.bonus||0)-3;syncF(c)}else c.f-=3;feito(`⚖️ ${c.nome} entrou em recuperação judicial: ${fmt(corte)} de dívida cortados, juros de 5% até ${c.jurosAte}.`)})}
+function opcoesDivida(c){if(c.cota<51||!(c.divida>0))return '';const rn=c.renegAno&&s.ano-c.renegAno<3;
+ const it=(ic,t,d,btn,dis)=>`<div class="item"><div class="ic" style="font-size:20px">${ic}</div><div class="tx"><b>${t}</b><span class="sm mut">${d}</span></div>${btn.replace('>',dis?' disabled>':'>')}</div>`;
+ return `<p class="sm" style="margin:12px 0 0"><b>Outras formas de reduzir a dívida</b></p>
+ ${it('🤝','Renegociar com credores','70% de chance: desconto de 8% a 15% e juros de 7% por 4 anos. Uma tentativa a cada 3 temporadas.'+(rn?` Próxima em ${c.renegAno+3}.`:''),`<button type="button" class="btn sec mini" onclick="renegociar('${c.id}')">Tentar</button>`,rn)}
+ ${it('🏗️','Vender terrenos e CT antigo','Abate até 6% do valor do clube na dívida, mas o clube perde 4% de valor. Uma vez só.',`<button type="button" class="btn sec mini" onclick="venderPatrimonio('${c.id}')">Vender</button>`,c.patrimVendido)}
+ ${it('💼','Trazer investidor','Um fundo compra 10% de ações novas e o dinheiro vai pra dívida. Você é diluído.',`<button type="button" class="btn sec mini" onclick="trazerInvestidor('${c.id}')">Emitir</button>`,false)}
+ ${it('⚖️','Recuperação judicial','Corta 40% da dívida e baixa os juros, mas o time perde over, patrocínio e valor. Uma vez só.',`<button type="button" class="btn sec mini" onclick="recuperacaoJudicial('${c.id}')">Pedir</button>`,c.rjFeita)}
+ <p class="sm mut" style="margin:4px 0 0">Também ajudam: usar o lucro pra abater (acima), vender jogadores e fechar um bom patrocínio máster.</p>`}
+function quadroDivida(c){const d=c.divida||0,RB=receitaBase(c);
+ return `<div style="margin-top:12px"><b class="sm">🏦 Dívida do clube: <span class="${d>0?'neg':'pos'}">${fmt(d)}</span></b>
+ <p class="sm mut" style="margin:2px 0 4px">${d>0?`Juros de ${pctTx(jurosDe(c))} ao ano${c.jurosAte>=s.ano?` (renegociado até ${c.jurosAte})`:''}: ${fmt(d*jurosDe(c))} saem das despesas. `:'Clube sem dívida! '}Se a temporada der prejuízo, ele vira dívida. Dívida acima de 2,5× a receita causa crise (over −1 por ano). A dívida diminui o preço das cotas.</p>
+ ${d>RB*2.5?'<p class="sm neg" style="margin:0 0 4px">⚠️ Clube em crise financeira!</p>':''}
+ ${c.cota>=51&&d>0?`<div class="btns">${[[.1,'10%'],[.5,'50%'],[1,'Quitar tudo']].map(([p,n])=>`<button type="button" class="btn sec mini" onclick="pagarDivida('${c.id}',${p})" ${s.dinheiro>=d*p?'':'disabled'}>${n==='Quitar tudo'?n:'Pagar '+n} · ${fmt(d*p)}</button>`).join('')}</div>
+ <p class="sm" style="margin:6px 0 0">Usar o lucro da temporada pra abater a dívida:</p><div class="chips" style="margin-top:4px">${[[0,'Não'],[.5,'50%'],[1,'100%']].map(([v,n])=>`<button type="button" class="chip ${(c.autoPag||0)===v?'on':''}" onclick="autoPag('${c.id}',${v})">${n}</button>`).join('')}</div>`:''}${opcoesDivida(c)}</div>`}
+function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))],['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras e multas',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
+function quadroFin(c){const real=c.det&&c.lucroUlt!==null,d=real?c.det:previsao(c),rec=d.filter(x=>x[1]>=0),des=d.filter(x=>x[1]<0),tr=rec.reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0),l=tr+td;
+ const ln=([n,v])=>`<tr><td>${n}</td><td class="r ${v<0?'neg':'pos'}">${v<0?'':'+'}${fmt(v)}</td></tr>`;
+ return `<p class="sm" style="margin:12px 0 4px"><b>${real?'Finanças da última temporada':'Finanças previstas pro ano'}</b><span class="mut"> · clube inteiro</span></p><table>
+ ${rec.map(ln).join('')}<tr><td><b>Total de receitas</b></td><td class="r pos"><b>+${fmt(tr)}</b></td></tr>
+ ${des.map(ln).join('')}<tr><td><b>Total de despesas</b></td><td class="r neg"><b>${fmt(td)}</b></td></tr>
+ <tr><td><b>${l<0?'❌ Prejuízo (vira dívida)':'✅ Lucro'}</b></td><td class="r ${l<0?'neg':'pos'}"><b>${l<0?'':'+'}${fmt(l)}</b></td></tr>
+ ${c.cota<51?`<tr><td><b>💰 Sua participação</b><br><span class="sm mut">${c.cota}% de 8% da receita (${fmt(tr*PART_REC)})</span></td><td class="r pos"><b>+${fmt(tr*PART_REC*c.cota/100)}</b></td></tr>`:l<0?`<tr><td class="mut">Pra você</td><td class="r mut">R$ 0 (o prejuízo vira dívida do clube)</td></tr>`:c.cota<100?`<tr><td class="mut">Sua parte (${c.cota}%)</td><td class="r pos">+${fmt(l*c.cota/100)}</td></tr>`:''}</table>
+ ${c.vendasAno?`<p class="sm" style="margin:6px 0 0">💸 Vendas de jogadores nesta temporada: <b class="pos">+${fmt(c.vendasAno)}</b> (entram na receita no fim da temporada)</p>`:''}
+ ${c.comprasAno&&real?`<p class="sm" style="margin:6px 0 0">🧾 Contratações nesta temporada: <b class="neg">−${fmt(c.comprasAno)}</b> (entram como despesa no fim da temporada)</p>`:''}
+ <p class="sm mut" style="margin:4px 0 0">${real?'':'Previsão pra quem termina no meio da tabela. '}</p>`}
+function irTab(k){if(k==='brasil'&&tab!=='brasil'){const m=cotas().filter(c=>c.liga==='BR').sort((a,b)=>b.cota-a.cota)[0];if(m)filtro=(s.clubes.some(c=>c.tb&&c.liga==='BR')?m.divUlt:m.div)||m.div}tab=k;render();window.scrollTo(0,0)}
+function tMeus(){const l=cotas().sort((a,b)=>b.cota-a.cota||valor(b)-valor(a));
+ const ex=s.clubes.filter(c=>!c.cota&&c.socios&&c.socios.some(h=>h.tipo!=='assoc'&&h.pct>0));
+ const exH=ex.length?`<div class="sec-t">Clubes que você vendeu</div><div class="card"><p class="sm mut" style="margin:0 0 6px">Os fundos que compraram suas cotas aceitam revender (mais caro).</p>${ex.map(c=>`<div class="row">${escudo(c,26)}<b>${esc(c.nome)}</b><span class="pill">${divNome(c)}</span></div>${blocoSocios(c)}`).join('')}</div>`:'';
+ if(!l.length)return `<div class="card" style="text-align:center;padding:26px 16px"><div style="font-size:42px">🏟️</div><h3 style="font-size:18px">Nenhum clube ainda</h3><p class="sm mut">Compre cotas de um clube. Com 51% você manda nele.<br>Dica: clube da Série C é barato e quase dobra de valor quando sobe.</p><div class="btns" style="justify-content:center"><button type="button" class="btn gold" onclick="irTab('brasil')">Ver o Brasileirão</button></div></div>`+exH;
+ const tot=l.reduce((a,c)=>a+liquido(c)*c.cota/100,0);
+ const resumo=`<div class="sec-t">Suas participações</div><div class="card">${l.map(c=>`<div class="row" style="padding:8px 0;cursor:pointer" onclick="document.getElementById('cl_${c.id}').scrollIntoView({behavior:'smooth'})">${escudo(c,36)}
+  <div style="flex:1;min-width:0"><b>${esc(c.nome)}</b><div class="sm mut">${divNome(c)} · ${c.cota>=51?'👑 você manda':'🤝 sócio'}</div></div>
+  <div style="width:92px;text-align:right"><b style="font-size:17px;${c.cota>=51?'color:var(--gold)':''}">${c.cota}%</b><div class="bar"><i style="width:${c.cota}%;background:${c.cota>=51?'var(--gold)':'#fff'}"></i></div><div class="sm mut" style="margin-top:3px">${fmt(liquido(c)*c.cota/100)}</div></div></div>${blocoSocios(c)}`).join('')}
+  <div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><b>Total da sua parte</b><b style="color:var(--ok)">${fmt(tot)}</b></div>
+  ${l.some(c=>c.cota<51)?`<div class="row" style="justify-content:space-between;padding-top:6px"><span class="sm">💰 Renda dos clubes em que é sócio</span><b class="sm pos">~${fmt(l.filter(c=>c.cota<51).reduce((a,c)=>a+(c.det&&c.lucroUlt!==null?c.det:previsao(c)).filter(x=>x[1]>0).reduce((s2,x)=>s2+x[1],0)*PART_REC*c.cota/100,0))}/temporada</b></div>`:''}
+  <p class="sm mut" style="margin:6px 0 0">🏛️ associação (preço normal) · 💼 fundo (vende mais caro)</p></div>`;
+ return resumo+`<div class="sec-t">Seus clubes</div>`+l.map(cardClube).join('')+exH}
+function varTxt(a,b){const d=b-a,p=a>0?d/a*100:0;return `<span class="${d<0?'neg':'pos'}">${d<0?'▼ -':'▲ +'}${fmt(Math.abs(d))} (${d<0?'':'+'}${p.toFixed(1).replace('.',',')}%)</span>`}
+let cardTab={};
+function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),venda=Math.round(parte*.95),custo=c.pago+c.investido,rec=c.recebido||0,lu=venda+rec-custo,dono=c.cota>=51,m=masterAtivo(c),RB=receitaBase(c);
+ const status=c.posUlt&&c.tb?(s.temp&&s.temp.ano===s.ano&&c.liga==='BR'?`${c.posUlt}º agora · ${c.tb.p} pts em ${c.tb.j} jogos`:`${c.posUlt}º na última temporada · ${c.tb.p} pts`):'Pré-temporada';
+ const alertas=[];
+ if(c.divida>RB*2.5)alertas.push('⚠️ Crise financeira: a dívida está alta demais.');
+ if(dono&&humor(c)<35)alertas.push(`${humorTxt(c)}: a torcida cobra resultado. Bilheteria e sócio-torcedor caem ${Math.round((1-humorF(c))*100)}%.`);
+ if(dono&&!m)alertas.push('👕 Sem patrocinador máster: veja as propostas na aba Patroc.');
+ if(!dono){const rq=(c.det&&c.lucroUlt!==null?c.det:previsao(c)).filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);alertas.push(`💰 Como sócio você recebe ${c.cota}% de 8% da receita: ~${fmt(rq*PART_REC*c.cota/100)} por temporada, mesmo se o clube der prejuízo.`)}
+ if(c.ofertas.length)alertas.push(`📩 ${c.ofertas.length} proposta${c.ofertas.length>1?'s':''} pelos seus jogadores: veja na aba Time.`);
+ const invest=`<table><tr><td>Você pagou${c.anoCompra?` (desde ${c.anoCompra})`:''}</td><td class="r neg">-${fmt(c.pago)}</td></tr>
+  ${c.investido?`<tr><td>Reforços e contratações</td><td class="r neg">-${fmt(c.investido)}</td></tr>`:''}
+  <tr><td>Lucros já recebidos</td><td class="r ${rec<0?'neg':'pos'}">${rec<0?'-':'+'}${fmt(Math.abs(rec))}</td></tr>
+  <tr><td>Valor quando você comprou</td><td class="r">${fmt(c.valorCompra||V)}</td></tr>
+  <tr><td>Clube inteiro hoje (valor de mercado)</td><td class="r">${fmt(V)}</td></tr>
+  <tr><td>Dívida do clube</td><td class="r neg">-${fmt(c.divida||0)}</td></tr>
+  <tr><td>Sua parte (${c.cota}%, com desconto da dívida)</td><td class="r"><b>${fmt(parte)}</b></td></tr>
+  <tr><td>Venda agora (95% da sua parte)</td><td class="r">${fmt(venda)}</td></tr>
+  <tr><td><b>Resultado total se vender</b></td><td class="r ${lu<0?'neg':'pos'}"><b>${lu<0?'-':'+'}${fmt(Math.abs(lu))}</b></td></tr></table>`;
+ const props=c.ofertas.map(o=>`<div class="item"><div class="tx"><b>${esc(o.nome)} <span class="pill">${o.pos}</span></b><span class="sm mut">${o.idade} anos · over ${o.over} · ${esc(o.comp)}${o.pais?` (${esc(o.pais)})`:''}</span><br><span class="sm">Oferece <b class="pos" style="display:inline">${fmt(o.v)}</b> · over do time −${o.perda}</span></div>
+  <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="venderJog('${c.id}','${o.id}')">Vender</button><button type="button" class="btn sec mini" onclick="recusar('${c.id}','${o.id}')">Recusar</button></div></div>`).join('');
+ const fin=(c.det&&c.lucroUlt!==null)?c.lucroUlt:previsao(c).reduce((a,x)=>a+x[1],0);
+ const ab=cardTab[c.id]||'resumo',falta=dono&&(!m||Object.keys(SLOTS).some(k=>!patroAtivo(c,k))),totP=(m?m.v:0)+linhasPatro(c).reduce((a,x)=>a+x[1],0);
+  const abas=[['resumo','📋','Resumo',''],['time','⚽','Time',c.ofertas.length?`<i class="bdg">${c.ofertas.length}</i>`:''],['fin','💰','Finanças',''],['patro','👕','Patroc.',falta?'<i class="bdg">!</i>':''],['estr','🏗️','Estrutura',''],['div','🏦','Dívida',c.divida>RB*2.5?'<i class="bdg">!</i>':'']];
+  let corpo='';
+  if(ab==='resumo')corpo=`<p class="sm mut" style="margin:0">${status}</p>${metaTxt(c)}
+   <div class="kpis"><div class="kpi"><b>${fmt(parte)}</b><span>sua parte</span></div><div class="kpi"><b class="${lu<0?'neg':'pos'}">${lu<0?'-':'+'}${fmt(Math.abs(lu))}</b><span>se vender</span></div><div class="kpi"><b class="${fin<0?'neg':'pos'}">${fin<0?'-':'+'}${fmt(Math.abs(fin))}</b><span>${c.det&&c.lucroUlt!==null?'último ano':'previsão do ano'}</span></div></div>
+   <div class="box sm">📈 <b>Valorização</b> · desde a compra${c.anoCompra?` (${c.anoCompra})`:''}: ${varTxt(c.valorCompra||V,V)}${c.valorTempFim!=null?`<br>Última temporada: ${varTxt(c.valorTempAnt,c.valorTempFim)}`:''}</div>
+   ${alertas.length?`<div class="alerta sm">${alertas.join('<br>')}</div>`:''}
+   <div class="btns">${assocPct(c)>0||socios(c).some(h=>h.tipo!=='assoc'&&h.pct>0)?`<button type="button" class="btn mini" onclick="abrirCotas('${c.id}')">➕ Comprar cotas</button>`:''}<button type="button" class="btn sec mini" onclick="abrirVenda('${c.id}')">➖ Vender %</button><button type="button" class="btn bad mini" onclick="venderCota('${c.id}',${c.cota})">Vender tudo</button></div>`;
+  if(ab==='time')corpo=`<div class="btns" style="margin-top:0"><button type="button" class="btn sec mini" style="flex:1" onclick="abrirClube('${c.id}')">👥 Ver elenco</button>${dono?`<button type="button" class="btn mini" style="flex:1" onclick="abrirEmpresarios('${c.id}')">🕴️ Empresários</button>`:''}</div>
+   ${dono?`<p class="sm ${janelaAberta()?'pos':'neg'}" style="margin:8px 0 0">${txtJanela()}</p><p class="sm mut" style="margin:4px 0 0">Pra contratar de outro clube, abra o clube no Brasileirão ou no Exterior e faça uma proposta. O que o clube paga vira despesa no fim do ano.${c.comprasAno?` Gasto nesta temporada: <b class="neg">${fmt(c.comprasAno)}</b>.`:''}</p>`:'<p class="sm mut" style="margin:8px 0 0">Quem contrata e vende é o dono do clube.</p>'}
+   ${c.ofertas.length?`<h3 style="margin:14px 0 4px">📩 Propostas pelos seus jogadores</h3>${props}`:dono?'<p class="sm mut" style="margin:10px 0 0">📩 Nenhuma proposta pelos seus jogadores agora. Elas chegam no fim da temporada, ou anuncie um jogador no elenco.</p>':''}`;
+  if(ab==='fin')corpo=`${quadroFin(c)}<h3 style="margin:16px 0 4px">💼 Seu investimento</h3>${invest}`;
+  if(ab==='patro')corpo=`${totP?`<p class="sm" style="margin:0">Total em patrocínios: <b class="pos">${fmt(totP)}/ano</b></p>`:''}${(quadroMaster(c)+quadroPatros(c))||'<p class="sm mut">Quem decide os patrocínios é o dono do clube.</p>'}`;
+  if(ab==='div')corpo=quadroDivida(c);
+  if(ab==='estr')corpo=quadroEstrutura(c,dono);
+  if(ab==='resumo'&&dono&&c.ofertaGrupo)corpo=`<div class="alerta" style="margin:0 0 10px">📨 <b>${c.ofertaGrupo.ic} ${esc(c.ofertaGrupo.g)}</b> quer comprar seus ${c.cota}% por <b class="pos">${fmt(c.ofertaGrupo.v)}</b> (vale ${fmt(liquido(c)*c.cota/100)}).<div class="btns"><button type="button" class="btn mini" onclick="aceitarGrupo('${c.id}')">Aceitar</button><button type="button" class="btn sec mini" onclick="recusarGrupo('${c.id}')">Recusar</button></div></div>`+corpo;
+  return `<div class="card" id="cl_${c.id}" style="scroll-margin-top:110px${dono?';border-color:#f2c94c55':''}">
+   <div class="row">${escudo(c,46)}<div style="flex:1;min-width:0"><h3 style="margin:0">${esc(c.nome)}</h3><div style="margin-top:4px"><span class="pill ${dono?'gold':''}">${dono?'👑':'🤝'} ${c.cota}%</span> <span class="pill">${divNome(c)}</span></div></div><span class="ovr">OVER <b>${c.f.toFixed(1)}</b></span></div>
+   <div class="tabs">${abas.map(([k,ic,n,b])=>`<button type="button" class="tab ${ab===k?'on':''}" onclick="cardTab['${c.id}']='${k}';render()"><span>${ic}</span>${n}${b}</button>`).join('')}</div>
+   ${corpo}</div>`}
+
+function tabela(l,zona,nota){const jogou=l.some(c=>c.tb);
+ const ord=l.slice().sort((a,b)=>jogou?(a.posUlt||99)-(b.posUlt||99):b.f-a.f);
+ return `<table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">V</th><th class="r">E</th><th class="r">D</th><th class="r">SG</th></tr>
+ ${ord.map((c,i)=>{const t=c.tb,z=jogou?zona(i,ord.length):'';return `<tr class="lin ${z} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${jogou?i+1:'–'}</td><td><div class="tcl">${escudo(c,24)}<div><b>${c.cota>=51?'👑 ':c.cota?'🤝 ':''}${esc(c.nome)}</b>${c.cota?` <span class="pill">${c.cota}%</span>`:''}${c.liga==='BR'&&c.divUlt&&c.divUlt!==c.div?` <span class="pill">${c.div<c.divUlt?'⬆️':'⬇️'} Série ${c.div}</span>`:''}<br><span class="sm mut">over ${c.f.toFixed(0)} · ${fmt(valor(c))}${c.est?'*':''}</span></div></div></td>
+ <td class="r"><b>${t?t.p:'–'}</b></td><td class="r">${t?t.j:'–'}</td><td class="r">${t?t.v:'–'}</td><td class="r">${t?t.e:'–'}</td><td class="r">${t?t.d:'–'}</td><td class="r">${t?(t.gp-t.gc>0?'+':'')+(t.gp-t.gc):'–'}</td></tr>`}).join('')}</table>
+ <p class="sm mut" style="margin:8px 0 0">${!jogou?'Ainda não teve temporada: ordenado pelo over. ':s.temp&&s.temp.ano===s.ano?`Temporada ${s.ano} · rodada ${s.temp.rodada} de ${s.temp.total}. `:`Classificação final de ${s.ano-1}. `}Toque num clube pra ver o elenco, fazer proposta por jogador ou comprar cotas. ${nota}</p>`}
+function tabQuad(){const q=quadOrdenado();const atual=s.temp&&s.temp.ano===s.ano;if(!q||!((atual&&s.quad.ano===s.ano)||(!atual&&s.quad.ano===s.ano-1)))return '';const fim=!atual;
+ const g=(n,l)=>`<p class="sm" style="margin:10px 0 4px"><b>Grupo ${n}</b></p><table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">V</th><th class="r">SG</th></tr>${l.map((c,i)=>`<tr class="lin ${i<2?'sobe':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,22)}<b>${esc(c.nome)}</b></div></td><td class="r"><b>${c.tq.p}</b></td><td class="r">${c.tq.j}</td><td class="r">${c.tq.v}</td><td class="r">${c.tq.gp-c.tq.gc>0?'+':''}${c.tq.gp-c.tq.gc}</td></tr>`).join('')}</table>`;
+ return `<div class="alerta"><b>🏁 Quadrangular de acesso ${s.quad.ano}</b>${fim?' · encerrado':''}${g('A',q.A)}${g('B',q.B)}<p class="sm mut" style="margin:6px 0 0">🟩 os 2 primeiros de cada grupo sobem pra Série B.</p></div>`}
+/* ---------- meta da temporada (só pra clubes em que você manda) ---------- */
+/* humor da torcida (0 a 100): cobra a meta. Afeta bilheteria e sócio-torcedor (de −15% a +15%) */
+const humor=c=>c.humor==null?60:c.humor;
+const humorF=c=>.85+.3*humor(c)/100;
+const humorTxt=c=>{const h=humor(c);return h>=75?'😍 apaixonada':h>=55?'🙂 confiante':h>=35?'😐 desconfiada':h>=20?'😠 pressionando':'🔥 em protesto'};
+function mudaHumor(c,d,motivo){const a=humor(c);c.humor=clamp(a+d,0,100);
+ if(a>=35&&c.humor<35)addLog(`😠 Torcida do ${c.nome} começou a pressionar${motivo?` (${motivo})`:''}: protestos no estádio e menos sócios.`);
+ if(a>=20&&c.humor<20)addLog(`🔥 Torcida do ${c.nome} em protesto: "Fora, ${s.nome}!" Bilheteria e sócio-torcedor despencam.`);
+ if(a<55&&c.humor>=55)addLog(`🙂 Torcida do ${c.nome} voltou a confiar no projeto.`)}
+function metaDe(c){if(c.cota<51||!s.temp||s.temp.ano!==s.ano)return null;if(c.meta&&c.meta.ano===s.ano)return c.meta;
+ const BR=c.liga==='BR',key=BR?c.div:c.liga,l=s.clubes.filter(x=>BR?x.liga==='BR'&&x.div===c.div:x.liga===c.liga),n=l.length,e=1+l.filter(x=>x.f>c.f).length;
+ let m;if(BR&&key==='A')m=e<=3?[4,'Terminar no G4']:e<=7?[6,'Vaga na Libertadores (top 6)']:e<=12?[12,'Vaga na Sul-Americana (top 12)']:[n-4,'Não cair'];
+ else if(key==='B')m=e<=5?[4,'Subir pra Série A (top 4)']:e<=11?[10,'Terminar no top 10']:[n-4,'Não cair'];
+ else if(key==='C')m=e<=8?[4,'Subir pra Série B']:e<=14?[8,'Chegar no quadrangular (top 8)']:[n-4,'Não cair'];
+ else if(key==='D')m=e<=10?[4,'Subir pra Série C (chegar na semifinal)']:[16,'Passar da fase de grupos'];
+ else m=e<=2?[2,'Brigar pelo título (top 2)']:e<=6?[4,key==='Arábia'?'Terminar no top 4':'Vaga na Champions (top 4)']:e<=12?[10,'Terminar no top 10']:[n-3,'Não cair'];
+ c.meta={ano:s.ano,key,alvo:m[0],desc:m[1]};return c.meta}
+function metaStatus(c){const m=metaDe(c);if(!m)return null;const T=s.temp,mm=T.copas&&T.copas.d;if(!T.rodada)return 'zero';
+ if(m.key==='D'){if(mm){const ok=m.alvo===4?mm.semis.includes(c.id)||(mm.vivos.includes(c.id)&&!mm.semis.length):mm.ini.includes(c.id);return ok?(m.alvo===4&&!mm.semis.includes(c.id)?'meio':'ok'):'nao'}
+  const g=c.tb&&c.grpD!=null?1+s.clubes.filter(x=>x.liga==='BR'&&x.divUlt==='D'&&x.grpD===c.grpD&&x.tb&&x.tb.p>c.tb.p).length:9;return g<=4?(m.alvo===4?'meio':'ok'):'nao'}
+ if(m.key==='C'&&m.alvo===4){if(T.jogos.QA&&s.quad&&s.quad.ano===s.ano){const gq=['A','B'].map(k=>s.quad[k]).find(g=>g&&g.includes(c.id));if(!gq)return 'nao';const o=gq.map(cl).sort((a,b)=>b.tq.p-a.tq.p||(b.tq.gp-b.tq.gc)-(a.tq.gp-a.tq.gc));return o.indexOf(c)<2?'ok':'meio'}
+  return c.posUlt&&c.posUlt<=8?'meio':'nao'}
+ return c.posUlt&&c.posUlt<=m.alvo?'ok':'nao'}
+function metaTxt(c){const m=metaDe(c);if(!m)return '';const st=metaStatus(c);
+ return `<p class="sm" style="margin:6px 0 0">🎯 <b>${esc(c.nome)}</b> · meta: ${esc(m.desc)} · torcida ${humorTxt(c)} · ${c.posUlt&&m.key!=='D'?`hoje ${c.posUlt}º · `:''}${st==='zero'?'<span class="mut">⏳ a temporada vai começar</span>':st==='ok'?'<b class="pos">✅ batendo a meta</b>':st==='meio'?'<b style="color:#eab308">🟡 no caminho</b>':'<b class="neg">❌ fora da meta</b>'}</p>`}
+const metasDe=f=>meus().filter(f).map(metaTxt).join('');
+function chipsBR(){const cp=['CB','LIB','SUL'].includes(filtro);
+ return `<div class="seg"><button type="button" class="${cp?'':'on'}" onclick="filtro='A';render()">🏆 Campeonatos</button><button type="button" class="${cp?'on':''}" onclick="filtro='CB';render()">🏅 Copas</button></div>
+ <div class="chips">${(cp?[['CB','Copa do Brasil'],['LIB','Libertadores'],['SUL','Sul-Americana']]:[['A','Série A'],['B','Série B'],['C','Série C'],['D','Série D']]).map(([k,nm])=>`<button type="button" class="chip ${filtro===k?'on':''}" onclick="filtro='${k}';render()">${nm}</button>`).join('')}</div>`}
+function tGruposD(){const jg=s.clubes.some(c=>c.liga==='BR'&&c.divUlt==='D'&&c.tb&&c.grpD!=null);
+ if(!jg)return `<p class="sm mut">Os grupos são sorteados no começo da temporada.</p>${tabela(s.clubes.filter(c=>c.liga==='BR'&&c.div==='D'),()=>'','Clubes da Série D. Lista aproximada: a Série D real tem 96 clubes.')}`;
+ return [0,1,2,3].map(g=>{const l=s.clubes.filter(c=>c.liga==='BR'&&c.divUlt==='D'&&c.grpD===g&&c.tb).sort((a,b)=>b.tb.p-a.tb.p||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc));
+  return `<p class="sm" style="margin:10px 0 4px"><b>Grupo ${'ABCD'[g]}</b></p><table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${l.map((c,i)=>`<tr class="lin ${i<4?'liber':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,20)}<b>${esc(c.nome)}</b></div></td><td class="r"><b>${c.tb.p}</b></td><td class="r">${c.tb.j}</td><td class="r">${c.tb.gp-c.tb.gc>0?'+':''}${c.tb.gp-c.tb.gc}</td></tr>`).join('')}</table>`}).join('')}
+function tBrasil(){const jg=s.clubes.some(c=>c.tb&&c.liga==='BR'),l=s.clubes.filter(c=>c.liga==='BR'&&(jg?c.divUlt:c.div)===filtro);
+ const zona=(i,n)=>filtro==='C'?(i<8?'liber':i>=n-4?'cai':''):filtro==='D'?'':filtro==='B'&&i<4?'sobe':filtro==='A'&&i<4?'liber':i>=n-4?'cai':'';
+ const chips=`${chipsBR()}`;
+ const cps=s.temp&&s.temp.ano===s.ano&&s.temp.copas||s.copasUlt||{};
+ if(['CB','LIB','SUL'].includes(filtro))return `<div class="card">${chips}<h3 style="margin-top:10px">${{CB:'🏆 Copa do Brasil',LIB:'🌎 Libertadores',SUL:'🌎 Sul-Americana'}[filtro]} ${s.temp&&s.temp.ano===s.ano?s.ano:s.ano-1}</h3><p class="sm mut">${{CB:'Séries A, B e C. Até as oitavas, jogo único; depois, ida e volta. Campeão leva ~R$ 85 mi e vaga na Libertadores.',LIB:'6 primeiros do Brasileirão + campeão da Copa do Brasil. Campeão leva ~R$ 200 mi.',SUL:'Do 7º ao 12º do Brasileirão. Campeão leva ~R$ 50 mi.'}[filtro]}</p>${tCopa(cps[{CB:'cb',LIB:'lib',SUL:'sul'}[filtro]])}</div>`;
+ if(filtro==='D')return `<div class="card">${chips}<p class="sm mut" style="margin:8px 0">4 grupos de 8 (ida e volta). Os 4 primeiros de cada grupo vão pro mata-mata. Os 4 semifinalistas sobem pra Série C.</p>${tGruposD()}${metasDe(c=>c.liga==='BR'&&c.div==='D')}${cps.d?`<div class="alerta"><b>⚔️ Mata-mata</b>${tCopa(cps.d)}</div>`:''}</div>`;
+ return `<div class="card">${chipsBR()}
+ <p class="sm mut" style="margin:8px 0">${filtro==='A'?'🟦 G4 (Libertadores) · 6 primeiros vão pra Libertadores':filtro==='B'?'🟩 sobem 4':'🟦 8 primeiros vão pro quadrangular (2 de cada grupo sobem)'} · 🟥 caem 4</p>${filtro==='C'?tabQuad():''}${tabela(l,zona,'Divisões de 2027. Valores: Sports Value 2025/2026. * = estimativa.')}${metasDe(c=>c.liga==='BR'&&c.div===filtro)}</div>`}
+function tFora(){const ch=`<div class="seg"><button type="button" class="${filtroExt==='UCL'?'':'on'}" onclick="filtroExt='Inglaterra';render()">🌍 Ligas</button><button type="button" class="${filtroExt==='UCL'?'on':''}" onclick="filtroExt='UCL';render()">⭐ Champions</button></div>`;
+ if(filtroExt==='UCL'){const cps=s.temp&&s.temp.ano===s.ano&&s.temp.copas||s.copasUlt||{};return `<div class="card">${ch}<h3 style="margin-top:10px">⭐ Champions League</h3><p class="sm mut">6 de Inglaterra, Espanha, Itália e Alemanha; 4 de França e Portugal. Participar já rende ~R$ 100 mi; o campeão soma ~R$ 450 mi.</p>${tCopa(cps.ucl)}</div>`}
+ const k=LIGAS[filtroExt]?filtroExt:'Inglaterra',l=s.clubes.filter(c=>c.liga===k);
+ return `<div class="card">${ch}<div class="chips">${Object.keys(LIGAS).map(p=>`<button type="button" class="chip ${k===p?'on':''}" onclick="filtroExt='${p}';render()">${esc(LIGAS[p].replace('Serie A italiana','Serie A ITA'))}</button>`).join('')}</div>
+ <p class="sm mut" style="margin:8px 0">${esc(LIGAS[k])} · ${l.length} clubes · ${k==='Arábia'?'🟦 campeão':'🟦 top 4 (Champions)'}. A liga anda junto com o Brasileirão.</p>${tabela(l,i=>k==='Arábia'?(i===0?'liber':''):i<4?'liber':'','')}${metasDe(c=>c.liga===k)}</div>
+ <p class="sm mut">Valores: Forbes/Sportico 2026 (US$ × R$ 5,4). * = estimativa.</p>`}
+function pois(l){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>L);return k-1}
+function simLiga(l){l.forEach(c=>{c.tb={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};c.divUlt=c.div});
+ for(const h of l)for(const a of l){if(h===a)continue;
+  const gh=pois(Math.min(4,1.4*Math.exp((h.f-a.f)*.035))),ga=pois(Math.min(4,1.1*Math.exp((a.f-h.f)*.035)));
+  h.tb.j++;a.tb.j++;h.tb.gp+=gh;h.tb.gc+=ga;a.tb.gp+=ga;a.tb.gc+=gh;
+  if(gh>ga){h.tb.v++;h.tb.p+=3;a.tb.d++}else if(gh<ga){a.tb.v++;a.tb.p+=3;h.tb.d++}else{h.tb.e++;a.tb.e++;h.tb.p++;a.tb.p++}}
+ l.sort((a,b)=>b.tb.p-a.tb.p||b.tb.v-a.tb.v||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc)||b.tb.gp-a.tb.gp);l.forEach((c,i)=>c.posUlt=i+1)}
+function reforcar(id,d){const c=cl(id);elenco(c);syncF(c);const g=Math.min(d,97-c.f);if(g<=0)return toast('Over máximo atingido.');
+ const x=custoRef(c,d),pc=Math.min(x,orcLivre(c)),pv=x-pc;if(s.dinheiro<pv)return toast('Dinheiro insuficiente: o orçamento do clube acabou e o resto sairia do seu caixa.');const a=c.f,alvo=c.f+g,novos=[];let n=0;
+ while(c.f<alvo-.05&&n<15){n++;const fraco=[...titulares(c).set].sort((p,q)=>p.over-q.over)[0];
+  const j=novoJog(c,fraco.pos,Math.min(97,Math.max(fraco.over+2,alvo+ri(0,3))),ri(21,29));c.elenco.push(j);novos.push(j);syncF(c)}
+ novos.forEach(j=>j.custo=Math.round(x/novos.length));cortar(c);syncF(c);c.comprasAno=(c.comprasAno||0)+pc;s.dinheiro-=pv;c.investido+=pv;c.inv=true;
+ feito(`📈 ${c.nome} contratou ${novos.map(j=>`${j.nome} (${j.pos}, ${j.over})`).join(', ')} por ${fmt(x)}${pc?` (${fmt(pc)} entram como despesa do clube`+(pv?`, ${fmt(pv)} saíram do seu caixa)`:')'):''}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
+/* custo por +1 de over depende da divisão: jogadores da Série C são bem mais baratos */
+const CUSTO_DIV={A:10e6,B:5e6,C:2e6,D:1e6,INT:25e6};
+const custoOver=c=>c.liga==='BR'?CUSTO_DIV[c.div]:CUSTO_DIV.INT;
+/* orçamento de contratações do clube por temporada: 50% da receita base. O que o clube paga entra como despesa no fim do ano; acima disso, sai do caixa do dono */
+const orcamento=c=>Math.round(receitaBase(c)*.6/1e5)*1e5;
+const orcLivre=c=>Infinity; /* sem limite de gastos: se o clube gastar demais, o prejuízo vira dívida */
+function selPag(c,id){return `<label class="f"><span>Quem paga?</span><select id="${id||'pPag'}"><option value="clube">${esc(c.nome)} paga · despesa do clube (pode virar dívida)</option><option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>`}
+function pagar(c,x,modo){if(modo==='clube'){if(x>orcLivre(c)){toast(`O ${c.nome} só pode gastar mais ${fmt(orcLivre(c))} nesta temporada. Pague com seu caixa.`);return false}c.comprasAno=(c.comprasAno||0)+x;return true}
+ if(s.dinheiro<x){toast('Dinheiro insuficiente no seu caixa.');return false}s.dinheiro-=x;c.investido+=x;c.inv=true;return true}
+/* empresários: oferecem jogadores livres no mercado, renovam a cada bloco de rodadas */
+const EMPRES=['Giuliano Bertolucci','André Cury','Carlos Leite','Wagner Ribeiro','Eduardo Uram','Kia Joorabchian','Paulo Pitombo','Marcelo Robalinho','Fernando Garcia','Rodrigo Lima'];
+function listaEmp(c){const k=s.ano+'-'+(s.temp&&s.temp.ano===s.ano?s.temp.rodada:0);if(c.emp&&c.emp.k===k)return c.emp.l;
+ const mk=(idade,over,pot)=>{const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade,over:clamp(Math.round(over),45,93),emp:pick(EMPRES)};p.pot=clamp(Math.round(pot!=null?pot:p.over),p.over,95);potDe(p);return p};
+ const l=Array.from({length:ri(4,6)},()=>{const idade=ri(20,32),o=c.f+ri(-1,8);return mk(idade,o,idade<=23?o+ri(1,7):null)});
+ /* 1 ou 2 promessas: garotos com potencial alto, ainda baratos */
+ for(let n=ri(1,2);n>0;n--){const o=c.f+ri(-9,-3);l.push(mk(ri(17,19),o,o+ri(10,22)))}
+ c.emp={k,l:l.map(p=>{const v=vj(p);p.preco=Math.round(v*rnd(1,1.2)/1e5)*1e5;p.luvas=p.idade<=19?0:Math.round(v*luvasPct(interesse(p,c,c,15).v)/1e5)*1e5;p.preco+=p.luvas;return p}).sort((a,b)=>b.over-a.over)};return c.emp.l}
+function abrirEmpresarios(cid){if(!checaJanela())return;const c=cl(cid);elenco(c);const l=listaEmp(c);syncF(c);
+ openModal(`<p class="sm mut">${esc(c.nome)} · over ${c.f.toFixed(1)}</p><h2>🕴️ Empresários oferecem</h2><p class="sm mut" style="margin:2px 0 8px">Jogadores sem clube ou liberados. A lista muda a cada bloco de rodadas. Preço já inclui a comissão do empresário.</p>
+ ${selPag(c,'ePag')}
+ ${l.length?l.map(p=>{const ganho=dF(c,()=>{c.elenco.push(p)});c.elenco=c.elenco.filter(x=>x!==p);syncF(c);return `<div class="item"><div class="tx"><b>${esc(p.nome)} <span class="pill">${p.pos}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span> · pot. ${estrelas(p)} · vale ${fmt(vj(p))}<br>${esc(p.emp)} pede <b style="color:#fff">${fmt(p.preco)}</b>${p.luvas?` (inclui ${fmt(p.luvas)} de luvas)`:''} · ${ganho>0.05?`<span class="pos">over do time +${ganho.toFixed(1)}</span>`:'não entra de titular'}</span></div>
+  <button type="button" class="btn mini" onclick="contratarEmp('${c.id}','${p.id}')">Contratar</button></div>`}).join(''):'<p class="sm mut">Ninguém novo por enquanto. Volte depois do próximo bloco de rodadas.</p>'}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
+function contratarEmp(cid,jid){const c=cl(cid),p=listaEmp(c).find(x=>x.id===jid);if(!p)return;const modo=document.getElementById('ePag').value;
+ if(!pagar(c,p.preco,modo))return;c.emp.l=c.emp.l.filter(x=>x!==p);const a=c.f;
+ elenco(c).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:p.pot,custo:p.preco});cortar(c);syncF(c);
+ feito(`✍️ ${c.nome} contratou ${p.nome} (${p.pos}, over ${p.over}) por ${fmt(p.preco)}${modo==='clube'?' (despesa do clube)':' (do seu caixa)'}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
+const custoRef=(c,d)=>Math.round(Math.max(0,Math.min(d,97-c.f))*custoOver(c));
+let rankF='global',rankN=50;
+/* grupos donos de clubes (participações aproximadas, 2026). Se você comprar cotas de um clube, a parte deles diminui na mesma proporção */
+const GRUPOS=[['🔵','City Football Group',[['Manchester City',100],['Girona',47],['Bahia',90],['Troyes',100]]],
+ ['🇸🇦','PIF (fundo saudita)',[['Newcastle',85],['Al-Hilal',75],['Al-Nassr',75],['Al-Ittihad',75],['Al-Ahli',75]]],
+ ['🇶🇦','Qatar Sports Investments',[['PSG',87.5],['Braga',21.7]]],['🐂','Red Bull',[['RB Leipzig',99],['Bragantino',100],['Paris FC',11]]],
+ ['🔷','BlueCo',[['Chelsea',100],['Strasbourg',100]]],['⚾','Fenway Sports Group',[['Liverpool',100]]],['🏈','Kroenke',[['Arsenal',100]]],
+ ['💼','Família Glazer',[['Manchester United',71]]],['⚙️','Ineos',[['Manchester United',29],['Nice',100]]],['🐦','RedBird',[['Milan',99],['Toulouse',100]]],
+ ['🌳','Oaktree',[['Inter de Milão',99]]],['🏗️','Friedkin Group',[['Roma',99],['Everton',99]]],['🚗','Exor (família Agnelli)',[['Juventus',64]]],
+ ['🎬','De Laurentiis',[['Napoli',100]]],['🐓','ENIC (Joe Lewis)',[['Tottenham',86]]],['🦁','V Sports',[['Aston Villa',100]]],['🏦','Pagliuca (Bain)',[['Atalanta',55]]],
+['🐔','Galo Holding',[['Atlético-MG',75]]],['🦊','Pedro Lourenço',[['Cruzeiro',90]]]];
+function valorGrupos(){const g=grupos().map(({ic,nome:n,l})=>{const it=l.map(([nm,pc])=>{const c=s.clubes.find(x=>x.nome===nm);if(!c)return null;const ef=pc*(100-c.cota)/100;return ef>0.5?{c,pc:ef,v:liquido(c)*ef/100}:null}).filter(Boolean);return{ic,nome:n,it,v:it.reduce((a,x)=>a+x.v,0)}}).filter(x=>x.it.length);
+ const meu=cotas().map(c=>({c,pc:c.cota,v:liquido(c)*c.cota/100}));g.push({ic:'⭐',nome:s.nome,it:meu,v:meu.reduce((a,x)=>a+x.v,0),eu:true});return g.sort((a,b)=>b.v-a.v)}
+function segRank(){const cl=rankF!=='grupos';return `<div class="seg"><button type="button" class="${cl?'on':''}" onclick="rankF='global';render()">🏟️ Clubes</button><button type="button" class="${cl?'':'on'}" onclick="rankF='grupos';render()">💼 Grupos</button></div>${cl?`<div class="chips">${[['global','🌍 Global'],['br','🇧🇷 Só brasileiros']].map(([k,n])=>`<button type="button" class="chip ${rankF===k?'on':''}" onclick="rankF='${k}';rankN=50;render()">${n}</button>`).join('')}</div>`:''}`}
+function tGrupos(){const g=valorGrupos(),pos=g.findIndex(x=>x.eu)+1;
+ return `<p class="sm mut" style="margin:8px 0">Grupos donos de clubes pelo valor das participações (valor de mercado dos clubes, com desconto da dívida). Participações aproximadas de 2026. Seu caixa não entra na conta.</p>
+ <p class="sm" style="margin:0 0 8px">⭐ <b>${esc(s.nome)}</b> está em <b>${pos}º</b>${pos>1?` · faltam ${fmt(g[pos-2].v-g[pos-1].v)} pra passar ${esc(g[pos-2].nome)}`:' · o maior grupo do futebol! 👑'}</p>
+ ${g.map((x,i)=>`<details class="card grp ${x.eu?'eu':''}" style="margin-top:8px;padding:10px 12px"><summary class="row" style="list-style:none;cursor:pointer"><b style="font-family:var(--head);font-size:18px;width:24px;color:#c9d4e2">${i+1}</b><span style="font-size:22px">${x.ic}</span><span style="flex:1;min-width:0"><b>${esc(x.nome)}</b><br><span class="sm mut">${x.it.length} clube${x.it.length===1?'':'s'}</span></span><b style="font-family:var(--head);font-size:18px" class="${x.eu?'':'pos'}">${fmt(x.v)}</b></summary>
+  <div style="margin-top:8px">${x.it.length?x.it.map(y=>`<div class="row" style="padding:5px 0;border-top:1px solid var(--line)" onclick="abrirClube('${y.c.id}')">${escudo(y.c,20)}<span class="sm" style="flex:1">${esc(y.c.nome)} · ${Math.round(y.pc)}%</span><span class="sm">${fmt(y.v)}</span></div>`).join(''):'<p class="sm mut">Nenhum clube ainda.</p>'}</div></details>`).join('')}`}
+function tRank(){if(rankF==='grupos')return `<div class="card">${segRank()}</div>${tGrupos()}`;const l=s.clubes.filter(c=>rankF==='global'||c.liga==='BR').sort((a,b)=>valor(b)-valor(a)),tot=l.length;
+ const lin=l.slice(0,rankN).map((c,i)=>{const v=valor(c),v0=vIni(c),dv=v0?(v/v0-1)*100:0;
+  return `<tr class="lin ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,22)}<span><b>${esc(c.nome)}</b><br><span class="sm mut">${c.liga==='BR'?'Série '+c.div:esc(LIGAS[c.liga])}</span></span></div></td><td class="r"><b>${fmt(v)}</b><br><span class="sm ${dv>=0.5?'pos':dv<=-0.5?'neg':'mut'}">${Math.abs(dv)<0.5?'=':(dv>0?'▲ ':'▼ ')+Math.abs(dv).toFixed(0)+'%'}</span></td></tr>`}).join('');
+ const meusR=l.map((c,i)=>[c,i+1]).filter(([c])=>c.cota>0);
+ return `<div class="card">${segRank()}
+ <p class="sm mut" style="margin:8px 0">Clubes mais valiosos ${rankF==='global'?'do mundo no jogo':'do Brasil'} em ${s.ano}. A seta mostra quanto o valor mudou desde o começo do jogo.</p>
+ ${meusR.length?`<p class="sm" style="margin:0 0 8px">Seus clubes: ${meusR.map(([c,i])=>`<b>${esc(c.nome)}</b> ${i}º`).join(' · ')}</p>`:''}
+ <table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">Valor</th></tr>${lin}</table>
+ ${tot>rankN?`<div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="rankN+=50;render()">Ver mais (${tot-rankN} restantes)</button></div>`:''}</div>`}
+function tHist(){let h=quadroConq();
+ if(s.titulos.length){const g={};s.titulos.forEach(t=>{const k=t.clube+' · '+t.nome;(g[k]=g[k]||[]).push(t.ano)});h+=`<div class="card"><h3>🏆 Títulos dos seus clubes</h3>${Object.entries(g).map(([k,a])=>`<div class="item"><div class="tx"><b class="tit">${a.length}x ${esc(k)}</b><span class="sm mut">${a.join(', ')}</span></div></div>`).join('')}</div>`}
+ if(s.vendas.length)h+=`<div class="card"><h3>Cotas vendidas</h3><table>${s.vendas.slice().reverse().map(v=>{const l=v.venda-v.custo;return `<tr><td>${v.pct}% do ${esc(v.nome)}<br><span class="sm mut">${v.de}–${v.ate}</span></td><td class="r">${fmt(v.venda)}<br><span class="sm ${l<0?'neg':'pos'}">${l<0?'-':'+'}${fmt(Math.abs(l))}</span></td></tr>`}).join('')}</table></div>`;
+ if(s.fin.length)h+=`<div class="card"><h3>Ano a ano</h3><table><tr><th>Ano</th><th class="r">Resultado</th><th class="r">Patrimônio</th></tr>${s.fin.slice(-20).reverse().map(f=>`<tr><td>${f.ano}</td><td class="r ${f.res<0?'neg':'pos'}">${f.res<0?'':'+'}${fmt(f.res)}</td><td class="r">${fmt(f.pat)}</td></tr>`).join('')}</table></div>`;
+ const pa={};s.log.forEach(l=>(pa[l.ano]=pa[l.ano]||[]).push(l.t));
+ h+=`<div class="card feed"><h3>Linha do tempo</h3>${Object.keys(pa).sort((a,b)=>b-a).slice(0,30).map(a=>`<div class="yr">${a}</div>${pa[a].map(t=>`<p>${esc(t)}</p>`).join('')}`).join('')}</div>
+ <div class="btns"><button type="button" class="btn sec mini" onclick="s.ultRep&&showReport(s.ultRep)" ${s.ultRep?'':'disabled'}>Ver último ano</button><button type="button" class="btn sec mini" onclick="reiniciar()">Recomeçar</button></div>`;
+ return h}
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!evAtual)fecharModal()});
+load();render();
+</script>
+
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claudeusercontent|127\.0\.0\.1/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
