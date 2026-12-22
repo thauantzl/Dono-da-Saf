@@ -307,9 +307,11 @@ const valor=c=>Math.round(c.vb*(c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1)/1e5)
 const RB_MIN={A:330e6,B:45e6,C:10e6,D:3e6,E:8e5};
 /* a receita não segue mais o valor do clube (isso criava bola de neve). Ela cresce devagar com desempenho e títulos, entre 70% e 180% da receita inicial */
 const receitaBase=c=>{const b=c.rbase||rbIni(c);return c.liga==='BR'?Math.max(b*MDIV[c.div]/MDIV[c.divIni],RB_MIN[c.div]||0):b};
-/* dívida inicial aprox. (R$): Forbes/Sports Value 2026 = valuation − valor líquido; demais = estimativa */
-const DIVIDA_REAL={'Flamengo':310e6,'Palmeiras':696e6,'São Paulo':635e6,'Cruzeiro':1153e6,'Atlético-MG':1857e6,'Corinthians':2500e6,'Vasco':690e6,'Botafogo':1500e6};
-const dividaIni=c=>DIVIDA_REAL[c.nome]||Math.round(c.vb*(c.liga!=='BR'?.1:{A:.3,B:.25,C:.2,D:.15,E:.1}[c.div])/1e6)*1e6;
+/* dívida inicial (R$): balanços de 2025. 20 maiores: Sports Value ("Finanças TOP 20 clubes brasileiros em 2025");
+   demais da Série A/B: levantamento de endividamento 2025 publicado pelo BP Money. Clubes sem dado = estimativa pelo valor do clube */
+const DIVIDA_REAL={'Corinthians':2447e6,'Atlético-MG':2290.3e6,'Botafogo':1571.2e6,'Cruzeiro':1152.8e6,'Palmeiras':1149.8e6,'Internacional':929.2e6,'Santos':890e6,'São Paulo':858.2e6,'Vasco':839.3e6,'Fluminense':824.4e6,'Grêmio':778.4e6,'Flamengo':472.8e6,'Bragantino':424.9e6,'Sport':379.6e6,'Vitória':350.6e6,'Fortaleza':223.2e6,'Ceará':174.1e6,'Bahia':167.8e6,'Athletico-PR':83.1e6,'Mirassol':0,
+ 'Náutico':292e6,'América-MG':283e6,'Avaí':268e6,'Ponte Preta':240e6,'Coritiba':185e6,'Vila Nova':175e6,'Chapecoense':174e6,'Novorizontino':167e6,'Goiás':114e6,'Botafogo-SP':89e6,'São Bernardo':77e6,'Athletic-MG':72e6,'Londrina':60e6,'Atlético-GO':42e6,'Cuiabá':40e6,'Remo':37e6,'Criciúma':37e6,'Juventude':29e6,'Operário-PR':4.2e6,'CRB':0.9e6};
+const dividaIni=c=>c.liga==='BR'&&c.nome in DIVIDA_REAL?Math.round(DIVIDA_REAL[c.nome]):Math.round(c.vb*(c.liga!=='BR'?.1:{A:.3,B:.25,C:.2,D:.15,E:.1}[c.div])/1e6)*1e6;
 /* preço do clube = valor − metade da dívida (desconto por assumir a dívida), nunca abaixo de 35% do valor */
 const liquido=c=>Math.max(valor(c)*.35,valor(c)-(c.divida||0)*.5);
 const JUROS=.12;
@@ -339,6 +341,7 @@ setTimeout(()=>{if(s){ajustarSave();save();render()}},0);
 if(s.elencoReal!==3){s.clubes.forEach(c=>{if(REAIS[c.nome]&&c.cota<51){c.elenco=null;delete c.bonus}});s.elencoReal=3;save()}
 if(s.extOk!==2){const nomes=new Set(INT.map(x=>x[0]));s.clubes=s.clubes.filter(c=>c.liga==='BR'||nomes.has(c.nome)||c.cota>0);s.temp&&Object.keys(LIGAS).forEach(k=>{if(s.temp.jogos[k])delete s.temp.jogos[k]});const novos=buildClubes().filter(n=>n.liga!=='BR'&&!s.clubes.some(c=>c.nome===n.nome));novos.forEach((n,i)=>{n.id='x'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.extOk=2;save()}
 if(!s.masterFix){s.clubes.forEach(c=>{if(c.master&&c.master.fim>s.ano+2)c.master.fim=s.ano+2});s.masterFix=1}
+if(!s.divFix){s.clubes.forEach(c=>{if(c.liga==='BR'&&c.nome in DIVIDA_REAL&&!c.cota)c.divida=Math.round(DIVIDA_REAL[c.nome])});s.divFix=1}
 if(!s.ovFix){s.clubes.forEach(c=>{if(c.liga!=='BR')return;c.f=ajBR(c.f);if(c.base)c.base=ajBR(c.base);(c.elenco||[]).concat(c.baseJ||[]).forEach(p=>{p.over=Math.round(ajBR(p.over));if(p.pot!=null)p.pot=Math.max(p.over,Math.round(ajBR(p.pot)))});if(c.cota>=51&&c.elenco)syncF(c)});s.ovFix=1}
 if(!s.eOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='E'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='e'+i+Math.random().toString(36).slice(2,6);s.clubes.push(n)});s.eOk=1}
 if(!s.dOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='D'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='d'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.dOk=1;save()}
