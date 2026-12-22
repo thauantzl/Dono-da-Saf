@@ -318,7 +318,7 @@ const PART_REC=.08;
 /* valor do jogador calibrado pelo mercado real (Transfermarkt, € × 6):
    over 60 ≈ R$ 1,2 mi (Série C) · 70 ≈ R$ 8 mi (Série B forte) · 75 ≈ R$ 25 mi (titular de Série A) · 80 ≈ R$ 70 mi · 85 ≈ R$ 200 mi · 90 ≈ R$ 600 mi
    Jovem vale também pelo potencial: até 24 anos, soma uma parte do valor que ele pode chegar a ter. */
-const VPTS=[[40,.1e6],[50,.3e6],[55,.55e6],[60,1.2e6],[65,3e6],[70,8e6],[75,25e6],[80,70e6],[85,200e6],[90,600e6],[94,1100e6],[97,1500e6]];
+const VPTS=[[40,.1e6],[50,.3e6],[55,.55e6],[60,1.2e6],[65,3e6],[70,8e6],[75,30e6],[80,90e6],[85,230e6],[90,600e6],[94,1100e6],[97,1500e6]];
 function valorBase(o){if(o<=VPTS[0][0])return VPTS[0][1];for(let k=1;k<VPTS.length;k++){const[a,va]=VPTS[k-1],[b,vb]=VPTS[k];if(o<=b)return Math.exp(Math.log(va)+(Math.log(vb)-Math.log(va))*(o-a)/(b-a))}return VPTS[VPTS.length-1][1]}
 const fatIdade=i=>i<=27?1:i===28?.9:i===29?.8:i===30?.7:i===31?.55:i===32?.45:i===33?.35:.25;
 const fatPot=i=>i<=17?.35:{18:.3,19:.26,20:.22,21:.18,22:.13,23:.08,24:.04}[i]||0;
@@ -339,6 +339,7 @@ setTimeout(()=>{if(s){ajustarSave();save();render()}},0);
 if(s.elencoReal!==3){s.clubes.forEach(c=>{if(REAIS[c.nome]&&c.cota<51){c.elenco=null;delete c.bonus}});s.elencoReal=3;save()}
 if(s.extOk!==2){const nomes=new Set(INT.map(x=>x[0]));s.clubes=s.clubes.filter(c=>c.liga==='BR'||nomes.has(c.nome)||c.cota>0);s.temp&&Object.keys(LIGAS).forEach(k=>{if(s.temp.jogos[k])delete s.temp.jogos[k]});const novos=buildClubes().filter(n=>n.liga!=='BR'&&!s.clubes.some(c=>c.nome===n.nome));novos.forEach((n,i)=>{n.id='x'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.extOk=2;save()}
 if(!s.masterFix){s.clubes.forEach(c=>{if(c.master&&c.master.fim>s.ano+2)c.master.fim=s.ano+2});s.masterFix=1}
+if(!s.ovFix){s.clubes.forEach(c=>{if(c.liga!=='BR')return;c.f=ajBR(c.f);if(c.base)c.base=ajBR(c.base);(c.elenco||[]).concat(c.baseJ||[]).forEach(p=>{p.over=Math.round(ajBR(p.over));if(p.pot!=null)p.pot=Math.max(p.over,Math.round(ajBR(p.pot)))});if(c.cota>=51&&c.elenco)syncF(c)});s.ovFix=1}
 if(!s.eOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='E'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='e'+i+Math.random().toString(36).slice(2,6);s.clubes.push(n)});s.eOk=1}
 if(!s.dOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='D'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='d'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.dOk=1;save()}
 if(!s.finFix){s.clubes.forEach(c=>{c.rbase=rbIni(c);const lim=vIni(c)*3.5;if(c.vb>lim)c.vb=lim});s.finFix=1;save()}
@@ -358,7 +359,9 @@ function feito(msg){if(msg){addLog(msg);toast(msg)}s.clubes.forEach(c=>c.f=clamp
 
 function vIni(c){if(!Object.keys(VINI).length){BR_A.concat(BR_B,BR_C,BR_D).forEach(x=>VINI[x[0]]=x[2]*1e6);BR_E.forEach(x=>VINI[x[0]]=x[3]*1e6);INT.forEach(x=>VINI[x[0]]=x[3]*1e9*USD)}return VINI[c.nome]||c.vb}
 const rbIni=c=>vIni(c)*(c.liga==='BR'?.25:.16);
-function buildClubes(){let id=0;const out=[],mk=(nome,liga,div,f,vb,est)=>out.push({id:'c'+(id++),nome,liga,div,divIni:div,vb,est:!!est,f,base:f,divida:null,cota:0,pago:0,investido:0,lucroUlt:null,posUlt:null,inv:false,ofertas:[]});
+/* over do Brasil comprimido pra ficar parecido com o nível real (Flamengo ~78, Série D ~55) */
+const ajBR=o=>o>55?Math.round((55+(o-55)*.8)*10)/10:o;
+function buildClubes(){let id=0;const out=[],mk=(nome,liga,div,f,vb,est)=>(f=liga==='BR'?ajBR(f):f,out.push({id:'c'+(id++),nome,liga,div,divIni:div,vb,est:!!est,f,base:f,divida:null,cota:0,pago:0,investido:0,lucroUlt:null,posUlt:null,inv:false,ofertas:[]}));
  BR_A.forEach(([n,f,v,e])=>mk(n,'BR','A',f,v*1e6,e));BR_B.forEach(([n,f,v,e])=>mk(n,'BR','B',f,v*1e6,e));BR_C.forEach(([n,f,v,e])=>mk(n,'BR','C',f,v*1e6,e));BR_D.forEach(([n,f,v,e])=>mk(n,'BR','D',f,v*1e6,e));BR_E.forEach(([n,u,f,v])=>mk(n,'BR','E',f,v*1e6,1));INT.forEach(([n,l,f,v,e])=>mk(n,l,null,f,v*1e9*USD,e));out.forEach(c=>c.divida=dividaIni(c));return out}
 function lerCap(){const v=parseFloat(String(document.getElementById('cVal').value).replace(/\./g,'').replace(',','.'));return Math.round((v||0)*+document.getElementById('cUni').value)}
 function prevCap(){const c=lerCap();document.getElementById('cPrev').textContent=c>0?fmt(c):'—'}
@@ -1192,7 +1195,7 @@ const ORD_POS=['GOL','ZAG','LAT','VOL','MEI','ATA'];
 function nomeJog(c){const k=c.liga==='BR'||R()<.2?'BR':c.liga,[a,b]=NOMES[k]||NOMES.BR;return pick(a)+' '+pick(b)}
 function novoJog(c,pos,over,idade){const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos,idade,over:clamp(Math.round(over),40,97)};potDe(p);return p}
 function elenco(c){if(!c.elenco){
-  if(REAIS[c.nome]){c.elenco=REAIS[c.nome].split(';').map(x=>{const [nome,pos,o,i]=x.split('|');return{id:'j'+Math.random().toString(36).slice(2,9),nome,pos,idade:+i,over:+o,real:true}});
+  if(REAIS[c.nome]){c.elenco=REAIS[c.nome].split(';').map(x=>{const [nome,pos,o,i]=x.split('|');return{id:'j'+Math.random().toString(36).slice(2,9),nome,pos,idade:+i,over:c.liga==='BR'?Math.round(ajBR(+o)):+o,real:true}});
    const falta={};POS_EL.forEach(p=>falta[p]=(falta[p]||0)+1);c.elenco.forEach(p=>falta[p.pos]--);
    Object.entries(falta).forEach(([pos,n])=>{for(let k=0;k<n;k++)c.elenco.push(novoJog(c,pos,c.f-rnd(4,9),ri(18,30)))});}
   else c.elenco=POS_EL.map((pos,i)=>novoJog(c,pos,c.f+(i<11?rnd(-3,4):rnd(-9,-3)),ri(18,34)));
@@ -1310,6 +1313,8 @@ function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob
  const sai=c.elenco.filter(p=>R()<(p.idade>=37?1:{33:.1,34:.25,35:.45,36:.7}[p.idade]||0)),apos=[];
  sai.forEach(p=>{const n=meu?novoJog(c,p.pos,c.f-rnd(6,11),ri(17,19)):novoJog(c,p.pos,c.f-rnd(1,5),ri(20,27));apos.push(`${p.nome} (${p.idade})`);delete p.custo;delete p.anuncio;Object.assign(p,n,{real:false,dOver:0})});
  if(c.cota>0&&apos.length)addLog(`👴 ${c.nome}: ${apos.join(', ')} ${apos.length>1?'se aposentaram':'se aposentou'}. ${meu?'Subiram garotos da base no lugar.':'O clube contratou substitutos.'}`);
+ if(!meu){const alvo=c.base||c.f,x=xi(c);let d=0;if(x>alvo+2)d=-Math.round(x-alvo-1);else if(x<alvo-4)d=Math.round(alvo-2-x);
+  if(d)c.elenco.forEach(p=>{p.over=clamp(p.over+d,40,97);if(p.pot<p.over)p.pot=p.over;if(d<0&&p.pot>p.over+2)p.pot=Math.max(p.over,p.pot+d)})}
  if(meu)syncF(c);else c.bonus=clamp(c.f-xi(c),-8,8)})}
 function venderJog(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const parte=Math.round(o.v*c.cota/100);
  c.vendasAno=(c.vendasAno||0)+o.v;recVenda(o.nome,c.nome,o.v);if(c.elenco&&o.jid){c.elenco=c.elenco.filter(x=>x.id!==o.jid);syncF(c)}else c.f=Math.round((c.f-o.perda)*10)/10;c.ofertas=c.ofertas.filter(x=>x!==o);
