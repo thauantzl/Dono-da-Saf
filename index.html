@@ -100,8 +100,8 @@ details.sec .in{padding-bottom:12px}
 .box{margin-top:10px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;line-height:1.6}
 .seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:3px;margin-bottom:10px}.seg button{flex:1;padding:9px 4px;border:0;border-radius:10px;background:none;color:var(--mut);font-weight:700;font-size:14px;font-family:inherit}.seg button.on{background:#eab308;color:#111}
 
-.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px}
-.nav button{background:none;border:0;border-radius:12px;padding:6px 2px;font-size:11px;color:var(--mut);font-weight:600}
+.nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:5px}
+.nav button{background:none;border:0;border-radius:12px;padding:6px 1px;font-size:10.5px;letter-spacing:-.2px;color:var(--mut);font-weight:600}
 .nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:1px}
 .nav button.on{background:var(--card2);color:var(--tx)}
 /* ============ MODAL ============ */
@@ -788,6 +788,48 @@ function concluir(msg){s.evMsg=msg;fecharModal();save();render();if(msg)toast(ms
 
 window.addEventListener('error',e=>{try{toast('⚠️ Erro: '+(e.message||'desconhecido')+' — manda um print pro suporte')}catch(x){}});
 
+/* ============ MERCADO: procurar jogadores em todos os clubes ============ */
+const mk={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',buy:null,lim:30,obs:false};
+const ONDE=[['todos','Todo o mundo'],['BR','Só Brasil'],['A','Série A'],['B','Série B'],['C','Série C'],['D','Série D'],['E','Sem divisão'],['EXT','Só exterior'],...Object.keys(LIGAS).map(k=>['L:'+k,LIGAS[k]]),['LIVRE','Livres (empresários)']];
+const mkBuy=()=>{const l=meus();if(!l.length)return null;return l.find(c=>c.id===mk.buy)||l[0]};
+const precoEst=(p,c)=>p.pedido&&p.pedidoAno===s.ano?p.pedido:Math.round(vj(p)*(c&&p.over>=c.f?1.25:1.05)/1e5)*1e5;
+function mkLista(){const b=mkBuy(),q=mk.q.trim().toLowerCase(),obs=new Set(s.obs||[]),out=[];
+ const ok=(p)=>(!q||p.nome.toLowerCase().includes(q))&&(!mk.pos||p.pos===mk.pos)&&(!mk.idade||p.idade<=mk.idade)&&p.over>=mk.omin&&(!mk.pot||potDe(p)>=mk.pot)&&(!mk.obs||obs.has(p.id));
+ if(mk.onde==='todos'||mk.onde==='LIVRE'){if(b)listaEmp(b).forEach(p=>{if(ok(p)&&(!mk.preco||p.preco<=mk.preco))out.push({p,c:null,preco:p.preco,livre:1})})}
+ if(mk.onde!=='LIVRE')s.clubes.forEach(c=>{if(c.cota>=51)return;if(!c.elenco){if(c.liga==='BR'&&c.div==='E'&&mk.onde!=='E')return;elenco(c)}const BR=c.liga==='BR',d=c.div;
+  if(mk.onde==='BR'&&!BR||mk.onde==='EXT'&&BR||'ABCDE'.includes(mk.onde)&&mk.onde.length===1&&!(BR&&d===mk.onde)||mk.onde.startsWith('L:')&&c.liga!==mk.onde.slice(2))return;
+  c.elenco.forEach(p=>{if(!ok(p))return;const pr=precoEst(p,c);if(mk.preco&&pr>mk.preco)return;out.push({p,c,preco:pr})})});
+ let l=out;const O={over:(x,y)=>y.p.over-x.p.over||potDe(y.p)-potDe(x.p),pot:(x,y)=>potDe(y.p)-potDe(x.p)||x.p.idade-y.p.idade,barato:(x,y)=>x.preco-y.preco,novo:(x,y)=>x.p.idade-y.p.idade||y.p.over-x.p.over,gols:(x,y)=>((y.p.st&&y.p.st.ano===s.ano?y.p.st.g:0)-(x.p.st&&x.p.st.ano===s.ano?x.p.st.g:0))};
+ if(mk.ord==='melhora'&&b){l.sort(O.over);l=l.slice(0,150);l.forEach(x=>x.g=dF(b,()=>{b.elenco.push(x.p)}));l.sort((x,y)=>y.g-x.g)}else l.sort(O[mk.ord]||O.over);
+ return{l,tot:out.length}}
+function mkRes(){const el=document.getElementById('mkRes');if(el)el.innerHTML=mkResHtml()}
+function mkSet(k,v){mk[k]=v;mk.lim=30;mkRes()}
+let mkT=null;function mkBusca(v){mk.q=v;mk.lim=30;clearTimeout(mkT);mkT=setTimeout(mkRes,250)}
+function togObs(id){s.obs=s.obs||[];s.obs=s.obs.includes(id)?s.obs.filter(x=>x!==id):s.obs.concat([id]).slice(-60);save();mkRes()}
+function mkResHtml(){const b=mkBuy(),{l,tot}=mkLista(),obs=new Set(s.obs||[]);if(b)elenco(b);
+ if(!l.length)return `<p class="sm mut" style="margin:10px 0">Ninguém encontrado com esses filtros.</p>`;
+ return `<p class="sm mut" style="margin:8px 0">${tot} jogador${tot===1?'':'es'} encontrado${tot===1?'':'s'}${tot>mk.lim?` · mostrando ${Math.min(mk.lim,l.length)}`:''}</p>`+l.slice(0,mk.lim).map(x=>{const p=x.p,c=x.c,t=p.st&&p.st.ano===s.ano?p.st:null;
+  const g=x.g!=null?x.g:(b?dF(b,()=>{b.elenco.push(p)}):0),I=b?interesse(p,c||b,b,x.livre?15:0):null;
+  return `<div class="item"><div class="tx" style="cursor:pointer" onclick="${c?`verJog('${c.id}','${p.id}')`:''}"><b>${esc(p.nome)}${p.base?' 🌱':''} <span class="pill">${p.pos}</span></b><span class="sm mut">${c?`${escudo(c,16)} ${esc(c.nome)}`:`🕴️ livre · ${esc(p.emp)}`} · ${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span> · pot. ${estrelas(p)}${t&&t.j?`<br>📊 ${t.j} J · ${t.g} G · ${t.a} A · nota ${fmtN(t.n/t.j)}`:''}
+   <br>💰 <b style="color:#fff">${fmt(x.preco)}</b>${b?` · <b class="${g>0.05?'pos':g<-0.05?'neg':''}">${g>=0?'+':''}${g.toFixed(1)} over</b>${I?` · ${I.v>=60?'<span class="pos">topa vir</span>':I.v>=35?'topa com luvas':'<span class="neg">🤔 não convencido</span>'}`:''}`:''}</span></div>
+   <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" ${b?'':'disabled'} onclick="${c?`proposta('${c.id}','${p.id}')`:`contratarEmp('${b?b.id:''}','${p.id}')`}">${c?'Proposta':'Contratar'}</button><button type="button" class="btn sec mini" onclick="togObs('${p.id}')">${obs.has(p.id)?'★ Seguindo':'☆ Seguir'}</button></div></div>`}).join('')
+  +(l.length>mk.lim?`<div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="mk.lim+=30;mkRes()">Mostrar mais</button></div>`:'')}
+function tMercado(){const b=mkBuy(),sel=(k,ops)=>`<select style="width:100%;background:#0f1822;color:#fff;border:1px solid #2a3b4d;border-radius:10px;padding:9px;font:inherit;font-weight:600" onchange="mkSet('${k}',${typeof mk[k]==='number'?'+this.value':'this.value'})">${ops.map(([v,n])=>`<option value="${v}" ${String(mk[k])===String(v)?'selected':''}>${n}</option>`).join('')}</select>`;
+ const lab=(t,h)=>`<label class="sm mut" style="display:block">${t}${h}</label>`;
+ return `<div class="card"><h3 style="margin:0 0 6px">🔎 Mercado de jogadores</h3>
+ ${b?`${meus().length>1?lab('Contratar para',sel('buy',meus().map(c=>[c.id,`${c.nome} (over ${c.f.toFixed(1)})`]))):`<p class="sm mut" style="margin:0 0 6px">Contratando para o <b>${esc(b.nome)}</b> (over ${b.f.toFixed(1)}). ${txtJanela()}</p>`}`:'<div class="alerta sm">Pra contratar você precisa mandar (51% ou mais) em algum clube. Dá pra pesquisar mesmo assim.</div>'}
+ <input placeholder="🔎 Buscar pelo nome" value="${esc(mk.q)}" oninput="mkBusca(this.value)" style="width:100%;margin:8px 0;background:#0f1822;color:#fff;border:1px solid #2a3b4d;border-radius:10px;padding:11px;font:inherit">
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  ${lab('Posição',sel('pos',[['','Todas'],...Object.keys(POS).map(k=>[k,POS[k]])]))}
+  ${lab('Idade',sel('idade',[[0,'Qualquer'],[19,'Até 19'],[21,'Até 21'],[23,'Até 23'],[25,'Até 25'],[29,'Até 29']]))}
+  ${lab('Over mínimo',sel('omin',[[0,'Qualquer'],...[55,60,65,70,75,80,85].map(v=>[v,v+'+'])]))}
+  ${lab('Potencial',sel('pot',[[0,'Qualquer'],[76,'⭐⭐⭐+'],[82,'⭐⭐⭐⭐+'],[88,'⭐⭐⭐⭐⭐']]))}
+  ${lab('Preço até',sel('preco',[[0,'Qualquer'],...[1e6,3e6,5e6,10e6,20e6,50e6,100e6,200e6].map(v=>[v,fmt(v)])]))}
+  ${lab('Onde',sel('onde',ONDE))}
+ </div>
+ <div style="margin-top:8px">${lab('Ordenar por',sel('ord',[['over','Maior over'],['melhora','Mais melhora meu time'],['pot','Maior potencial'],['novo','Mais novos'],['barato','Mais baratos'],['gols','Mais gols no ano']]))}</div>
+ <div class="chips" style="margin-top:8px"><button type="button" class="chip ${mk.obs?'':'on'}" onclick="mk.obs=false;render()">Todos</button><button type="button" class="chip ${mk.obs?'on':''}" onclick="mk.obs=true;render()">★ Seguindo (${(s.obs||[]).length})</button></div>
+ <div id="mkRes">${mkResHtml()}</div></div>`}
 /* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
 const SLOTS_K='donoSAF_slots';let DBp=null;
 function db(){return DBp=DBp||new Promise((ok,er)=>{const r=indexedDB.open('donoSAF',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
@@ -1186,8 +1228,8 @@ function render(){const app=document.getElementById('app');document.getElementBy
  app.innerHTML=`<div class="top"><div class="row"><button type="button" class="voltar" onclick="abrirMenu()" aria-label="Menu">←</button><div class="who"><b>${esc(s.nome)}</b><span>Temporada ${s.ano} · ${nc} clube${nc===1?'':'s'}${nm?`, manda em ${nm}`:''}</span></div>
   <div class="money ${s.dinheiro<0?'neg':''}">${fmt(s.dinheiro)}<small>em caixa</small></div></div>
   <div class="subtop"><span>Patrimônio <b>${fmt(patrimonio())}</b></span><span>${s.temp&&s.temp.ano===s.ano?`${s.temp.rodada?mesDe(s.temp.rodada)[0]+' · ':''}Rodada <b>${s.temp.rodada}/${s.temp.total}</b>`:'Pré-temporada'}</span></div>${s.temp&&s.temp.ano===s.ano?`<div class="prog"><i style="width:${Math.round(s.temp.rodada/s.temp.total*100)}%"></i></div>`:''}${s.dinheiro<0||s.negSeq?`<p class="sm neg" style="margin:6px 0 0">🚨 ${s.dinheiro<0?'Caixa negativo. ':''}${s.negSeq?`${s.negSeq} temporada${s.negSeq>1?'s':''} seguida${s.negSeq>1?'s':''} no vermelho: com 3, a empresa vai à falência.`:'Se terminar a temporada assim, conta 1 de 3 pra falência.'}</p>`:''}</div>
-  ${({meus:tMeus,brasil:tBrasil,fora:tFora,rank:tRank,hist:tHist})[tab]()}`;
- document.getElementById('nav').innerHTML=[['meus','🏟️','Meus'],['brasil','🇧🇷','Brasileirão'],['fora','🌍','Exterior'],['rank','🏅','Ranking'],['hist','📜','Histórico']].map(([k,ic,n])=>`<button type="button" class="${tab===k?'on':''}" onclick="irTab('${k}')"><i>${ic}</i>${n}</button>`).join('')}
+  ${({meus:tMeus,brasil:tBrasil,fora:tFora,mercado:tMercado,rank:tRank,hist:tHist})[tab]()}`;
+ document.getElementById('nav').innerHTML=[['meus','🏟️','Meus'],['brasil','🇧🇷','Brasileirão'],['fora','🌍','Exterior'],['mercado','🔎','Mercado'],['rank','🏅','Ranking'],['hist','📜','Histórico']].map(([k,ic,n])=>`<button type="button" class="${tab===k?'on':''}" onclick="irTab('${k}')"><i>${ic}</i>${n}</button>`).join('')}
 /* ---------- patrocínio máster ----------
  Referência real: Flamengo/Betano ~R$ 268 mi/ano, Corinthians ~R$ 150 mi, Palmeiras ~R$ 100 mi,
  Fluminense ~R$ 86 mi, Vasco ~R$ 70 mi, Bahia ~R$ 19 mi, Vitória ~R$ 10 mi (2025/2026). */
