@@ -474,7 +474,7 @@ function simularAno(evMsg){
  movimentaGrupos(log);
  s.fin.push({ano:s.ano,res:rep.total,pat:patrimonio()});
  /* empréstimos do grupo: juros do ano e vencimento */
- processaEmprestimos(log);inaugurarArenas(log);
+ processaEmprestimos(log);inaugurarArenas(log);fimContratos(log);
  /* empresa com caixa negativo 3 temporadas seguidas vai à falência e perde tudo */
  if(s.dinheiro<0){s.negSeq=(s.negSeq||0)+1;
   if(s.negSeq===1)log(`⚠️ ${s.nome} terminou a temporada com caixa negativo (${fmt(s.dinheiro)}). Com 3 temporadas seguidas assim, a empresa vai à falência.`);
@@ -563,7 +563,7 @@ const CAP_REAL={'Flamengo':78838,'Fluminense':78838,'São Paulo':66795,'Cruzeiro
 const capIni=c=>CAP_REAL[c.nome]||Math.round((c.liga==='BR'?{A:30000,B:20000,C:12000,D:8000,E:4000}[c.div]||8000:clamp(15000+(c.f-70)*2500,12000,80000))/100)*100;
 const capDe=c=>c.cap||capIni(c);
 const demanda=c=>Math.round(Math.min(120000,(4000+500*Math.pow(valor(c)/1e6,.6))*(.7+.6*humor(c)/100))/100)*100;
-const fatCap=c=>{const d=demanda(c),i=capIni(c);return (c.obraArena&&c.obraArena.ano===s.ano?.55:1)*clamp(Math.pow(Math.min(capDe(c),d)/Math.max(1,Math.min(i,d)),.75),.6,2.5)};
+const fatCap=c=>{const d=demanda(c),i=capIni(c);return (estiloDe(c)==='ofens'?1.05:1)*(c.obraArena&&c.obraArena.ano===s.ano?.55:1)*clamp(Math.pow(Math.min(capDe(c),d)/Math.max(1,Math.min(i,d)),.75),.6,2.5)};
 const custoLugar=c=>c.liga==='BR'?9000:15000;
 function ampliar(cid,n,modo){const c=cl(cid);if(!c||c.cota<51)return;const x=n*custoLugar(c);
  if(modo==='eu'){if(s.dinheiro<x)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=x;c.investido=(c.investido||0)+x}else c.obrasAno=(c.obrasAno||0)+x;
@@ -685,7 +685,7 @@ function iniciarTemporada(){const jogos={};s.clubes.forEach(c=>c.premCopa=0);
  Object.keys(LIGAS).forEach(k=>{const l=s.clubes.filter(c=>c.liga===k);if(l.length<2)return;l.forEach(c=>{c.tb={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};c.posUlt=null});jogos[k]=gerarRodadas(l.map(c=>c.id).sort(()=>R()-.5))});
  s.temp={ano:s.ano,rodada:0,total:Math.max(...Object.values(jogos).map(r=>r.length)),jogos};s.temp.copas=montarCopas();s.clubes.forEach(c=>{c.premEst=0;if(c.div==='E')c.estPos=99});s.temp.est=montarEstaduais();if(!estAtual(s.temp).length)fimEstaduais(s.temp,null);meus().forEach(metaDe);meus().forEach(c=>revelarBase(c,addLog));meus().forEach(c=>{if(c.ofertaGrupo&&c.ofertaGrupo.ate<s.ano)c.ofertaGrupo=null})}
 function ordLiga(k){const l=s.clubes.filter(c=>c.liga===k&&c.tb);l.sort((a,b)=>b.tb.p-a.tb.p||b.tb.v-a.tb.v||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc)||b.tb.gp-a.tb.gp);l.forEach((c,i)=>c.posUlt=i+1);return l}
-function jogar(h,a,res,rod,k){k=k||'tb';const gh=pois(Math.min(3.3,1.4*Math.exp((h.f-a.f)*.05))),ga=pois(Math.min(3.3,1.1*Math.exp((a.f-h.f)*.05)));
+function jogar(h,a,res,rod,k){k=k||'tb';const gh=pois(lamb(h,a,1.4)),ga=pois(lamb(a,h,1.1));
  const H=h[k],A=a[k];H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;
  if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}
  const sc=statsJogo(h,a,gh,ga,true);
@@ -812,7 +812,7 @@ function artilheiro(c){if(!c.fake)elenco(c);if(c.fake||!c.elenco)return pick(['o
 function narrar(h,a,gh,ga){const ev=[],sc=(window._sc||{})[h.nome+'|'+a.nome];const add=(c,n,l)=>{for(let k=0;k<n;k++)ev.push({m:ri(1,90),k:c===h,t:`⚽ GOL do ${c.nome}! ${l&&l[k]?l[k]:artilheiro(c)}`})};add(h,gh,sc&&sc.h);add(a,ga,sc&&sc.a);
  for(let k=ri(1,3);k>0;k--){const c=R()<.5?h:a;ev.push({m:ri(5,88),t:pick([`🟨 Cartão amarelo pro ${c.nome}`,`🧤 Defesaça do goleiro do ${c.nome}!`,`😱 Bola na trave do ${c.nome}!`,`🚩 Gol anulado do ${c.nome}, impedimento`])})}
  ev.sort((x,y)=>x.m-y.m);let sh=0,sa=0;return ev.map(e=>{if(e.t.startsWith('⚽')){if(e.k)sh++;else sa++;return `${e.m}' ${e.t} (${sh}x${sa})`}return `${e.m}' ${e.t}`})}
-function golsCopa(h,a){return[pois(Math.min(3.3,1.35*Math.exp((h.f-a.f)*.05))),pois(Math.min(3.3,1.15*Math.exp((a.f-h.f)*.05)))]}
+function golsCopa(h,a){return[pois(lamb(h,a,1.35)),pois(lamb(a,h,1.15))]}
 function resCopa(cp,h,a,gh,ga,res,rod,extra){const sc=statsJogo(h,a,gh,ga,false);if(!h.fake&&!a.fake)efeitoClassico(h,a,gh,ga,res,rod);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;[[h,gh,ga],[a,ga,gh]].forEach(([c,m,o])=>{if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${extra||''}`,gols:c===h?sc.h:sc.a,r:m>o?'✅':m<o?'❌':'➖'})})}
 function faseCopa(cp,i,res,rod){const fase=cp.fases[i];
  if(fase.startsWith('Grupos')){const md=+fase.split(' ')[1]-1;cp.fx.forEach(f=>(f[md]||[]).forEach(([hi,ai])=>{if(!hi||!ai)return;const h=ent(hi),a=ent(ai),[gh,ga]=golsCopa(h,a),H=cp.tb[hi],A=cp.tb[ai];
@@ -888,13 +888,14 @@ function proxPartida(T){const meu=id=>{if(!id)return false;const c=ent(id);retur
 function botoesSeguir(){const T=s.temp,fecha='<button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button>';if(!T||!cotas().length||(!estAtual(T).length&&acabouPraMim(T)))return `<div class="btns">${fecha}</div>`;
  const p=proxPartida(T)[0];return `<div class="btns" style="flex-direction:column"><button type="button" class="btn gold" style="width:100%" onclick="passarAno(1)">▶️ Próxima partida${p?`<small style="display:block;font-weight:600">${esc(p.h)} x ${esc(p.a)}</small>`:''}</button><div style="display:flex;gap:8px;width:100%"><button type="button" class="btn sec" style="flex:1" onclick="passarAno()">⏭️ Pular mês</button>${fecha}</div></div>`}
 function jogarBloco(umJogo){const T=s.temp;if(estAtual(T).length){jogarEst(umJogo);return}const logAntes=T.mLog!=null?Math.min(T.mLog,s.log.length):s.log.length;s.clubes.forEach(c=>{if(c.tb)c.posAnt=c.posUlt});const ini=T.rodada,res=[];let fim=umJogo?T.total:proxFim(T);porJogo=!!umJogo;
- s.clubes.forEach(c=>c.f=clamp(c.f,45,97));
+ meus().forEach(c=>{if(c.elenco)syncF(c)});s.clubes.forEach(c=>c.f=clamp(c.f,45,97));
  try{for(let r=ini;r<(umJogo?T.total:fim);r++){Object.entries(T.jogos).forEach(([lg,rs])=>(rs[r]||[]).forEach(([h,a])=>{if(h&&a)jogar(cl(h),cl(a),res,r+1,lg[0]==='Q'?'tq':'tb')}));
   if(T.jogos.C&&r+1===T.jogos.C.length&&!T.jogos.QA)montarQuadrangular(T,r+1,res);
   if(T.jogos.D&&r+1===T.jogos.D.length&&T.copas&&!T.copas.d)T.copas.d=montarMataD(r+1,res);
   if(T.jogos.B&&r+1===T.jogos.B.length&&T.copas&&!T.copas.pb)T.copas.pb=montarPlayoffB(T,r+1,res);
   if(T.copas)Object.values(T.copas).forEach(cp=>{const i=cp.datas.indexOf(r+1);if(i>=0)faseCopa(cp,i,res,r+1)});
   if(umJogo){fim=r+1;if(res.some(x=>x.vivo))break}}}finally{porJogo=false}
+ try{DATAS_FIFA.forEach(d=>{if(d>ini&&d<=fim)convocar(d,res)})}catch(e){}
  /* humor da torcida, jornal e propostas da Europa continuam sendo coisa de fim de mês */
  const mensal=!umJogo||MESES.some(m=>m[2]>ini&&m[2]<=fim),mRes=(T.mRes||[]).concat(res.filter(x=>x.c&&['✅','❌','➖'].includes(x.r)).map(x=>({c:x.c,r:x.r})));
  T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
@@ -924,7 +925,7 @@ window.addEventListener('error',e=>{try{toast('⚠️ Erro: '+(e.message||'desco
 const mk={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',buy:null,lim:30,obs:false};
 const ONDE=[['todos','Todo o mundo'],['BR','Só Brasil'],['A','Série A'],['B','Série B'],['C','Série C'],['D','Série D'],['E','Sem divisão'],['EXT','Só exterior'],...Object.keys(LIGAS).map(k=>['L:'+k,LIGAS[k]]),['LIVRE','Livres (empresários)']];
 const mkBuy=()=>{const l=meus();if(!l.length)return null;return l.find(c=>c.id===mk.buy)||l[0]};
-const precoEst=(p,c)=>p.pedido&&p.pedidoAno===s.ano?p.pedido:Math.round(vj(p)*(c&&p.over>=c.f?1.25:1.05)/1e5)*1e5;
+const precoEst=(p,c)=>p.pedido&&p.pedidoAno===s.ano?p.pedido:Math.round(vj(p)*(c&&p.over>=c.f?1.25:1.05)*(fimContrato(p)?.4:1)/1e5)*1e5;
 function mkLista(){const b=mkBuy(),q=mk.q.trim().toLowerCase(),obs=new Set(s.obs||[]),out=[];
  const ok=(p)=>(!q||p.nome.toLowerCase().includes(q))&&(!mk.pos||p.pos===mk.pos)&&(!mk.idade||p.idade<=mk.idade)&&p.over>=mk.omin&&(!mk.pot||potDe(p)>=mk.pot)&&(!mk.obs||obs.has(p.id));
  if(mk.onde==='todos'||mk.onde==='LIVRE'){if(b)listaEmp(b).forEach(p=>{if(ok(p)&&(!mk.preco||p.preco<=mk.preco))out.push({p,c:null,preco:p.preco,livre:1})})}
@@ -1246,11 +1247,62 @@ function mercadoIA(n){if(!janelaAberta())return [];const feitos=[],vendeu={},ia=
  for(const [c,p] of cands){if(feitos.length>=n)break;if((vendeu[c.id]||0)>=2||!c.elenco.includes(p)||R()<.45)continue;
   const v=Math.round(vj(p)*rnd(.95,1.3)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>ia(b)&&b.f>c.f-1&&b.liga!=='BR'||ia(b)&&b.f>c.f+1).slice(0,8);if(!pool.length)continue;const b=pick(pool);
   c.elenco=c.elenco.filter(x=>x!==p);const rep=novoJog(c,p.pos,clamp(Math.round(c.f+rnd(-2,1)),45,95),ri(21,30));c.elenco.push(rep);
-  p.custo=v;b.elenco.push(p);cortar(b);vendeu[c.id]=(vendeu[c.id]||0)+1;
+  p.custo=v;p.contrato=s.ano+ri(3,5);b.elenco.push(p);cortar(b);vendeu[c.id]=(vendeu[c.id]||0)+1;
   feitos.push({ano:s.ano,nome:p.nome,pos:p.pos,over:p.over,idade:p.idade,de:c.nome,para:b.nome,v})}
  s.transf=(s.transf||[]).concat(feitos).slice(-80);return feitos}
 function quadroTransf(lim){const l=(s.transf||[]).slice().reverse().slice(0,lim||12);if(!l.length)return '';
  return `<div class="card"><h3>🔁 Transferências do mercado</h3>${l.map(x=>`<p class="sm" style="margin:4px 0"><b>${esc(x.nome)}</b> <span class="mut">(${x.pos}, ${x.idade}a, ${x.over})</span> · ${esc(x.de)} → <b>${esc(x.para)}</b> · <span class="pos">${fmt(x.v)}</span> <span class="mut">${x.ano}</span></p>`).join('')}</div>`}
+/* ============ ESTILO DE JOGO (filosofia do dono) ============ */
+const ESTILOS={equil:{ic:'⚖️',nome:'Equilibrado',txt:'como sempre'},ofens:{ic:'⚔️',nome:'Ofensivo',txt:'faz e sofre mais gols · torcida animada (bilheteria +5%)'},defens:{ic:'🛡️',nome:'Defensivo',txt:'sofre e faz menos gols · mais empates'},contra:{ic:'🔁',nome:'Contra-ataque',txt:'rende mais contra os fortes e menos contra os fracos'}};
+const estiloTec=t=>{if(t&&!t.estilo)t.estilo=pick(['equil','ofens','ofens','defens','contra']);return t&&t.estilo||'equil'};
+const estiloDe=c=>c.cota>=51&&c.estilo||'equil';
+function estiloB(c){if(!(c.cota>=51))return 0;const e=estiloDe(c),t=c.tec?estiloTec(c.tec):'equil';let b=0;if(e!=='equil'&&t===e)b=.5;else if(e==='ofens'&&t==='defens'||e==='defens'&&t==='ofens')b=-.5;
+ const ord=(c.elenco||[]).filter(p=>p.ordem).length;if(ord>=3)b-=.4;return b}
+function lamb(at,df,base){let m=1;const ea=estiloDe(at),ed=estiloDe(df);if(ea==='ofens')m*=1.15;if(ea==='defens')m*=.85;if(ea==='contra')m*=at.f<df.f-2?1.12:at.f>df.f+2?.92:1;if(ed==='ofens')m*=1.12;if(ed==='defens')m*=.85;return Math.min(3.3,base*Math.exp((at.f-df.f)*.05)*m)}
+function mudarEstilo(cid,e){const c=cl(cid);if(!c||c.cota<51)return;c.estilo=e;syncF(c);save();render();const t=c.tec?estiloTec(c.tec):null;
+ toast(`${ESTILOS[e].ic} ${c.nome} agora joga no estilo ${ESTILOS[e].nome.toLowerCase()}.${t&&e!=='equil'?(t===e?' O técnico adorou: é o estilo dele (+0,5 over).':(e==='ofens'&&t==='defens'||e==='defens'&&t==='ofens')?' 😒 O técnico não gostou, ele prefere o contrário (−0,5 over).':''):''}`)}
+function quadroEstilo(c){const e=estiloDe(c),t=c.tec?estiloTec(c.tec):null;
+ return `<h3 style="margin:14px 0 4px">🎯 Estilo de jogo</h3><p class="sm mut" style="margin:0 0 6px">A filosofia do clube, definida pelo dono.${t?` Seu técnico gosta de jogar <b>${ESTILOS[t].ic} ${ESTILOS[t].nome.toLowerCase()}</b>.`:''}</p>
+ <div class="chips">${Object.entries(ESTILOS).map(([k,v])=>`<button type="button" class="chip ${e===k?'on':''}" onclick="mudarEstilo('${c.id}','${k}')">${v.ic} ${v.nome}</button>`).join('')}</div><p class="sm" style="margin:4px 0 0">${ESTILOS[e].ic} ${ESTILOS[e].txt}${estiloB(c)?` · <b class="${estiloB(c)>0?'pos':'neg'}">${estiloB(c)>0?'+':''}${estiloB(c).toFixed(1)} over</b>`:''}</p>`}
+/* ============ ORDENS DE ESCALAÇÃO ============ */
+function ordem(cid,jid,o){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p||c.cota<51)return;const a=c.f;p.ordem=o||null;syncF(c);save();
+ const n=c.elenco.filter(x=>x.ordem).length;feito(o==='joga'?`⭐ Ordem dada: ${p.nome} vai jogar. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.`:o==='banco'?`🪑 ${p.nome} vai pro banco. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.${p.over>=c.f+1?' 😤 Ele não gostou.':''}`:`👔 ${p.nome}: o técnico decide.`+(n>=3?' 📰 Imprensa: "O dono escala o time?" (técnico incomodado, −0,4 over)':''));if(o)verJog(cid,jid)}
+function botoesOrdem(c,p){if(!(c.cota>=51))return '';const sim=o=>{const x=p.ordem;p.ordem=o;const f=xi(c);p.ordem=x;return f-xi(c)};
+ return `<div class="card"><h3>👔 Ordem do dono</h3><p class="sm mut" style="margin:0 0 6px">${p.ordem==='joga'?'⭐ Você mandou ele jogar.':p.ordem==='banco'?'🪑 Você mandou ele pro banco.':'O técnico decide se ele joga.'}${p.ordem==='banco'&&p.over>=c.f+1?' Ele está chateado e rende menos.':''}</p>
+ <div class="chips">${p.ordem!=='joga'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','joga')">⭐ Quero ele jogando (${sim('joga')>=0?'+':''}${sim('joga').toFixed(1)})</button>`:''}${p.ordem!=='banco'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','banco')">🪑 Pode deixar no banco (${sim('banco')>=0?'+':''}${sim('banco').toFixed(1)})</button>`:''}${p.ordem?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}',null)">👔 Técnico decide</button>`:''}</div>
+ <p class="sm mut" style="margin:4px 0 0">O número é quanto a média dos titulares muda. Garoto que joga evolui quase o dobro.</p></div>`}
+/* ============ CONTRATOS ============ */
+const contratoDe=p=>{if(p.contrato==null)p.contrato=s.ano+ri(1,4);return p.contrato};
+const fimContrato=p=>contratoDe(p)<=s.ano;
+function renovar(cid,jid,anos){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;const x=Math.round(vj(p)*(.04*anos)/1e5)*1e5;
+ confirmar(`Renovar <b>${esc(p.nome)}</b> por mais <b>${anos} temporadas</b> (até ${Math.max(contratoDe(p),s.ano)+anos})?<br>Luvas e aumento: <b>${fmt(x)}</b> (despesa do clube).`,()=>{c.obrasAno=(c.obrasAno||0)+x;p.contrato=Math.max(contratoDe(p),s.ano)+anos;p.insat=0;fecharModal();feito(`✍️ ${p.nome} renovou com o ${c.nome} até ${p.contrato} (${fmt(x)}).`)})}
+function quadroContrato(c,p){const f=contratoDe(p),meu=c.cota>=51;
+ return `<div class="card"><h3>📄 Contrato</h3><p class="sm" style="margin:0 0 6px">Vai até o fim de <b>${f}</b>${f<=s.ano?' · <b class="neg">⚠️ último ano! Se não renovar, sai de graça no fim da temporada.</b>':f===s.ano+1?' · <span class="neg">termina na próxima temporada</span>':''}</p>
+ ${meu?`<div class="chips">${[2,3,4].map(n=>`<button type="button" class="chip" onclick="renovar('${c.id}','${p.id}',${n})">+${n} anos · ${fmt(Math.round(vj(p)*.04*n/1e5)*1e5)}</button>`).join('')}</div>`:f<=s.ano?'<p class="sm pos" style="margin:0">💡 Último ano de contrato: o clube aceita bem menos pra não perder ele de graça.</p>':''}</div>`}
+function fimContratos(log){s.clubes.forEach(c=>{if(!c.elenco)return;const meu=c.cota>=51,saem=[];c.elenco.forEach(p=>{if(!fimContrato(p))return;
+  if(!meu){p.contrato=s.ano+ri(2,4);return}saem.push(p)});
+ if(saem.length){c.elenco=c.elenco.filter(p=>!saem.includes(p));cortar(c);syncF(c);log(`📄 ${c.nome}: ${saem.map(p=>`${p.nome} (${p.over})`).join(', ')} ${saem.length>1?'saíram':'saiu'} de graça, o contrato acabou e não foi renovado.`)}})}
+function quadroContratosTime(c){const l=(c.elenco||[]).filter(p=>contratoDe(p)<=s.ano+1).sort((a,b)=>contratoDe(a)-contratoDe(b)||b.over-a.over);if(!l.length)return '';
+ return `<h3 style="margin:14px 0 4px">📄 Contratos terminando</h3>${l.slice(0,6).map(p=>`<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${esc(p.nome)} <span class="pill">${p.pos}</span></b><span class="sm ${contratoDe(p)<=s.ano?'neg':'mut'}">over ${p.over} · ${p.idade} anos · ${contratoDe(p)<=s.ano?'⚠️ acaba nesta temporada':'acaba em '+contratoDe(p)}</span></div><button type="button" class="btn mini" onclick="renovar('${c.id}','${p.id}',3)">Renovar</button></div>`).join('')}`}
+/* ============ CONVOCAÇÕES ============ */
+const DATAS_FIFA=[9,21,30];
+function convocar(rod,res){meus().forEach(c=>{const l=(c.elenco||[]).filter(p=>p.over>=78&&R()<clamp((p.over-76)*.12,.1,.95));if(!l.length)return;
+ l.forEach(p=>{p.fora=rod+2;p.convs=(p.convs||0)+1;p.forma=Math.min(1.3,(p.forma||1)+.03)});syncF(c);
+ res.push({c:c.nome,rod,txt:`🌍 Data FIFA: ${l.map(p=>p.nome).join(', ')} ${l.length>1?'foram convocados':'foi convocado'} pela seleção. Valoriza${l.length>1?'m':''}, mas desfalca${l.length>1?'m':''} as próximas 2 rodadas.`,r:'🌍'})})}
+/* ============ GRÁFICO DO PATRIMÔNIO ============ */
+function graficoPat(){const pts=[{ano:2027,pat:s.inicial||0}].concat((s.fin||[]).map(x=>({ano:x.ano+1,pat:x.pat}))).filter((x,i,a)=>i===a.findIndex(y=>y.ano===x.ano));
+ const atual={ano:s.ano,pat:patrimonio()};if(pts[pts.length-1].ano===atual.ano)pts[pts.length-1]=atual;else pts.push(atual);if(pts.length<2)return '';
+ const W=320,H=150,P=28,vs=pts.map(p=>p.pat),mn=Math.min(0,...vs),mx=Math.max(...vs),sp=mx-mn||1,X=i=>P+i*(W-P-8)/(pts.length-1),Y=v=>H-18-(v-mn)/sp*(H-34);
+ const ev={};(s.titulos||[]).forEach(t=>{(ev[t.ano+1]=ev[t.ano+1]||[]).push('🏆')});(s.compras||[]).forEach(t=>{(ev[t.ano+1]=ev[t.ano+1]||[]).push('🛒')});(s.vendas||[]).forEach(t=>{(ev[t.ate+1]=ev[t.ate+1]||[]).push('💸')});
+ const up=vs[vs.length-1]>=vs[0],cor=up?'#22e39a':'#ff5d73';
+ return `<div class="card"><h3>📈 Patrimônio do grupo</h3><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">
+ <defs><linearGradient id="gpat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".35"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>
+ <line x1="${P}" y1="${Y(mx)}" x2="${W-8}" y2="${Y(mx)}" stroke="#ffffff14"/><line x1="${P}" y1="${Y(mn)}" x2="${W-8}" y2="${Y(mn)}" stroke="#ffffff14"/>
+ <text x="2" y="${Y(mx)+4}" fill="#8aa0b6" font-size="9">${fmt(mx).replace('R$ ','')}</text><text x="2" y="${Y(mn)+4}" fill="#8aa0b6" font-size="9">${fmt(mn).replace('R$ ','')}</text>
+ <path d="M${X(0)} ${H-18} ${pts.map((p,i)=>`L${X(i).toFixed(1)} ${Y(p.pat).toFixed(1)}`).join(' ')} L${X(pts.length-1)} ${H-18} Z" fill="url(#gpat)"/>
+ <polyline points="${pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.pat).toFixed(1)}`).join(' ')}" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linejoin="round"/>
+ ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.pat)}" r="3" fill="${cor}"/>${ev[p.ano]?`<text x="${X(i)}" y="${Y(p.pat)-8}" font-size="10" text-anchor="middle">${[...new Set(ev[p.ano])].join('')}</text>`:''}<text x="${X(i)}" y="${H-4}" fill="#8aa0b6" font-size="9" text-anchor="middle">${String(p.ano).slice(2)}</text>`).join('')}</svg>
+ <p class="sm mut" style="margin:4px 0 0">Começou com ${fmt(pts[0].pat)} · hoje ${fmt(atual.pat)} (${atual.pat>=pts[0].pat?'+':''}${Math.round((atual.pat/Math.max(1,pts[0].pat)-1)*100)}%) · 🏆 título · 🛒 compra de clube · 💸 venda de cotas</p></div>`}
 /* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
 const SLOTS_K='donoSAF_slots';let DBp=null;
 function db(){return DBp=DBp||new Promise((ok,er)=>{const r=indexedDB.open('donoSAF',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
@@ -1335,7 +1387,7 @@ function abrirCotas(id){const c=cl(id),V=liquido(c),cota=c.cota,livre=assocPct(c
  ${fundos.length?`<div class="card"><b class="sm">💼 Fundos com cotas (vendem mais caro)</b>${fundos.map(h=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span class="sm">${esc(h.nome)} <b>${h.pct}%</b></span><button type="button" class="btn sec mini" onclick="abrirRecompra('${c.id}',${socios(c).indexOf(h)})">Recomprar</button></div>`).join('')}</div>`:''}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
 function comprarCota(id,p){setTimeout(checaConq,50);const c=cl(id),v=Math.round(liquido(c)*p/100),cota=c.cota;if(p<=0||p>assocPct(c)||s.dinheiro<v)return toast('Dinheiro insuficiente.');
- s.dinheiro-=v;socios(c).find(x=>x.tipo==='assoc').pct-=p;c.cota=cota+p;c.pago+=v;if(c.cota>=51){elenco(c);syncF(c)}if(!cota){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div}fecharModal();
+ s.dinheiro-=v;s.compras=(s.compras||[]).concat([{ano:s.ano,nome:c.nome,pct:p}]).slice(-40);socios(c).find(x=>x.tipo==='assoc').pct-=p;c.cota=cota+p;c.pago+=v;if(c.cota>=51){elenco(c);syncF(c)}if(!cota){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div}fecharModal();
  feito(cota<51&&c.cota>=51?`👑 ${s.nome} comprou ${p}% do ${c.nome} e agora tem ${c.cota}%: VOCÊ MANDA NO CLUBE! (${fmt(v)})`:`🏟️ Comprou ${p}% do ${c.nome}, agora tem ${c.cota}% (${fmt(v)}).`)}
 /* quem compra as cotas que você vende: o grupo que já tem a maior fatia tem prioridade, pra não fatiar o clube */
 const compradorCota=c=>socios(c).filter(x=>x.tipo!=='assoc'&&x.pct>0).sort((a,b)=>b.pct-a.pct)[0]||null;
@@ -1444,12 +1496,13 @@ const XI={GOL:1,ZAG:2,LAT:2,VOL:2,MEI:2,ATA:2};
 const FORM={'4-4-2':{GOL:1,ZAG:2,LAT:2,VOL:2,MEI:2,ATA:2},'4-3-3':{GOL:1,ZAG:2,LAT:2,VOL:1,MEI:2,ATA:3},'4-2-3-1':{GOL:1,ZAG:2,LAT:2,VOL:2,MEI:3,ATA:1},'3-5-2':{GOL:1,ZAG:3,LAT:2,VOL:2,MEI:1,ATA:2},'4-1-4-1':{GOL:1,ZAG:2,LAT:2,VOL:1,MEI:4,ATA:1}};
 const formTec=t=>{if(t&&!t.form)t.form=pick(Object.keys(FORM));return t&&t.form||'4-4-2'};
 const formDe=c=>{if(!(c.cota>=51&&c.tec))return '4-4-2';if(!c.tec.form&&c.elenco){c.tec.form=Object.keys(FORM).sort((a,b)=>xi(c,b)-xi(c,a))[0]}return formTec(c.tec)};
-function titulares(c,fx){const el=elenco(c),us=new Set(),imp=new Set();
- for(const [pos,n] of Object.entries(FORM[fx||formDe(c)])){const l=el.filter(p=>p.pos===pos&&!us.has(p)).sort((a,b)=>b.over-a.over).slice(0,n);l.forEach(p=>us.add(p));
-  for(let k=l.length;k<n;k++){const r=el.filter(p=>!us.has(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);imp.add(r)}}}
+function titulares(c,fx){const el=elenco(c),us=new Set(),imp=new Set(),dono=c.cota>=51,T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null;
+ const disp=p=>!(p.fora&&T&&T.rodada<p.fora),livre=p=>disp(p)&&!(dono&&p.ordem==='banco'),pri=p=>dono&&p.ordem==='joga'?1:0;
+ for(const [pos,n] of Object.entries(FORM[fx||formDe(c)])){const l=el.filter(p=>p.pos===pos&&!us.has(p)&&livre(p)).sort((a,b)=>pri(b)-pri(a)||b.over-a.over).slice(0,n);l.forEach(p=>us.add(p));
+  for(let k=l.length;k<n;k++){const r=el.filter(p=>!us.has(p)&&livre(p)).sort((a,b)=>b.over-a.over)[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);imp.add(r)}}}
  return{set:us,imp}}
 function xi(c,fx){const t=titulares(c,fx),v=[...t.set].map(p=>t.imp.has(p)?p.over-5:p.over);while(v.length<11)v.push(40);return v.reduce((a,b)=>a+b,0)/11}
-function syncF(c){if(!c.elenco)return;if(c.bonus===undefined)c.bonus=clamp(c.f-xi(c),-5,5);c.f=Math.round(clamp(xi(c)+c.bonus+tecB(c),45,97)*10)/10}
+function syncF(c){if(!c.elenco)return;if(c.bonus===undefined)c.bonus=clamp(c.f-xi(c),-5,5);c.f=Math.round(clamp(xi(c)+c.bonus+tecB(c)+estiloB(c),45,97)*10)/10}
 function dF(c,mud){const a=c.f,el=c.elenco.slice(),b=c.bonus;mud();syncF(c);const r=c.f-a;c.elenco=el;c.bonus=b;c.f=a;return r}
 function cortar(c){const t=titulares(c).set,lim=25+Math.min(3,c.elenco.filter(p=>p.base&&p.idade<=19).length);while(c.elenco.length>lim){const r=c.elenco.filter(p=>!t.has(p)&&!(p.base&&p.idade<=19)).sort((a,b)=>a.over-b.over)[0];if(!r)break;c.elenco=c.elenco.filter(p=>p!==r)}}
 function ajustarSave(){meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
@@ -1462,7 +1515,7 @@ function abrirClube(id){const c=cl(id),el=elenco(c).slice().sort((a,b)=>ORD_POS.
  <p class="sm mut" style="margin:2px 0 0">${divNome(c)}${c.posUlt&&c.tb?` · ${c.posUlt}º (${c.tb.p} pts)`:''} · clube vale ${fmt(V)}${c.cota?` · você tem ${c.cota}%`:''}</p>
  <div class="btns">${c.cota<100?`<button type="button" class="btn mini" onclick="abrirCotas('${c.id}')">${c.cota?'Comprar mais cotas':'Comprar cotas'}</button>`:''}<button type="button" class="btn sec mini" onclick="fecharModal()">Fechar</button></div>
  ${!meu&&!temClube?`<div class="card sm">Pra fazer proposta por jogadores você precisa mandar (51% ou mais) em algum clube.</div>`:''}
- ${meu?(()=>{syncF(c);return `<div class="card sm">Over do time <b>${c.f.toFixed(1)}</b> = média dos titulares no ${formDe(c)} <b>${xi(c).toFixed(1)}</b> ${c.bonus>=0?'+':'−'} técnico e entrosamento <b>${Math.abs(c.bonus).toFixed(1)}</b>. ⭐ = titular.</div>`})():''}<div class="card"><h3>Elenco (${el.length})</h3>${REAIS[c.nome]?'<p class="sm mut" style="margin:0 0 4px">Jogadores reais: elencos brasileiros de dezembro de 2026 (os de fora, de meados de 2026). O over é uma estimativa. Nomes da base são gerados.</p>':''}${el.map(p=>{const bloq=p.fechado===s.ano;return `<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${meu&&tset.has(p)?'⭐ ':''}${esc(p.nome)}${meu&&timp.has(p)?' <span class="sm neg">(improvisado)</span>':''}${p.base?' 🌱':''} <span class="pill">${p.pos}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${stTxt(p)}<br>vale ${fmt(vj(p))}${meu&&p.custo?` · pago ${fmt(p.custo)} <span class="${vj(p)>=p.custo?'pos':'neg'}">(${vj(p)>=p.custo?'+':''}${fmt(vj(p)-p.custo)})</span>`:''}</span></div>
+ ${meu?(()=>{syncF(c);return `<div class="card sm">Over do time <b>${c.f.toFixed(1)}</b> = média dos titulares no ${formDe(c)} <b>${xi(c).toFixed(1)}</b> ${c.bonus>=0?'+':'−'} técnico e entrosamento <b>${Math.abs(c.bonus).toFixed(1)}</b>. ⭐ = titular.</div>`})():''}<div class="card"><h3>Elenco (${el.length})</h3>${REAIS[c.nome]?'<p class="sm mut" style="margin:0 0 4px">Jogadores reais: elencos brasileiros de dezembro de 2026 (os de fora, de meados de 2026). O over é uma estimativa. Nomes da base são gerados.</p>':''}${el.map(p=>{const bloq=p.fechado===s.ano;return `<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${meu&&tset.has(p)?'⭐ ':''}${meu&&p.ordem==='banco'?'🪑 ':''}${esc(p.nome)}${meu&&p.ordem==='joga'?' 👔':''}${meu&&contratoDe(p)<=s.ano?' 📄':''}${meu&&timp.has(p)?' <span class="sm neg">(improvisado)</span>':''}${p.base?' 🌱':''} <span class="pill">${p.pos}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${stTxt(p)}<br>vale ${fmt(vj(p))}${meu&&p.custo?` · pago ${fmt(p.custo)} <span class="${vj(p)>=p.custo?'pos':'neg'}">(${vj(p)>=p.custo?'+':''}${fmt(vj(p)-p.custo)})</span>`:''}</span></div>
  ${meu?`<button type="button" class="btn sec mini" onclick="venderMeu('${c.id}','${p.id}')">${p.anuncio&&p.anuncio.ano===s.ano&&p.anuncio.ofertas.length?`Ofertas (${p.anuncio.ofertas.length})`:'Vender'}</button>`:''}${!meu&&temClube?`<button type="button" class="btn mini" onclick="proposta('${c.id}','${p.id}')" ${bloq?'disabled':''}>${bloq?'Fechado':'Proposta'}</button>`:''}</div>`}).join('')}</div>`)}
 function verJog(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;const meu=c.cota>=51,tit=titulares(c).set.has(p),t=p.st&&p.st.ano===s.ano?p.st:null,car=p.car||{j:0,g:0,a:0};
  const box=(v,l)=>`<div style="flex:1;min-width:64px;text-align:center;background:#0f1822;border:1px solid #22324a;border-radius:12px;padding:10px 4px"><div style="font-size:22px;font-weight:800">${v}</div><div class="sm mut">${l}</div></div>`;
@@ -1472,7 +1525,7 @@ function verJog(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)r
  <p class="sm">Vale <b>${fmt(vj(p))}</b>${p.forma&&Math.abs(p.forma-1)>.02?` · ${p.forma>1?'🔥 em fase':'🧊 em baixa'} (${p.forma>1?'+':''}${Math.round((p.forma-1)*100)}% no valor)`:''}${meu&&p.custo?` · pago ${fmt(p.custo)}`:''}</p>
  <div class="card"><h3>📊 Temporada ${s.ano}</h3>${t&&t.j?`<div style="display:flex;gap:6px;flex-wrap:wrap">${box(t.j,'jogos')}${box(t.g,'gols')}${box(t.a,'assist.')}${box(fmtN(t.n/t.j),'nota')}</div>
   <p class="sm mut" style="margin:8px 0 0">No campeonato: ${t.gl} ${t.gl===1?'gol':'gols'} e ${t.al} ${t.al===1?'assistência':'assistências'} · copas e estadual: ${t.g-t.gl} ${t.g-t.gl===1?'gol':'gols'} · 🟨 ${t.ca} ${t.ca===1?'cartão':'cartões'}${t.j?` · ${(t.g/t.j).toFixed(2).replace('.',',')} gols por jogo`:''}</p>`:'<p class="sm mut">Ainda não jogou nesta temporada.</p>'}</div>
- ${botoesInterna(c,p)}<div class="card"><h3>🏅 Carreira no jogo</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${box(tJ,'jogos')}${box(tG,'gols')}${box(tA,'assist.')}</div>
+ ${botoesOrdem(c,p)}${quadroContrato(c,p)}${botoesInterna(c,p)}<div class="card"><h3>🏅 Carreira no jogo</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${box(tJ,'jogos')}${box(tG,'gols')}${box(tA,'assist.')}</div>
   ${(p.hist||[]).length?`<table class="tabela" style="margin-top:10px"><tr><th>Ano</th><th>Clube</th><th class="r">J</th><th class="r">G</th><th class="r">A</th><th class="r">Nota</th></tr>${p.hist.slice().reverse().map(h=>`<tr><td>${h.ano}</td><td>${esc(h.c)}</td><td class="r">${h.j}</td><td class="r">${h.g}</td><td class="r">${h.a}</td><td class="r">${fmtN(h.n)}</td></tr>`).join('')}</table>`:'<p class="sm mut" style="margin:8px 0 0">As temporadas anteriores aparecem aqui quando o ano fechar.</p>'}</div>
  <div class="btns">${meu?`<button type="button" class="btn mini" onclick="venderMeu('${c.id}','${p.id}')">Vender</button>`:temClube?`<button type="button" class="btn mini" onclick="proposta('${c.id}','${p.id}')" ${p.fechado===s.ano?'disabled':''}>Fazer proposta</button>`:''}<button type="button" class="btn sec mini" onclick="abrirClube('${c.id}')">← Voltar ao elenco</button></div>`)}
 function venderMeu(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;syncF(c);const v=vVenda(p),perda=Math.max(0,-dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)}));
@@ -1510,7 +1563,7 @@ const luvasPct=i=>i>=60?0:i>=35?clamp((60-i)/25*.4+.1,.1,.5):.5+(35-i)*.045;
 function intTxt(p,de,b,extra){const I=interesse(p,de,b,extra);const cor=I.v>=60?'pos':I.v>=35?'':'neg';
  return `Interesse em ir pro ${esc(b.nome)}: <b class="${cor}">${I.v}/100</b> · ${I.v>=60?'topa vir':I.v>=35?`topa, mas cobra luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`:`🤔 não está convencido (${esc(I.motivo)}). Só vem com um caminhão de dinheiro: luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`}`}
 function proposta(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;
- if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(p.over>=c.f?1.25:1)*(perf().pede||1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}
+ if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(p.over>=c.f?1.25:1)*(perf().pede||1)*(fimContrato(p)?.4:1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}
  if(!negJ||negJ.jid!==jid)negJ={cid,jid,tent:0,msg:''};renderProposta()}
 function renderProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.jid),v=vj(p),compr=meus().filter(x=>x.id!==c.id);
  openModal(`<p class="sm mut">Proposta ao ${esc(c.nome)} · tentativa ${negJ.tent+1} de 3</p><h2>${esc(p.nome)}</h2><p class="sm mut" style="margin:2px 0 0">${POS[p.pos]} · ${p.idade} anos · over ${p.over}</p>
@@ -1531,7 +1584,7 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  if(of>=p.pedido){pagar(b,tot,modo,`${p.nome} (do ${c.nome})`,p.id);c.elenco=c.elenco.filter(x=>x!==p);
   const perda=clamp((p.over-c.f+6)*.12,.2,2),ganho=clamp((p.over-b.f)*.15,.1,3),a=b.f;
   c.f=Math.round((c.f-perda)*10)/10;
-  elenco(b).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:tot});cortar(b);syncF(b);
+  elenco(b).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:tot,contrato:s.ano+ri(3,5),st:p.st,car:p.car,hist:p.hist});cortar(b);syncF(b);
   negJ=null;fecharModal();return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lv?` + ${fmt(lv)} de luvas`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
  negJ.tent++;
  if(negJ.tent>=3){p.fechado=s.ano;negJ=null;fecharModal();return feito(`🚫 O ${c.nome} encerrou a conversa por ${p.nome}. Só ano que vem.`)}
@@ -1821,7 +1874,7 @@ function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),v
    <div class="btns">${assocPct(c)>0||socios(c).some(h=>h.tipo!=='assoc'&&h.pct>0)?`<button type="button" class="btn mini" onclick="abrirCotas('${c.id}')">➕ Comprar cotas</button>`:''}<button type="button" class="btn sec mini" onclick="abrirVenda('${c.id}')">➖ Vender %</button><button type="button" class="btn bad mini" onclick="venderCota('${c.id}',${c.cota})">Vender tudo</button></div>`;
   if(ab==='time')corpo=`<div class="btns" style="margin-top:0"><button type="button" class="btn sec mini" style="flex:1" onclick="abrirClube('${c.id}')">👥 Ver elenco</button>${dono?`<button type="button" class="btn mini" style="flex:1" onclick="abrirEmpresarios('${c.id}')">🕴️ Empresários</button>`:''}</div>
    ${dono?`<p class="sm ${janelaAberta()?'pos':'neg'}" style="margin:8px 0 0">${txtJanela()}</p><p class="sm mut" style="margin:4px 0 0">Pra contratar de outro clube, abra o clube no Brasileirão ou no Exterior e faça uma proposta. O que o clube paga vira despesa no fim do ano.${c.comprasAno?` Gasto nesta temporada: <b class="neg">${fmt(c.comprasAno)}</b>.`:''}</p>`:'<p class="sm mut" style="margin:8px 0 0">Quem contrata e vende é o dono do clube.</p>'}
-   ${c.ofertas.length?`<h3 style="margin:14px 0 4px">📩 Propostas pelos seus jogadores</h3>${props}`:dono?'<p class="sm mut" style="margin:10px 0 0">📩 Nenhuma proposta pelos seus jogadores agora. Elas chegam no fim da temporada, ou anuncie um jogador no elenco.</p>':''}${dono?quadroEmpTime(c):''}`;
+   ${c.ofertas.length?`<h3 style="margin:14px 0 4px">📩 Propostas pelos seus jogadores</h3>${props}`:dono?'<p class="sm mut" style="margin:10px 0 0">📩 Nenhuma proposta pelos seus jogadores agora. Elas chegam no fim da temporada, ou anuncie um jogador no elenco.</p>':''}${dono?quadroEstilo(c)+quadroContratosTime(c)+quadroEmpTime(c):''}`;
   if(ab==='fin')corpo=`${quadroFin(c)}<h3 style="margin:16px 0 4px">💼 Seu investimento</h3>${invest}`;
   if(ab==='patro')corpo=`${totP?`<p class="sm" style="margin:0">Total em patrocínios: <b class="pos">${fmt(totP)}/ano</b></p>`:''}${(quadroMaster(c)+quadroPatros(c)+quadroNaming(c))||'<p class="sm mut">Quem decide os patrocínios é o dono do clube.</p>'}`;
   if(ab==='div')corpo=quadroDivida(c);
@@ -1949,7 +2002,7 @@ function abrirEmp2(cid){const c=cl(cid),jan=janelaAberta();elenco(c);const l=lis
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
 function contratarEmp(cid,jid){if(!checaJanela())return;const c=cl(cid),p=listaEmp(c).find(x=>x.id===jid);if(!p)return;const modo=document.getElementById('ePag').value;
  if(!pagar(c,p.preco,modo,`${p.nome} (empresário)`,p.id))return;c.emp.l=c.emp.l.filter(x=>x!==p);const a=c.f;
- elenco(c).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:p.pot,custo:p.preco});cortar(c);syncF(c);
+ elenco(c).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:p.pot,custo:p.preco,contrato:s.ano+ri(3,5)});cortar(c);syncF(c);
  feito(`✍️ ${c.nome} contratou ${p.nome} (${p.pos}, over ${p.over}) por ${fmt(p.preco)}${modo==='clube'?' (despesa do clube)':modo.startsWith('clube')?` em ${modo.slice(5)}x (despesa do clube, uma parcela por temporada)`:' (do seu caixa)'}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
 const custoRef=(c,d)=>Math.round(Math.max(0,Math.min(d,97-c.f))*custoOver(c));
 let rankF='global',rankN=50;
@@ -1979,7 +2032,7 @@ function tRank(){if(rankF==='grupos')return `<div class="card">${segRank()}</div
  ${meusR.length?`<p class="sm" style="margin:0 0 8px">Seus clubes: ${meusR.map(([c,i])=>`<b>${esc(c.nome)}</b> ${i}º`).join(' · ')}</p>`:''}
  <table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">Valor</th></tr>${lin}</table>
  ${tot>rankN?`<div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="rankN+=50;render()">Ver mais (${tot-rankN} restantes)</button></div>`:''}</div>`}
-function tHist(){let h=jornalHist()+quadroTransf(15)+quadroPremios()+quadroConq();
+function tHist(){let h=graficoPat()+jornalHist()+quadroTransf(15)+quadroPremios()+quadroConq();
  if(s.titulos.length){const g={};s.titulos.forEach(t=>{const k=t.clube+' · '+t.nome;(g[k]=g[k]||[]).push(t.ano)});h+=`<div class="card"><h3>🏆 Títulos dos seus clubes</h3>${Object.entries(g).map(([k,a])=>`<div class="item"><div class="tx"><b class="tit">${a.length}x ${esc(k)}</b><span class="sm mut">${a.join(', ')}</span></div></div>`).join('')}</div>`}
  if(s.vendas.length)h+=`<div class="card"><h3>Cotas vendidas</h3><table>${s.vendas.slice().reverse().map(v=>{const l=v.venda-v.custo;return `<tr><td>${v.pct}% do ${esc(v.nome)}<br><span class="sm mut">${v.de}–${v.ate}</span></td><td class="r">${fmt(v.venda)}<br><span class="sm ${l<0?'neg':'pos'}">${l<0?'-':'+'}${fmt(Math.abs(l))}</span></td></tr>`}).join('')}</table></div>`;
  if(s.fin.length)h+=`<div class="card"><h3>Ano a ano</h3><table><tr><th>Ano</th><th class="r">Resultado</th><th class="r">Patrimônio</th></tr>${s.fin.slice(-20).reverse().map(f=>`<tr><td>${f.ano}</td><td class="r ${f.res<0?'neg':'pos'}">${f.res<0?'':'+'}${fmt(f.res)}</td><td class="r">${fmt(f.pat)}</td></tr>`).join('')}</table></div>`;
