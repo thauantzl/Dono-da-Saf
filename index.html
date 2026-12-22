@@ -320,7 +320,7 @@ const DIVIDA_REAL={'Corinthians':2447e6,'Atlético-MG':2290.3e6,'Botafogo':1571.
  'Náutico':292e6,'América-MG':283e6,'Avaí':268e6,'Ponte Preta':240e6,'Coritiba':185e6,'Vila Nova':175e6,'Chapecoense':174e6,'Novorizontino':167e6,'Goiás':114e6,'Botafogo-SP':89e6,'São Bernardo':77e6,'Athletic-MG':72e6,'Londrina':60e6,'Atlético-GO':42e6,'Cuiabá':40e6,'Remo':37e6,'Criciúma':37e6,'Juventude':29e6,'Operário-PR':4.2e6,'CRB':0.9e6};
 const dividaIni=c=>c.liga==='BR'&&c.nome in DIVIDA_REAL?Math.round(DIVIDA_REAL[c.nome]):Math.round(c.vb*(c.liga!=='BR'?.1:{A:.3,B:.25,C:.2,D:.15,E:.1}[c.div])/1e6)*1e6;
 /* preço do clube = valor − metade da dívida (desconto por assumir a dívida), nunca abaixo de 35% do valor */
-const liquido=c=>Math.max(valor(c)*.35,valor(c)-(c.divida||0)*.5);
+const liquido=c=>Math.max(valor(c)*.35,valor(c)-(c.divida||0)*.5)+(c.caixa||0);
 const JUROS=.12;
 /* sócio minoritário (menos de 51%) recebe sua % sobre 8% da receita do clube todo ano */
 const PART_REC=.08;
@@ -442,8 +442,12 @@ function simularAno(evMsg){
   c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0);c.lucroUlt=l;
   const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);
   if(c.cota<51)dist=Math.round(recBruta*PART_REC); /* sócio: recebe % da receita, mesmo se o clube der prejuízo */
-  if(l<0){c.divida+=-l;log(`🏦 ${c.nome} fechou no prejuízo: ${fmt(-l)} viraram dívida (agora ${fmt(c.divida)}).`)}
+  if(l<0){let falta=-l,usou=0;if(c.cota>=51&&(c.caixa||0)>0){usou=Math.min(c.caixa,falta);c.caixa-=usou;falta-=usou}
+   if(falta>0)c.divida+=falta;
+   log(usou?`🏦 ${c.nome} fechou no prejuízo de ${fmt(-l)}: ${fmt(usou)} saíram do caixa do clube${falta?` e ${fmt(falta)} viraram dívida (agora ${fmt(c.divida)})`:''}.`:`🏦 ${c.nome} fechou no prejuízo: ${fmt(falta)} viraram dívida (agora ${fmt(c.divida)}).`)}
   else if(c.cota>=51&&c.autoPag&&c.divida>0){const a=Math.min(c.divida,Math.round(l*c.autoPag));c.divida-=a;dist-=a;log(`🏦 ${c.nome} usou ${fmt(a)} do lucro pra pagar dívida (resta ${fmt(c.divida)}).`)}
+  /* caixa do clube: parte do lucro fica no clube, o resto vira dividendo pros donos */
+  if(l>0&&c.cota>=51){const pol=c.divPol==null?1:c.divPol,fica=Math.round(dist*(1-pol));c.caixa=(c.caixa||0)+fica;dist-=fica;if(fica)log(`🏦 ${c.nome} guardou ${fmt(fica)} do lucro no caixa do clube (agora ${fmt(c.caixa)}).`)}
   if(c.divida>RB*2.5&&c.cota>=51){if(c.elenco){c.bonus=(c.bonus||0)-1;syncF(c)}else c.f-=1;log(`⚠️ ${c.nome} em crise financeira: dívida alta atrapalha o time (over −1).`)}
   c.distUlt=dist;
   rep.fin.push({t:`${c.nome} (${c.cota}%${c.cota<51?' · participação na receita':''}) · ${c.div==='E'&&c.liga==='BR'?((c.estPos||99)<99?c.estPos+'º no '+estNome(ufDe(c)):'fora do estadual'):c.posUlt+'º '+(c.liga==='BR'?'na '+divNome(c):'em '+c.liga)}`,v:Math.round(dist*c.cota/100)});c.recebido=(c.recebido||0)+Math.round(dist*c.cota/100);
@@ -1304,6 +1308,18 @@ function graficoPat(){const pts=[{ano:2027,pat:s.inicial||0}].concat((s.fin||[])
  <polyline points="${pts.map((p,i)=>`${X(i).toFixed(1)},${Y(p.pat).toFixed(1)}`).join(' ')}" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linejoin="round"/>
  ${pts.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.pat)}" r="3" fill="${cor}"/>${ev[p.ano]?`<text x="${X(i)}" y="${Y(p.pat)-8}" font-size="10" text-anchor="middle">${[...new Set(ev[p.ano])].join('')}</text>`:''}<text x="${X(i)}" y="${H-4}" fill="#8aa0b6" font-size="9" text-anchor="middle">${String(p.ano).slice(2)}</text>`).join('')}</svg>
  <p class="sm mut" style="margin:4px 0 0">Começou com ${fmt(pts[0].pat)} · hoje ${fmt(atual.pat)} (${atual.pat>=pts[0].pat?'+':''}${Math.round((atual.pat/Math.max(1,pts[0].pat)-1)*100)}%) · 🏆 título · 🛒 compra de clube · 💸 venda de cotas</p></div>`}
+/* ============ CAIXA DO CLUBE ============ */
+function setDivPol(cid,v){const c=cl(cid);c.divPol=v;save();render();toast(v===1?`💸 Todo o lucro do ${c.nome} vai pros donos.`:v===0?`🏦 Todo o lucro fica no caixa do ${c.nome}.`:`🏦 ${Math.round(v*100)}% do lucro vai pros donos, o resto fica no caixa do clube.`)}
+function sacarCaixa(cid,f){const c=cl(cid);const x=Math.round((c.caixa||0)*f/1e5)*1e5;if(x<=0)return toast('O caixa do clube está vazio.');const meu=Math.round(x*c.cota/100);
+ confirmar(`Sacar <b>${fmt(x)}</b> do caixa do ${esc(c.nome)} como dividendo?<br>Você tem ${c.cota}% do clube: <b class="pos">${fmt(meu)}</b> vão pro seu caixa${c.cota<100?' (o resto vai pros outros sócios)':''}.`,()=>{c.caixa-=x;s.dinheiro+=meu;c.recebido=(c.recebido||0)+meu;fecharModal();feito(`💸 Dividendo extra do ${c.nome}: ${fmt(meu)} pro seu caixa.`)})}
+function aportarCaixa(cid,v){const c=cl(cid);if(s.dinheiro<v)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=v;c.caixa=(c.caixa||0)+v;c.investido=(c.investido||0)+v;feito(`🏦 Você colocou ${fmt(v)} no caixa do ${c.nome}.`)}
+function quadroCaixa(c){if(!(c.cota>=51))return '';const cx=c.caixa||0,pol=c.divPol==null?1:c.divPol,gasto=(c.comprasAno||0)+(c.obrasAno||0);
+ return `<div class="box" style="margin-top:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><b>🏦 Caixa do clube</b><b style="font-size:20px" class="${cx>0?'pos':''}">${fmt(cx)}</b></div>
+ <p class="sm mut" style="margin:4px 0 6px">${gasto?`Gastos desta temporada (contratações e obras): <b class="neg">${fmt(gasto)}</b>, acertados no fim do ano. `:''}Se o ano fechar no prejuízo, sai primeiro daqui; só o que faltar vira dívida.</p>
+ <p class="sm" style="margin:0 0 4px">💸 Do lucro de cada ano, quanto vai pros donos (dividendo)?</p>
+ <div class="chips">${[[0,'0%'],[.25,'25%'],[.5,'50%'],[.75,'75%'],[1,'100%']].map(([v,n])=>`<button type="button" class="chip ${pol===v?'on':''}" onclick="setDivPol('${c.id}',${v})">${n}</button>`).join('')}</div>
+ <p class="sm mut" style="margin:2px 0 6px">${pol===1?'Todo o lucro vai pros donos; o clube não guarda nada.':pol===0?'Todo o lucro fica no clube pra reinvestir.':`${Math.round(pol*100)}% vai pros donos, ${Math.round((1-pol)*100)}% fica no clube.`}</p>
+ <div class="chips">${cx>0?`<button type="button" class="chip" onclick="sacarCaixa('${c.id}',.5)">Sacar 50%</button><button type="button" class="chip" onclick="sacarCaixa('${c.id}',1)">Sacar tudo</button>`:''}${[10e6,50e6,200e6].filter(v=>v<=s.dinheiro).map(v=>`<button type="button" class="chip" onclick="aportarCaixa('${c.id}',${v})">Colocar ${fmt(v)}</button>`).join('')}</div></div>`}
 /* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
 const SLOTS_K='donoSAF_slots';let DBp=null;
 function db(){return DBp=DBp||new Promise((ok,er)=>{const r=indexedDB.open('donoSAF',1);r.onupgradeneeded=()=>r.result.createObjectStore('saves');r.onsuccess=()=>ok(r.result);r.onerror=()=>er(r.error)})}
@@ -1806,7 +1822,7 @@ function finAtual(c){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,fr=T?clamp(T
  const uni=[...(c.premCopa?[['🏆 Copas (premiação por fase)',c.premCopa]]:[]),...(c.premEst?[['🏆 Estadual (cota e premiação)',c.premEst]]:[]),...(c.vendasAno?[['💸 Venda de jogadores',c.vendasAno]]:[]),...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[])].map(([n,v])=>[n,v,v]);
  return{fr,T,l:rec.concat(fix,uni).map(([n,v,a])=>[n,Math.round(v),Math.round(a)])}}
 let finVer={};
-function quadroFin(c){return quadroFinA(c)+quadroParcelas(c)}
+function quadroFin(c){return quadroCaixa(c)+quadroFinA(c)+quadroParcelas(c)}
 function quadroFinA(c){const temAt=s.temp&&s.temp.ano===s.ano,ver=finVer[c.id]||(temAt?'atual':'ult');
  const seg=temAt?`<div class="seg" style="margin-top:10px"><button type="button" class="${ver==='atual'?'on':''}" onclick="finVer['${c.id}']='atual';render()">📅 Temporada ${s.ano}</button><button type="button" class="${ver==='ult'?'on':''}" onclick="finVer['${c.id}']='ult';render()">📋 Ano passado</button></div>`:'';
  if(ver==='atual'&&temAt){const F=finAtual(c),rec=F.l.filter(x=>x[1]>0),des=F.l.filter(x=>x[1]<0),tr=rec.reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0),l=tr+td,prev=F.l.reduce((a,x)=>a+x[2],0);
