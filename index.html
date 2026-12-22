@@ -473,7 +473,7 @@ function simularAno(evMsg){
  movimentaGrupos(log);
  s.fin.push({ano:s.ano,res:rep.total,pat:patrimonio()});
  /* empréstimos do grupo: juros do ano e vencimento */
- processaEmprestimos(log);
+ processaEmprestimos(log);inaugurarArenas(log);
  /* empresa com caixa negativo 3 temporadas seguidas vai à falência e perde tudo */
  if(s.dinheiro<0){s.negSeq=(s.negSeq||0)+1;
   if(s.negSeq===1)log(`⚠️ ${s.nome} terminou a temporada com caixa negativo (${fmt(s.dinheiro)}). Com 3 temporadas seguidas assim, a empresa vai à falência.`);
@@ -562,15 +562,27 @@ const CAP_REAL={'Flamengo':78838,'Fluminense':78838,'São Paulo':66795,'Cruzeiro
 const capIni=c=>CAP_REAL[c.nome]||Math.round((c.liga==='BR'?{A:30000,B:20000,C:12000,D:8000,E:4000}[c.div]||8000:clamp(15000+(c.f-70)*2500,12000,80000))/100)*100;
 const capDe=c=>c.cap||capIni(c);
 const demanda=c=>Math.round(Math.min(120000,(4000+500*Math.pow(valor(c)/1e6,.6))*(.7+.6*humor(c)/100))/100)*100;
-const fatCap=c=>{const d=demanda(c),i=capIni(c);return clamp(Math.pow(Math.min(capDe(c),d)/Math.max(1,Math.min(i,d)),.75),.6,2.5)};
+const fatCap=c=>{const d=demanda(c),i=capIni(c);return (c.obraArena&&c.obraArena.ano===s.ano?.55:1)*clamp(Math.pow(Math.min(capDe(c),d)/Math.max(1,Math.min(i,d)),.75),.6,2.5)};
 const custoLugar=c=>c.liga==='BR'?14000:22000;
 function ampliar(cid,n,modo){const c=cl(cid);if(!c||c.cota<51)return;const x=n*custoLugar(c);
  if(modo==='eu'){if(s.dinheiro<x)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=x;c.investido=(c.investido||0)+x}else c.obrasAno=(c.obrasAno||0)+x;
  c.cap=capDe(c)+n;feito(`🏟️ Estádio do ${c.nome} ampliado: +${n.toLocaleString('pt-BR')} lugares, agora cabem ${c.cap.toLocaleString('pt-BR')}. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`)}
+/* reforma completa: estádio no nível máximo e capacidade nova; leva a temporada inteira (o time joga em outro estádio) */
+const custoArena=(c,cap)=>Math.round(cap*custoLugar(c)*1.6/1e6)*1e6;
+function pedeArena(cid){const c=cl(cid);if(!c||c.cota<51)return;if(c.obraArena)return toast('Já tem uma obra em andamento.');const d=demanda(c),ops=[30000,45000,60000,80000].filter(n=>n>capDe(c)*.7);
+ openModal(`<h2>🏗️ Reforma completa</h2><p class="sm">Derruba e reconstrói: o estádio vira <b>Arena moderna</b> (nível máximo, bilheteria +45%) com a capacidade que você escolher. O clube valoriza 10% e a torcida faz festa na inauguração.</p>
+ <p class="sm neg">Durante a temporada da obra o time manda os jogos em outro estádio: a bilheteria cai ~45% nesse ano. A arena fica pronta no fim da temporada.</p>
+ <p class="sm">Hoje: ${capDe(c).toLocaleString('pt-BR')} lugares · público potencial ~<b>${d.toLocaleString('pt-BR')}</b></p>
+ ${ops.map(n=>`<div class="item"><div class="tx"><b>${n.toLocaleString('pt-BR')} lugares</b><span class="sm mut">${fmt(custoArena(c,n))}${n>d*1.15?' · vai sobrar lugar':''}</span></div><div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="fazerArena('${cid}',${n},'clube')">Clube paga</button><button type="button" class="btn sec mini" onclick="fazerArena('${cid}',${n},'eu')">Seu caixa</button></div></div>`).join('')}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
+function fazerArena(cid,n,modo){const c=cl(cid),x=custoArena(c,n);if(modo==='eu'){if(s.dinheiro<x)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=x;c.investido=(c.investido||0)+x}else c.obrasAno=(c.obrasAno||0)+x;
+ c.obraArena={ano:s.ano,cap:n};fecharModal();feito(`🏗️ Começou a reforma completa do estádio do ${c.nome}: ${n.toLocaleString('pt-BR')} lugares, ${fmt(x)}. Fica pronta no fim da temporada ${s.ano}.`)}
+function inaugurarArenas(log){s.clubes.forEach(c=>{const o=c.obraArena;if(!o||o.ano>s.ano)return;c.est=3;c.cap=o.cap;c.vb*=1.1;delete c.obraArena;if(c.cota)mudaHumor(c,+15);
+ log(`🏟️ INAUGURAÇÃO! A nova arena do ${c.nome} está pronta: ${o.cap.toLocaleString('pt-BR')} lugares. Clube valoriza 10% e a torcida faz festa.`)})}
 function pedeAmpliar(cid,n){const c=cl(cid),d=demanda(c),cap=capDe(c);confirmar(`Ampliar o estádio do ${esc(c.nome)} em <b>+${n.toLocaleString('pt-BR')} lugares</b>?<br>Custo: <b>${fmt(n*custoLugar(c))}</b> (despesa do clube).<br><span class="sm ${d>cap?'pos':'neg'}">${d>cap?`Público potencial ~${d.toLocaleString('pt-BR')}: hoje ${(d-cap).toLocaleString('pt-BR')} torcedores ficam de fora.`:'O estádio já não lota: ampliar agora não aumenta a bilheteria.'}</span>`,()=>{fecharModal();ampliar(cid,n,'clube')})}
 function quadroCap(c,dono){const cap=capDe(c),d=demanda(c),occ=Math.min(100,Math.round(d/cap*100));
  return `<p class="sm" style="margin:8px 0 0">🪑 Capacidade: <b>${cap.toLocaleString('pt-BR')}</b> lugares · público potencial ~<b>${d.toLocaleString('pt-BR')}</b> · ${d>cap?`<span class="pos">lotado (${occ}% de ocupação) — ampliar aumenta a bilheteria</span>`:`<span class="mut">${occ}% de ocupação — ampliar agora não rende mais</span>`}</p>
- ${dono?`<div class="chips" style="margin-top:6px">${[5000,10000,20000].map(n=>`<button type="button" class="chip" onclick="pedeAmpliar('${c.id}',${n})">+${n/1000} mil · ${fmt(n*custoLugar(c))}</button>`).join('')}</div><p class="sm mut" style="margin:2px 0 0">O clube paga (despesa do fim do ano). Público potencial cresce com o tamanho do clube e com a torcida feliz.</p>`:''}`}
+ ${dono?`<div class="chips" style="margin-top:6px">${[5000,10000,20000].map(n=>`<button type="button" class="chip" onclick="pedeAmpliar('${c.id}',${n})">+${n/1000} mil · ${fmt(n*custoLugar(c))}</button>`).join('')}</div><p class="sm mut" style="margin:2px 0 0">O clube paga (despesa do fim do ano). Público potencial cresce com o tamanho do clube e com a torcida feliz.</p>${c.obraArena?`<div class="alerta sm">🏗️ Reforma completa em andamento: ${c.obraArena.cap.toLocaleString('pt-BR')} lugares, pronta no fim de ${c.obraArena.ano}. Bilheteria reduzida este ano.</div>`:`<button type="button" class="btn sec" style="width:100%;margin-top:8px" onclick="pedeArena('${c.id}')">🏗️ Reforma completa / nova arena</button>`}`:''}`}
 const custoEst=c=>Math.round(receitaBase(c)*(.6+.4*(c.est||0))/1e5)*1e5,custoCT=c=>Math.round(receitaBase(c)*(.3+.2*(c.ct||0))/1e5)*1e5;
 function obra(cid,tipo,modo){const c=cl(cid),lv=c[tipo]||0;if(lv>=3)return;const x=tipo==='est'?custoEst(c):tipo==='cfb'?custoCFB(c):custoCT(c);
  if(modo==='clube'){c.obrasAno=(c.obrasAno||0)+x}else{if(s.dinheiro<x)return toast('Dinheiro insuficiente no caixa.');s.dinheiro-=x;c.investido+=x}
