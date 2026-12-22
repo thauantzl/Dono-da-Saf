@@ -137,7 +137,7 @@ body{background:
 h1,h2,h3,.who b,.ano,.sec-t{font-family:var(--head);letter-spacing:.3px}
 h2{font-size:26px;text-transform:uppercase;margin:4px 0 2px}
 .card h3{font-size:19px;text-transform:uppercase;letter-spacing:.5px}
-.top{background:linear-gradient(180deg,rgba(6,9,13,.96),rgba(6,9,13,.82));border-bottom:1px solid rgba(245,197,66,.18)}
+.top{background:rgba(7,10,15,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid rgba(245,197,66,.18)}
 .who b{font-size:21px;text-transform:uppercase;letter-spacing:.6px}
 .money{font-family:var(--head);font-size:24px;text-shadow:0 0 18px rgba(34,227,154,.35)}
 .voltar{background:linear-gradient(180deg,#1e2a37,#121a23);border-color:#2b3a4a}
@@ -147,10 +147,21 @@ h2{font-size:26px;text-transform:uppercase;margin:4px 0 2px}
 .sec-t{font-size:15px;letter-spacing:1.6px;color:#c9d4e2;display:flex;align-items:center;gap:8px}.sec-t:after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(245,197,66,.5),transparent)}
 .pill{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
 .pill.gold{background:linear-gradient(180deg,rgba(245,197,66,.22),rgba(245,197,66,.08));border-color:rgba(245,197,66,.55)}
+.cban{height:58px;margin:-14px -14px 0;border-radius:var(--r) var(--r) 0 0;position:relative;overflow:hidden}
+.cban i{position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.12) 0 14px,transparent 14px 30px)}
+.cban span{position:absolute;right:10px;bottom:8px;font:800 11px/1 var(--body,system-ui);letter-spacing:.14em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.45);padding:5px 8px;border-radius:8px}
+.cesc{margin-top:-30px;margin-right:4px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));flex:none}
+.anel{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold,#f5c542) calc(var(--p)*1%),rgba(255,255,255,.1) 0);position:relative;flex:none;margin-top:6px}
+.anel:after{content:'';position:absolute;inset:6px;border-radius:50%;background:#111b26}
+.anel b{position:relative;z-index:1;font-family:var(--head);font-size:18px;color:#fff;margin-top:-6px}
+.anel small{position:absolute;z-index:1;bottom:12px;font-size:8px;letter-spacing:.12em;color:#9fb3c8}
+.mini-emp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:14px;margin:0 0 12px;background:rgba(255,255,255,.03);font-size:14px;color:#c9d4e2;width:100%;text-align:left}
+.mini-emp b{color:var(--gold,#f5c542);white-space:nowrap}
 .ovr{background:linear-gradient(135deg,#fff7d6,#f5c542);color:#2a1d00;box-shadow:0 4px 14px rgba(245,197,66,.3);font-family:var(--head);font-size:13px}.ovr b{font-size:20px}
 .kpi{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
 .kpi:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(245,197,66,.6),transparent)}
-.kpi b{font-family:var(--head);font-size:17px!important;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis}
+.kpi b{font-family:var(--head);font-size:clamp(13px,3.9vw,17px)!important;letter-spacing:.2px;white-space:nowrap}
+.kpi{padding:10px 5px!important}
 .esc{border-radius:0!important;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);box-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));font-family:var(--head);letter-spacing:0}
 .btn{border-radius:13px;font-weight:800;letter-spacing:.2px}
 .btn.sec{background:linear-gradient(180deg,#1c2834,#141d27);border-color:#2a3846}
@@ -285,6 +296,9 @@ const UF={'Flamengo':'RJ','Palmeiras':'SP','São Paulo':'SP','Corinthians':'SP',
  'CSA':'AL','Sampaio Corrêa':'MA','Confiança':'SE','Manaus':'AM','Portuguesa':'SP','Joinville':'SC','Treze':'PB','Ferroviário':'CE','Tombense':'MG','Aparecidense':'GO','São José-RS':'RS','Ceilândia':'DF','Altos':'PI','River-PI':'PI','Juazeirense':'BA','Jacuipense':'BA','Sousa':'PB','Itabaiana':'SE','Retrô':'PE','Central':'PE','América-RN':'RN','Moto Club':'MA','Águia de Marabá':'PA','Tuna Luso':'PA','Brasiliense':'DF','Operário-MS':'MS','Cianorte':'PR','Novo Hamburgo':'RS','Água Santa':'SP','Velo Clube':'SP','XV de Piracicaba':'SP','Porto Velho':'RO'};
 BR_E.forEach(x=>UF[x[0]]=x[1]);
 const UFN={AC:'Acreano',AL:'Alagoano',AM:'Amazonense',AP:'Amapaense',BA:'Baiano',CE:'Cearense',DF:'Brasiliense',ES:'Capixaba',GO:'Goiano',MA:'Maranhense',MG:'Mineiro',MS:'Sul-Mato-Grossense',MT:'Mato-Grossense',PA:'Paraense',PB:'Paraibano',PE:'Pernambucano',PI:'Piauiense',PR:'Paranaense',RJ:'Carioca',RN:'Potiguar',RO:'Rondoniense',RR:'Roraimense',RS:'Gaúcho',SC:'Catarinense',SE:'Sergipano',SP:'Paulista',TO:'Tocantinense'};
+const UFNOME={AC:'Acre',AL:'Alagoas',AM:'Amazonas',AP:'Amapá',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MG:'Minas Gerais',MS:'Mato Grosso do Sul',MT:'Mato Grosso',PA:'Pará',PB:'Paraíba',PE:'Pernambuco',PI:'Piauí',PR:'Paraná',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RO:'Rondônia',RR:'Roraima',RS:'Rio Grande do Sul',SC:'Santa Catarina',SE:'Sergipe',SP:'São Paulo',TO:'Tocantins'};
+const localDe=c=>{const u=ufDe(c);return u?(UFNOME[u]||u):(c.liga||'')};
+const anelOver=f=>`<span class="anel" style="--p:${clamp((f-40)/55*100,4,100).toFixed(0)}"><b>${f.toFixed(1)}</b><small>OVER</small></span>`;
 const ufDe=c=>c&&c.liga==='BR'?(c.uf||UF[c.nome]||null):null;
 const estNome=u=>'Campeonato '+UFN[u];
 /* premiação do campeão estadual (R$): grandes estaduais pagam mais */
@@ -340,7 +354,11 @@ const cotas=()=>s.clubes.filter(c=>c.cota>0);
 const meus=()=>s.clubes.filter(c=>c.cota>=51);
 const patrimonio=()=>s.dinheiro-dividaGrupo()+cotas().reduce((a,c)=>a+liquido(c)*c.cota/100,0);
 const dividaGrupo=()=>(s.emp||[]).reduce((a,e)=>a+e.saldo,0);
-function save(){try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){}}
+let _svT=null,_svAviso=false;
+function save(){if(_svT)return;_svT=setTimeout(saveNow,300)}
+function enxugar(){s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{if(p.hist&&p.hist.length>3&&!(c.cota>0))p.hist=p.hist.slice(-3);if(p.forma)p.forma=Math.round(p.forma*1000)/1000;if(p.st&&p.st.n)p.st.n=Math.round(p.st.n*10)/10}))}
+function saveNow(){clearTimeout(_svT);_svT=null;if(!s)return;try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){try{enxugar();s.clubes.forEach(c=>{if(c.elenco&&!(c.cota>0))c.elenco.forEach(p=>{p.hist=(p.hist||[]).slice(-1)})});localStorage.setItem(SAVE,JSON.stringify(s))}catch(e2){if(!_svAviso){_svAviso=true;toast('⚠️ A memória do aparelho está cheia: o jogo pode não salvar. Apague jogos salvos antigos.')}}}}
+addEventListener('visibilitychange',()=>{if(document.hidden&&_svT)saveNow()});addEventListener('pagehide',()=>{if(_svT)saveNow()});
 function load(){try{const t=localStorage.getItem(SAVE);if(t){s=JSON.parse(t);migrar();completar()}}catch(e){s=null}}
 function completar(){cotas().forEach(c=>{if(c.valorCompra==null)c.valorCompra=c.pago>0?Math.round(c.pago/(c.cota/100)+(c.divida||0)):valor(c)});
 s.clubes.forEach(c=>{if(c.divida==null)c.divida=dividaIni(c)});
@@ -487,7 +505,7 @@ function simularAno(evMsg){
  else s.negSeq=0;
  rep.valz=cotas().map(c=>{const a=vIni[c.id]||valor(c),b=valor(c);c.valorTempAnt=a;c.valorTempFim=b;c.vh=(c.vh||[{ano:c.anoCompra||s.ano,v:c.valorCompra||a}]).concat([{ano:s.ano+1,v:b}]).slice(-12);return{c:c.nome,a,b}});
  rep.premios=premiosTemporada(log);devolverEmprestados(log);
- envelhecer();s.ano++;s.clubes.forEach(c=>{if(c.temps&&c.temps.length&&c.elenco)syncF(c)});checaConq();checaDesafio(rep);
+ enxugar();envelhecer();s.ano++;s.clubes.forEach(c=>{if(c.temps&&c.temps.length&&c.elenco)syncF(c)});checaConq();checaDesafio(rep);
  s.clubes.forEach(c=>{if(!c.cota&&c.socios&&c.socios.some(h=>h.tipo!=='assoc'&&h.pct>0)&&R()<.12){c.revOf=s.ano;const f=c.socios.find(h=>h.tipo!=='assoc'&&h.pct>0);rep.linhas.push(`💼 ${f.nome} topa revender o ${c.nome} pra você nesta temporada. Veja em Meus.`)}});meus().forEach(c=>{if(c.master&&c.master.fim===s.ano-1){const m=`👕 Acabou o patrocínio máster do ${c.nome} com ${c.master.marca}. Veja as novas propostas.`;rep.linhas.push(m);addLog(m)}});s.ultRep=rep;return rep}
 
 /* ============ ESTATÍSTICAS DOS JOGADORES ============ */
@@ -509,7 +527,7 @@ function statsJogo(h,a,gh,ga,liga){const out={h:[],a:[],hm:[],am:[],hs:[],as:[]}
   gm.forEach(g=>{const em=campo(g),sc=sorteia(em,p=>(PESO_G[p.pos]||0)*Math.exp((p.over-70)/20));if(!sc)return;const st=stDe(sc);st.g++;if(liga)st.gl++;nota[sc.id]+=1;out[k].push(sc.nome);out[k+'m'].push(g);
    if(R()<.7){const as=sorteia(em.filter(p=>p!==sc),p=>(PESO_A[p.pos]||0)*Math.exp((p.over-70)/20));if(as){const sa=stDe(as);sa.a++;if(liga)sa.al++;nota[as.id]+=.6}}});
   if(R()<.6){const cp=pick(t);stDe(cp).ca++}
-  t.concat(entrou).forEach(p=>{stDe(p).n+=clamp(nota[p.id],3,10)})});
+  t.concat(entrou).forEach(p=>{stDe(p).n=Math.round((stDe(p).n+clamp(nota[p.id],3,10))*10)/10})});
  return out}
 const media=p=>p.st&&p.st.ano===s.ano&&p.st.j?p.st.n/p.st.j:0;
 const fmtN=n=>n.toFixed(1).replace('.',',');
@@ -536,9 +554,9 @@ function premiosTemporada(log){const P={ano:s.ano,art:{},mvp:{},bola:null},keys=
  s.premios=(s.premios||[]).concat([P]).slice(-15);
  /* fase do jogador: temporada boa valoriza, ruim desvaloriza (até ±25%); jovem que estoura evolui +1 */
  s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{const t=p.st&&p.st.ano===s.ano?p.st:null;if(!t||t.j<8){p.forma=1;return}
-  const ofs=['ATA','MEI'].includes(p.pos)?((t.g+t.a*.6)/t.j-.35)*.25:0;p.forma=clamp(1+(t.n/t.j-6.3)*.25+ofs,.75,1.3);
+  const ofs=['ATA','MEI'].includes(p.pos)?((t.g+t.a*.6)/t.j-.35)*.25:0;p.forma=Math.round(clamp(1+(t.n/t.j-6.3)*.25+ofs,.75,1.3)*1000)/1000;
   if(p.idade<=23&&t.n/t.j>=7.2)p.estouro=true;
-  p.car=p.car||{j:0,g:0,a:0};p.car.j+=t.j;p.car.g+=t.g;p.car.a+=t.a;p.car.clube=c.nome;p.hist=(p.hist||[]).concat([{ano:s.ano,c:c.nome,j:t.j,g:t.g,a:t.a,n:+(t.n/t.j).toFixed(1),o:p.over}]).slice(-8)}));
+  p.car=p.car||{j:0,g:0,a:0};p.car.j+=t.j;p.car.g+=t.g;p.car.a+=t.a;p.car.clube=c.nome;p.hist=(p.hist||[]).concat([{ano:s.ano,c:c.nome,j:t.j,g:t.g,a:t.a,n:+(t.n/t.j).toFixed(1),o:p.over}]).slice(c.cota>0?-8:-3)}));
  return P}
 function quadroPremios(){const P=(s.premios||[]).slice(-1)[0];let h='';
  if(P){const nm=k=>k.length===1?'Série '+k:LIGAS[k];
@@ -1273,7 +1291,7 @@ function processaEmprestimos(log){(s.emp||[]).slice().forEach(e=>{if(s.falido)re
   if(s.ano>=e.fim){if(s.dinheiro>=e.saldo){s.dinheiro-=e.saldo;log(`🏦 Empréstimo com ${e.banco} venceu e foi pago: ${fmt(e.saldo)} saíram do caixa.`);s.emp=s.emp.filter(y=>y!==e)}
    else quebrar(log,`${s.nome} não pagou o empréstimo de ${fmt(e.saldo)} com o ${e.banco} no vencimento (caixa: ${fmt(s.dinheiro)}). O banco executou as garantias`)}
   else log(`🏦 Juros do empréstimo (${e.banco}): +${fmt(j)}. Saldo devedor: ${fmt(e.saldo)}, vence no fim de ${e.fim}.`)})}
-function quadroEmprestimos(){if(!s||s.falido)return '';const l=s.emp||[];
+function quadroEmprestimos(){if(!s||s.falido)return '';const l=s.emp||[];if(!l.length)return `<button type="button" class="mini-emp" onclick="pedirEmprestimo()"><span>🏦 Sem empréstimos no grupo</span><b>Pegar ›</b></button>`;
  return `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">🏦 Empréstimos do grupo</h3><button type="button" class="btn mini" onclick="pedirEmprestimo()">Pegar</button></div>
  ${l.length?l.map(e=>{const falta=e.fim-s.ano+1,cobre=s.dinheiro>=e.saldo*(1+e.taxa);return `<div class="item"><div class="tx"><b>${e.ic} ${esc(e.banco)}</b><span class="sm mut">Deve <b class="neg">${fmt(e.saldo)}</b> · ${Math.round(e.taxa*100)}% ao ano<br>${falta<=1?'<b class="neg">⚠️ vence no fim DESTA temporada</b>':`vence no fim de ${e.fim} (${falta} temporadas)`}${falta<=1&&!cobre?' · <b class="neg">caixa não cobre!</b>':''}</span></div>
   <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="amortizar('${e.id}',1)">Quitar</button><button type="button" class="btn sec mini" onclick="amortizar('${e.id}',.5)">Pagar 50%</button></div></div>`}).join(''):'<p class="sm mut" style="margin:6px 0 0">Nenhum empréstimo. Precisa de dinheiro pra comprar um clube? Bancos emprestam, mas cobram juros, e se não pagar no prazo o grupo quebra.</p>'}</div>`}
@@ -1808,7 +1826,7 @@ function render(){const app=document.getElementById('app');document.getElementBy
   <table><tr><td>Patrimônio antes de quebrar</td><td class="r">${fmt(f.pat)}</td></tr><tr><td>Caixa no fim</td><td class="r neg">${fmt(f.caixa)}</td></tr><tr><td>Títulos conquistados</td><td class="r">${(s.titulos||[]).length}</td></tr></table>
   <div class="btns"><button type="button" class="btn" style="flex:1" onclick="reiniciar()">🆕 Começar outro jogo</button></div></div>`;return}
  const nm=meus().length,nc=cotas().length;
- app.innerHTML=`<div class="top"><div class="row"><button type="button" class="voltar" onclick="abrirMenu()" aria-label="Menu">←</button><div class="who"><b>${esc(s.nome)}</b><span>Temporada ${s.ano} · ${nc} clube${nc===1?'':'s'}${nm?`, manda em ${nm}`:''}</span></div>
+ app.innerHTML=`<div class="top"><div class="row"><button type="button" class="voltar" onclick="abrirMenu()" aria-label="Menu">←</button><div class="who"><b>${esc(s.nome)}</b><span>${s.ano} · ${nc} clube${nc===1?'':'s'}${nm&&nm<nc?` · manda em ${nm}`:''}</span></div>
   <div class="money ${s.dinheiro<0?'neg':''}">${fmt(s.dinheiro)}<small>em caixa</small></div></div>
   <div class="subtop"><span>Patrimônio <b>${fmt(patrimonio())}</b></span><span>${s.temp&&s.temp.ano===s.ano?`${s.temp.rodada?mesDe(s.temp.rodada)[0]+' · ':''}Rodada <b>${s.temp.rodada}/${s.temp.total}</b>`:'Pré-temporada'}</span></div>${s.temp&&s.temp.ano===s.ano?`<div class="prog"><i style="width:${Math.round(s.temp.rodada/s.temp.total*100)}%"></i></div>`:''}${s.dinheiro<0||s.negSeq?`<p class="sm neg" style="margin:6px 0 0">🚨 ${s.dinheiro<0?'Caixa negativo. ':''}${s.negSeq?`${s.negSeq} temporada${s.negSeq>1?'s':''} seguida${s.negSeq>1?'s':''} no vermelho: com 3, a empresa vai à falência.`:'Se terminar a temporada assim, conta 1 de 3 pra falência.'}</p>`:''}</div>
   ${({meus:tMeus,brasil:tBrasil,fora:tFora,mercado:tMercado,rank:tRank,hist:tHist})[tab]()}`;
@@ -1983,8 +2001,10 @@ function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),v
   if(ab==='estr')corpo=quadroEstrutura(c,dono);
   if(ab==='base')corpo=quadroBase(c,dono);
   if(ab==='resumo'&&dono&&c.ofertaGrupo)corpo=`<div class="alerta" style="margin:0 0 10px">📨 <b>${c.ofertaGrupo.ic} ${esc(c.ofertaGrupo.g)}</b> quer comprar seus ${c.cota}% por <b class="pos">${fmt(c.ofertaGrupo.v)}</b> (vale ${fmt(liquido(c)*c.cota/100)}).<div class="btns"><button type="button" class="btn mini" onclick="aceitarGrupo('${c.id}')">Aceitar</button><button type="button" class="btn sec mini" onclick="recusarGrupo('${c.id}')">Recusar</button></div></div>`+corpo;
-  return `<div class="card" id="cl_${c.id}" style="scroll-margin-top:110px${dono?';border-color:#f2c94c55':''};background:radial-gradient(420px 180px at 0 0,${(CORES[c.nome]||corNome(c.nome))[0]}38,transparent 70%),linear-gradient(165deg,rgba(28,40,52,.96),rgba(14,20,28,.96))">
-   <div class="row">${escudo(c,46)}<div style="flex:1;min-width:0"><h3 style="margin:0">${esc(c.nome)}</h3><div style="margin-top:4px"><span class="pill ${dono?'gold':''}">${dono?'👑':'🤝'} ${c.cota}%</span> <span class="pill">${divNome(c)}</span></div></div><span class="ovr">OVER <b>${c.f.toFixed(1)}</b></span></div>
+  const [k1,k2]=CORES[c.nome]||corNome(c.nome);
+  return `<div class="card ccard" id="cl_${c.id}" style="scroll-margin-top:110px${dono?';border-color:#f2c94c55':''};background:radial-gradient(420px 180px at 0 0,${k1}38,transparent 70%),linear-gradient(165deg,rgba(28,40,52,.96),rgba(14,20,28,.96))">
+   <div class="cban" style="background:linear-gradient(125deg,${k1} 0 58%,${k2} 58% 100%)"><i></i><span>${esc(localDe(c))}</span></div>
+   <div class="row" style="align-items:flex-start"><span class="cesc">${escudo(c,58)}</span><div style="flex:1;min-width:0;padding-top:4px"><h3 style="margin:0">${esc(c.nome)}</h3><div style="margin-top:4px"><span class="pill ${dono?'gold':''}">${dono?'👑':'🤝'} ${c.cota}%</span> <span class="pill">${divNome(c)}</span></div></div>${anelOver(c.f)}</div>
    <div class="tabs">${abas.map(([k,ic,n,b])=>`<button type="button" class="tab ${ab===k?'on':''}" onclick="cardTab['${c.id}']='${k}';render()"><span>${ic}</span>${n}${b}</button>`).join('')}</div>
    ${corpo}</div>`}
 
