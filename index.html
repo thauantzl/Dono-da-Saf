@@ -1277,11 +1277,12 @@ const fimContrato=p=>contratoDe(p)<=s.ano;
 function renovar(cid,jid,anos){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;const x=Math.round(vj(p)*(.04*anos)/1e5)*1e5;
  confirmar(`Renovar <b>${esc(p.nome)}</b> por mais <b>${anos} temporadas</b> (até ${Math.max(contratoDe(p),s.ano)+anos})?<br>Luvas e aumento: <b>${fmt(x)}</b> (despesa do clube).`,()=>{c.obrasAno=(c.obrasAno||0)+x;p.contrato=Math.max(contratoDe(p),s.ano)+anos;p.insat=0;fecharModal();feito(`✍️ ${p.nome} renovou com o ${c.nome} até ${p.contrato} (${fmt(x)}).`)})}
 function quadroContrato(c,p){const f=contratoDe(p),meu=c.cota>=51;
- return `<div class="card"><h3>📄 Contrato</h3><p class="sm" style="margin:0 0 6px">Vai até o fim de <b>${f}</b>${f<=s.ano?' · <b class="neg">⚠️ último ano! Se não renovar, sai de graça no fim da temporada.</b>':f===s.ano+1?' · <span class="neg">termina na próxima temporada</span>':''}</p>
+ return `<div class="card"><h3>📄 Contrato</h3><p class="sm" style="margin:0 0 6px">Vai até o fim de <b>${f}</b>${f<=s.ano?' · <b class="neg">⚠️ último ano!</b> Se você não renovar, a diretoria renova sozinha por 2 anos no fim da temporada.':f===s.ano+1?' · <span class="neg">termina na próxima temporada</span>':''}</p>
  ${meu?`<div class="chips">${[2,3,4].map(n=>`<button type="button" class="chip" onclick="renovar('${c.id}','${p.id}',${n})">+${n} anos · ${fmt(Math.round(vj(p)*.04*n/1e5)*1e5)}</button>`).join('')}</div>`:f<=s.ano?'<p class="sm pos" style="margin:0">💡 Último ano de contrato: o clube aceita bem menos pra não perder ele de graça.</p>':''}</div>`}
-function fimContratos(log){s.clubes.forEach(c=>{if(!c.elenco)return;const meu=c.cota>=51,saem=[];c.elenco.forEach(p=>{if(!fimContrato(p))return;
-  if(!meu){p.contrato=s.ano+ri(2,4);return}saem.push(p)});
- if(saem.length){c.elenco=c.elenco.filter(p=>!saem.includes(p));cortar(c);syncF(c);log(`📄 ${c.nome}: ${saem.map(p=>`${p.nome} (${p.over})`).join(', ')} ${saem.length>1?'saíram':'saiu'} de graça, o contrato acabou e não foi renovado.`)}})}
+function fimContratos(log){s.clubes.forEach(c=>{if(!c.elenco)return;const meu=c.cota>=51,ren=[];let tot=0;c.elenco.forEach(p=>{if(!fimContrato(p))return;
+  if(!meu){p.contrato=s.ano+ri(2,4);return}const x=Math.round(vj(p)*.08/1e5)*1e5;tot+=x;p.contrato=s.ano+2;ren.push(p)});
+ /* clubes do dono: a diretoria renova sozinha por 2 anos (luvas entram como despesa da próxima temporada) */
+ if(ren.length){c.obrasAno=(c.obrasAno||0)+tot;log(`📄 ${c.nome}: a diretoria renovou automaticamente ${ren.map(p=>`${p.nome} (${p.over})`).join(', ')} por 2 anos (luvas ${fmt(tot)}).`)}})}
 function quadroContratosTime(c){const l=(c.elenco||[]).filter(p=>contratoDe(p)<=s.ano+1).sort((a,b)=>contratoDe(a)-contratoDe(b)||b.over-a.over);if(!l.length)return '';
  return `<h3 style="margin:14px 0 4px">📄 Contratos terminando</h3>${l.slice(0,6).map(p=>`<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${esc(p.nome)} <span class="pill">${p.pos}</span></b><span class="sm ${contratoDe(p)<=s.ano?'neg':'mut'}">over ${p.over} · ${p.idade} anos · ${contratoDe(p)<=s.ano?'⚠️ acaba nesta temporada':'acaba em '+contratoDe(p)}</span></div><button type="button" class="btn mini" onclick="renovar('${c.id}','${p.id}',3)">Renovar</button></div>`).join('')}`}
 /* ============ CONVOCAÇÕES ============ */
