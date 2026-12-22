@@ -350,7 +350,7 @@ if(s.elencoReal!==3){s.clubes.forEach(c=>{if(REAIS[c.nome]&&c.cota<51){c.elenco=
 if(s.extOk!==2){const nomes=new Set(INT.map(x=>x[0]));s.clubes=s.clubes.filter(c=>c.liga==='BR'||nomes.has(c.nome)||c.cota>0);s.temp&&Object.keys(LIGAS).forEach(k=>{if(s.temp.jogos[k])delete s.temp.jogos[k]});const novos=buildClubes().filter(n=>n.liga!=='BR'&&!s.clubes.some(c=>c.nome===n.nome));novos.forEach((n,i)=>{n.id='x'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.extOk=2;save()}
 if(!s.masterFix){s.clubes.forEach(c=>{if(c.master&&c.master.fim>s.ano+2)c.master.fim=s.ano+2});s.masterFix=1}
 if(!s.fatFix){s.clubes.forEach(c=>{if(!c.socios)return;const fs=c.socios.filter(x=>x.tipo!=='assoc'&&x.pct>0).sort((a,b)=>b.pct-a.pct);if(fs.length>1){const big=fs[0];fs.slice(1).forEach(x=>{big.pct+=x.pct;x.pct=0});c.socios=c.socios.filter(x=>x.tipo==='assoc'||x.pct>0)}});s.fatFix=1}
-if(!s.estrFix){s.clubes.forEach(c=>{if(typeof c.est==='boolean'){c.estim=c.est;c.est=0}});s.clubes.forEach(estrIni);s.estrFix=1}if(!s.rjFix){s.clubes.forEach(c=>{if(c.rjFeita){c.bonus=(c.bonus||0)+3;if((c.jurosAte||0)-3>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:c.jurosAte-3,m:'rj'},{v:-1.5,ate:c.jurosAte-2,m:'rj'}]);else if((c.jurosAte||0)-2>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:s.ano,m:'rj'}]);if(c.elenco)syncF(c)}});s.rjFix=1}
+if(!s.estrFix){s.clubes.forEach(c=>{if(typeof c.est==='boolean'){c.estim=c.est;c.est=0}});s.clubes.forEach(estrIni);s.estrFix=1}if(!s.rjFix){s.clubes.forEach(c=>{if(c.rjFeita){c.bonus=(c.bonus||0)+3;if((c.jurosAte||0)-3>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:c.jurosAte-3,m:'rj'},{v:-1.5,ate:c.jurosAte-2,m:'rj'}]);else if((c.jurosAte||0)-2>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:s.ano,m:'rj'}]);if(c.elenco)syncF(c)}});s.rjFix=1}if(!s.rjFix2){s.clubes.forEach(c=>{if(c.rjFeita&&!c.rjAte&&c.jurosAte)c.rjAte=c.jurosAte});s.rjFix2=1}
 if(!s.divFix){s.clubes.forEach(c=>{if(c.liga==='BR'&&c.nome in DIVIDA_REAL&&!c.cota)c.divida=Math.round(DIVIDA_REAL[c.nome])});s.divFix=1}
 if(!s.ovFix){s.clubes.forEach(c=>{if(c.liga!=='BR')return;c.f=ajBR(c.f);if(c.base)c.base=ajBR(c.base);(c.elenco||[]).concat(c.baseJ||[]).forEach(p=>{p.over=Math.round(ajBR(p.over));if(p.pot!=null)p.pot=Math.max(p.over,Math.round(ajBR(p.pot)))});if(c.cota>=51&&c.elenco)syncF(c)});s.ovFix=1}
 if(!s.eOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='E'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='e'+i+Math.random().toString(36).slice(2,6);s.clubes.push(n)});s.eOk=1}
@@ -1797,11 +1797,12 @@ function render(){const app=document.getElementById('app');document.getElementBy
 const MARCAS=['Banco Áureo','Velox Telecom','Nexa Energia','Fly Brasil','Mercado Sol','Atlas Seguros','Tropical Bebidas','Orbit Tech','Rota Logística','Prisma Saúde','Vértice Motors','Azul Petróleo'];
 const MASTER_REAL={'Flamengo':268e6,'Corinthians':150e6,'Palmeiras':100e6,'Fluminense':86e6,'Vasco':70e6,'Bahia':19e6,'Fortaleza':17.5e6,'Vitória':10e6};
 const DIVM={A:1,B:.35,C:.12,D:.05,E:.02};
-function valorMaster(c){const div=c.liga==='BR'?DIVM[c.div]:.5;
- if(MASTER_REAL[c.nome])return Math.round((perf().patro||1)*MASTER_REAL[c.nome]*Math.exp((c.f-c.base)*.08)*(c.liga==='BR'?DIVM[c.div]/DIVM[c.divIni]:1)/1e5)*1e5;
+function valorMaster(c){return Math.round(valorMaster0(c)*(c.rjAte&&s.ano<=c.rjAte?.8:1)/1e5)*1e5}
+function valorMaster0(c){const F=c.f-tempB(c);const div=c.liga==='BR'?DIVM[c.div]:.5;
+ if(MASTER_REAL[c.nome])return Math.round((perf().patro||1)*MASTER_REAL[c.nome]*Math.exp((F-c.base)*.08)*(c.liga==='BR'?DIVM[c.div]/DIVM[c.divIni]:1)/1e5)*1e5;
  const marca=clamp(Math.sqrt(c.vb/2e9),.2,1.8);
  const piso=c.liga==='BR'?{A:5e6,B:1.5e6,C:5e5,D:2e5,E:1e5}[c.div]:20e6;
- return Math.max(piso,Math.round(3e6*Math.exp((c.f-58)*.15)*marca*div*.8*(perf().patro||1)/1e5)*1e5)}
+ return Math.max(piso,Math.round(3e6*Math.exp((F-58)*.15)*marca*div*.8*(perf().patro||1)/1e5)*1e5)}
 function masterAtivo(c){return c.master&&s.ano<=c.master.fim?c.master:null}
 function propostasMaster(c){if(c.propM&&c.propM.ano===s.ano)return c.propM.lista;const base=valorMaster(c),usadas=new Set(),lista=[];
  const fat={1:1.05,2:1,3:.96};
@@ -1857,16 +1858,16 @@ function trazerInvestidor(id){const c=cl(id);if(c.cota<51)return;socios(c);const
   c.cota=nova;c.socios.forEach(h=>h.pct=Math.round(h.pct*(100-pct)/100));c.socios.push(f);f.pct=100-c.cota-c.socios.filter(h=>h!==f).reduce((a,h)=>a+h.pct,0);
   c.divida-=v;if(c.cota<51)c.ofertas=[];feito(`💼 ${f.nome} entrou no ${c.nome} com ${f.pct}% e pagou ${fmt(v)} da dívida. Você ficou com ${c.cota}%.`)})}
 function recuperacaoJudicial(id){const c=cl(id);if(c.cota<51||c.rjFeita)return;
- confirmar(`Pedir <b>recuperação judicial</b> do ${esc(c.nome)}?<br><span class="sm">• A dívida cai 40% e os juros vão pra 5% por 4 anos<br>• <span class="neg">O over do time cai 3 nesta temporada e 1,5 na próxima (instabilidade), depois volta ao normal</span><br>• <span class="neg">O patrocínio máster é cancelado</span><br>• <span class="neg">O clube passa a valer 10% menos</span><br>Só dá pra fazer uma vez por clube.</span>`,()=>{
-  const corte=Math.round(c.divida*.4);c.divida-=corte;c.jurosTx=.05;c.jurosAte=s.ano+3;c.rjFeita=true;c.master=null;c.vb*=.9;
-  c.temps=(c.temps||[]).concat([{v:-1.5,ate:s.ano,m:'rj'},{v:-1.5,ate:s.ano+1,m:'rj'}]);if(c.elenco)syncF(c);else c.f-=3;feito(`⚖️ ${c.nome} entrou em recuperação judicial: ${fmt(corte)} de dívida cortados, juros de 5% até ${c.jurosAte}.`)})}
+ confirmar(`Pedir <b>recuperação judicial</b> do ${esc(c.nome)}?<br><span class="sm">• A dívida cai 40% e os juros vão pra 5% por 4 anos<br>• <span class="neg">O over do time cai 3 nesta temporada e 1,5 na próxima (instabilidade), depois volta ao normal</span><br>• <span class="neg">Patrocinador máster: 50% de chance de sair; se ficar, renegocia pagando 30% menos</span><br>• <span class="neg">Novos patrocínios valem 20% menos enquanto durar a recuperação (4 anos)</span><br>• <span class="neg">O clube passa a valer 10% menos</span><br>Só dá pra fazer uma vez por clube.</span>`,()=>{
+  const corte=Math.round(c.divida*.4);c.divida-=corte;c.jurosTx=.05;c.jurosAte=s.ano+3;c.rjAte=s.ano+3;c.rjFeita=true;c.vb*=.9;const mA=masterAtivo(c);let msgM='';if(mA){if(R()<.5){msgM=` ❌ A ${mA.marca} usou a cláusula e saiu do patrocínio máster.`;c.master=null}else{mA.v=Math.round(mA.v*.7/1e5)*1e5;msgM=` 🤝 A ${mA.marca} ficou, mas agora paga ${fmt(mA.v)} por ano (−30%).`}}c.propM=null;c.propP=null;
+  c.temps=(c.temps||[]).concat([{v:-1.5,ate:s.ano,m:'rj'},{v:-1.5,ate:s.ano+1,m:'rj'}]);if(c.elenco)syncF(c);else c.f-=3;feito(`⚖️ ${c.nome} entrou em recuperação judicial: ${fmt(corte)} de dívida cortados, juros de 5% até ${c.jurosAte}.${msgM}`)})}
 function opcoesDivida(c){if(c.cota<51||!(c.divida>0))return '';const rn=c.renegAno&&s.ano-c.renegAno<3;
  const it=(ic,t,d,btn,dis)=>`<div class="item"><div class="ic" style="font-size:20px">${ic}</div><div class="tx"><b>${t}</b><span class="sm mut">${d}</span></div>${btn.replace('>',dis?' disabled>':'>')}</div>`;
  return `<p class="sm" style="margin:12px 0 0"><b>Outras formas de reduzir a dívida</b></p>
  ${it('🤝','Renegociar com credores','70% de chance: desconto de 8% a 15% e juros de 7% por 4 anos. Uma tentativa a cada 3 temporadas.'+(rn?` Próxima em ${c.renegAno+3}.`:''),`<button type="button" class="btn sec mini" onclick="renegociar('${c.id}')">Tentar</button>`,rn)}
  ${it('🏗️','Vender terrenos e CT antigo','Abate até 6% do valor do clube na dívida, mas o clube perde 4% de valor. Uma vez só.',`<button type="button" class="btn sec mini" onclick="venderPatrimonio('${c.id}')">Vender</button>`,c.patrimVendido)}
  ${it('💼','Trazer investidor','Um fundo compra 10% de ações novas e o dinheiro vai pra dívida. Você é diluído.',`<button type="button" class="btn sec mini" onclick="trazerInvestidor('${c.id}')">Emitir</button>`,false)}
- ${it('⚖️','Recuperação judicial','Corta 40% da dívida e baixa os juros, mas o time perde over, patrocínio e valor. Uma vez só.',`<button type="button" class="btn sec mini" onclick="recuperacaoJudicial('${c.id}')">Pedir</button>`,c.rjFeita)}
+ ${it('⚖️','Recuperação judicial','Corta 40% da dívida e baixa os juros, mas o time perde over por um tempo, o clube perde valor e os patrocínios ficam mais baratos. Uma vez só.',`<button type="button" class="btn sec mini" onclick="recuperacaoJudicial('${c.id}')">Pedir</button>`,c.rjFeita)}
  <p class="sm mut" style="margin:4px 0 0">Também ajudam: usar o lucro pra abater (acima), vender jogadores e fechar um bom patrocínio máster.</p>`}
 function quadroDivida(c){const d=c.divida||0,RB=receitaBase(c);
  return `<div style="margin-top:12px"><b class="sm">🏦 Dívida do clube: <span class="${d>0?'neg':'pos'}">${fmt(d)}</span></b>
