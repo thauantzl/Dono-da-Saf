@@ -494,15 +494,22 @@ function simularAno(evMsg){
 const PESO_G={ATA:6,MEI:3,VOL:1,LAT:1,ZAG:.8,GOL:0},PESO_A={MEI:4,ATA:2,LAT:2,VOL:1.5,ZAG:.5,GOL:.05};
 function sorteia(l,w){const tot=l.reduce((s2,p)=>s2+w(p),0);if(tot<=0)return null;let r=R()*tot;for(const p of l){r-=w(p);if(r<=0)return p}return l[l.length-1]}
 function stDe(p){if(!p.st||p.st.ano!==s.ano)p.st={ano:s.ano,j:0,g:0,a:0,n:0,gl:0,al:0,ca:0};return p.st}
-function statsJogo(h,a,gh,ga,liga){const out={h:[],a:[]};
+function statsJogo(h,a,gh,ga,liga){const out={h:[],a:[],hm:[],am:[],hs:[],as:[]},T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null,disp=p=>!(p.fora&&T&&T.rodada<p.fora);
  [[h,gh,ga,'h'],[a,ga,gh,'a']].forEach(([c,m,o,k])=>{if(c.fake||!c.liga)return;const el=elenco(c),t=[...titulares(c).set];if(!t.length)return;
   const med=t.reduce((x,p)=>x+p.over,0)/t.length,base=6+(m>o?.5:m<o?-.4:0),nota={};
   t.forEach(p=>{const st=stDe(p);st.j++;nota[p.id]=base+rnd(-.6,.6)+(p.over-med)*.03+(o===0&&['GOL','ZAG','LAT'].includes(p.pos)?.5:0)+(p.pos==='GOL'?.35-o*.1:p.pos==='ZAG'?.1-o*.1:0)});
-  const banco=el.filter(p=>!t.includes(p));
-  for(let g=0;g<m;g++){const sub=banco.length&&R()<.18,sc=sorteia(sub?banco:t,p=>(PESO_G[p.pos]||0)*Math.exp((p.over-70)/20));if(!sc)continue;const st=stDe(sc);st.g++;if(liga)st.gl++;if(!sub)nota[sc.id]+=1;else{st.j=Math.max(st.j,1)}out[k].push(sc.nome);
-   if(R()<.7){const as=sorteia(t.filter(p=>p!==sc),p=>(PESO_A[p.pos]||0)*Math.exp((p.over-70)/20));if(as){const sa=stDe(as);sa.a++;if(liga)sa.al++;nota[as.id]+=.6}}}
+  /* substituições: 3 a 5, saem os de nota mais baixa (goleiro não sai), entra o melhor reserva da posição */
+  const banco=el.filter(p=>!t.includes(p)&&disp(p)&&!(c.cota>=51&&p.ordem==='banco'&&el.filter(x=>!t.includes(x)&&disp(x)).length>5)),sai={},ent={},entrou=[];
+  const nS=Math.min(ri(3,5),banco.filter(p=>p.pos!=='GOL').length),cand=t.filter(p=>p.pos!=='GOL').sort((x,y)=>nota[x.id]+rnd(-.5,.5)-nota[y.id]-(x.idade>31?.3:0));
+  const mins=Array.from({length:nS},()=>ri(46,88)).sort((x,y)=>x-y);
+  for(let i=0;i<nS;i++){const fora=cand[i];if(!fora)break;const livres=banco.filter(p=>p.pos!=='GOL'&&!entrou.includes(p));const q=livres.filter(p=>p.pos===fora.pos).sort((x,y)=>y.over-x.over)[0]||livres.sort((x,y)=>y.over-x.over)[0];if(!q)break;
+   sai[fora.id]=mins[i];ent[q.id]=mins[i];entrou.push(q);stDe(q).j++;nota[q.id]=6+(m>o?.3:m<o?-.3:0)+rnd(-.5,.5)+(q.over-med)*.02;out[k+'s'].push([mins[i],fora.nome,q.nome])}
+  const campo=g=>t.filter(p=>!(sai[p.id]<=g)).concat(entrou.filter(q=>ent[q.id]<g));
+  const gm=Array.from({length:m},()=>ri(1,90)).sort((x,y)=>x-y);
+  gm.forEach(g=>{const em=campo(g),sc=sorteia(em,p=>(PESO_G[p.pos]||0)*Math.exp((p.over-70)/20));if(!sc)return;const st=stDe(sc);st.g++;if(liga)st.gl++;nota[sc.id]+=1;out[k].push(sc.nome);out[k+'m'].push(g);
+   if(R()<.7){const as=sorteia(em.filter(p=>p!==sc),p=>(PESO_A[p.pos]||0)*Math.exp((p.over-70)/20));if(as){const sa=stDe(as);sa.a++;if(liga)sa.al++;nota[as.id]+=.6}}});
   if(R()<.6){const cp=pick(t);stDe(cp).ca++}
-  t.forEach(p=>{stDe(p).n+=clamp(nota[p.id],3,10)})});
+  t.concat(entrou).forEach(p=>{stDe(p).n+=clamp(nota[p.id],3,10)})});
  return out}
 const media=p=>p.st&&p.st.ano===s.ano&&p.st.j?p.st.n/p.st.j:0;
 const fmtN=n=>n.toFixed(1).replace('.',',');
@@ -568,8 +575,8 @@ const capIni=c=>CAP_REAL[c.nome]||Math.round((c.liga==='BR'?{A:30000,B:20000,C:1
 const capDe=c=>c.cap||capIni(c);
 const demanda=c=>Math.round(Math.min(120000,(4000+500*Math.pow(valor(c)/1e6,.6))*(.7+.6*humor(c)/100))/100)*100;
 const fatCap=c=>{const d=demanda(c),i=capIni(c);return (estiloDe(c)==='ofens'?1.05:1)*(c.obraArena&&c.obraArena.ano===s.ano?.55:1)*clamp(Math.pow(Math.min(capDe(c),d)/Math.max(1,Math.min(i,d)),.75),.6,2.5)};
-const custoLugar=c=>c.liga==='BR'?9000:15000;
-function ampliar(cid,n,modo){const c=cl(cid);if(!c||c.cota<51)return;const x=n*custoLugar(c);
+const custoLugar=c=>c.liga==='BR'?9000:15000,custoAmpl=c=>c.liga==='BR'?(c.div<=2?3000:2000):5000;
+function ampliar(cid,n,modo){const c=cl(cid);if(!c||c.cota<51)return;const x=n*custoAmpl(c);
  if(modo==='eu'){if(s.dinheiro<x)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=x;c.investido=(c.investido||0)+x}else c.obrasAno=(c.obrasAno||0)+x;
  c.cap=capDe(c)+n;feito(`🏟️ Estádio do ${c.nome} ampliado: +${n.toLocaleString('pt-BR')} lugares, agora cabem ${c.cap.toLocaleString('pt-BR')}. Custo ${fmt(x)}${modo==='clube'?' (despesa do clube)':''}.`)}
 /* reforma completa: estádio no nível máximo e capacidade nova; leva a temporada inteira (o time joga em outro estádio) */
@@ -584,10 +591,10 @@ function fazerArena(cid,n,modo){const c=cl(cid),x=custoArena(c,n);if(modo==='eu'
  c.obraArena={ano:s.ano,cap:n};fecharModal();feito(`🏗️ Começou a reforma completa do estádio do ${c.nome}: ${n.toLocaleString('pt-BR')} lugares, ${fmt(x)}. Fica pronta no fim da temporada ${s.ano}.`)}
 function inaugurarArenas(log){s.clubes.forEach(c=>{const o=c.obraArena;if(!o||o.ano>s.ano)return;c.est=3;c.cap=o.cap;c.vb*=1.1;delete c.obraArena;if(c.cota)mudaHumor(c,+15);
  log(`🏟️ INAUGURAÇÃO! A nova arena do ${c.nome} está pronta: ${o.cap.toLocaleString('pt-BR')} lugares. Clube valoriza 10% e a torcida faz festa.`)})}
-function pedeAmpliar(cid,n){const c=cl(cid),d=demanda(c),cap=capDe(c);confirmar(`Ampliar o estádio do ${esc(c.nome)} em <b>+${n.toLocaleString('pt-BR')} lugares</b>?<br>Custo: <b>${fmt(n*custoLugar(c))}</b> (despesa do clube).<br><span class="sm ${d>cap?'pos':'neg'}">${d>cap?`Público potencial ~${d.toLocaleString('pt-BR')}: hoje ${(d-cap).toLocaleString('pt-BR')} torcedores ficam de fora.`:'O estádio já não lota: ampliar agora não aumenta a bilheteria.'}</span>`,()=>{fecharModal();ampliar(cid,n,'clube')})}
+function pedeAmpliar(cid,n){const c=cl(cid),d=demanda(c),cap=capDe(c);confirmar(`Ampliar o estádio do ${esc(c.nome)} em <b>+${n.toLocaleString('pt-BR')} lugares</b>?<br>Custo: <b>${fmt(n*custoAmpl(c))}</b> (despesa do clube).<br><span class="sm ${d>cap?'pos':'neg'}">${d>cap?`Público potencial ~${d.toLocaleString('pt-BR')}: hoje ${(d-cap).toLocaleString('pt-BR')} torcedores ficam de fora.`:'O estádio já não lota: ampliar agora não aumenta a bilheteria.'}</span>`,()=>{fecharModal();ampliar(cid,n,'clube')})}
 function quadroCap(c,dono){const cap=capDe(c),d=demanda(c),occ=Math.min(100,Math.round(d/cap*100));
  return `<p class="sm" style="margin:8px 0 0">🪑 Capacidade: <b>${cap.toLocaleString('pt-BR')}</b> lugares · público potencial ~<b>${d.toLocaleString('pt-BR')}</b> · ${d>cap?`<span class="pos">lotado (${occ}% de ocupação) — ampliar aumenta a bilheteria</span>`:`<span class="mut">${occ}% de ocupação — ampliar agora não rende mais</span>`}</p>
- ${dono?`<div class="chips" style="margin-top:6px">${[5000,10000,20000].map(n=>`<button type="button" class="chip" onclick="pedeAmpliar('${c.id}',${n})">+${n/1000} mil · ${fmt(n*custoLugar(c))}</button>`).join('')}</div><p class="sm mut" style="margin:2px 0 0">O clube paga (despesa do fim do ano). Público potencial cresce com o tamanho do clube e com a torcida feliz.</p>${c.obraArena?`<div class="alerta sm">🏗️ Reforma completa em andamento: ${c.obraArena.cap.toLocaleString('pt-BR')} lugares, pronta no fim de ${c.obraArena.ano}. Bilheteria reduzida este ano.</div>`:`<button type="button" class="btn sec" style="width:100%;margin-top:8px" onclick="pedeArena('${c.id}')">🏗️ Reforma completa / nova arena</button>`}`:''}`}
+ ${dono?`<div class="chips" style="margin-top:6px">${[5000,10000,20000].map(n=>`<button type="button" class="chip" onclick="pedeAmpliar('${c.id}',${n})">+${n/1000} mil · ${fmt(n*custoAmpl(c))}</button>`).join('')}</div><p class="sm mut" style="margin:2px 0 0">O clube paga (despesa do fim do ano). Público potencial cresce com o tamanho do clube e com a torcida feliz.</p>${c.obraArena?`<div class="alerta sm">🏗️ Reforma completa em andamento: ${c.obraArena.cap.toLocaleString('pt-BR')} lugares, pronta no fim de ${c.obraArena.ano}. Bilheteria reduzida este ano.</div>`:`<button type="button" class="btn sec" style="width:100%;margin-top:8px" onclick="pedeArena('${c.id}')">🏗️ Reforma completa / nova arena</button>`}`:''}`}
 const custoEst=c=>Math.max(3e6,Math.round(receitaBase(c)*(.15+.1*(c.est||0))/1e5)*1e5),custoCT=c=>Math.max(2e6,Math.round(receitaBase(c)*(.06+.04*(c.ct||0))/1e5)*1e5);
 function obra(cid,tipo,modo){const c=cl(cid),lv=c[tipo]||0;if(lv>=3)return;const x=tipo==='est'?custoEst(c):tipo==='cfb'?custoCFB(c):custoCT(c);
  if(modo==='clube'){c.obrasAno=(c.obrasAno||0)+x}else{if(s.dinheiro<x)return toast('Dinheiro insuficiente no caixa.');s.dinheiro-=x;c.investido+=x}
@@ -743,7 +750,7 @@ function estAtual(T){return T&&T.est&&!T.estFim?Object.values(T.est).filter(e=>e
 const estVez=T=>{const l=estAtual(T);if(!l.length)return l;const p=Math.min(...l.map(e=>e.passo)),x=l.filter(e=>e.passo===p);if(p>0)return x;const k=Math.min(...x.map(e=>e.bl||0));return x.filter(e=>(e.bl||0)===k)};
 function jogarEst(umJogo){if(s.temp&&!s.temp.mercIni){s.temp.mercIni=1;try{mercadoIA(40)}catch(e){}}const T=s.temp,res=[],chave=()=>estAtual(T).map(e=>e.passo+'.'+(e.bl||0)).join(),ch0=chave();let l=estVez(T),p=l.length?l[0].passo:3;porJogo=!!umJogo;
  try{if(!umJogo)l.forEach(e=>passoEst(e,res));else{const vistos=new Set();do{const v=estVez(T);p=v[0].passo;v.forEach(e=>{vistos.add(e);passoEst(e,res)})}while(estAtual(T).length&&!res.some(x=>x.vivo));l=[...vistos]}}finally{porJogo=false}
- if(chave()!==ch0){try{ofertasEuropa([])}catch(e){}}
+ if(chave()!==ch0){try{ofertasEuropa([]);ofertasBanco([])}catch(e){}}
  if(!estAtual(T).length)fimEstaduais(T,res);
  showEst(p,res,l);requestAnimationFrame(()=>{render();setTimeout(save,60)})}
 function tabEst(e,lim){const o=estOrd(e);return `<table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${o.slice(0,lim||99).map((id,i)=>{const c=cl(id),b=e.tb[id];return `<tr class="lin ${i<4?'liber':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,20)}<span><b>${esc(c.nome)}</b><br><span class="sm mut">${divNome(c)}</span></span></div></td><td class="r"><b>${b.p}</b></td><td class="r">${b.j}</td><td class="r">${b.gp-b.gc>0?'+':''}${b.gp-b.gc}</td></tr>`}).join('')}</table>`}
@@ -813,9 +820,10 @@ function montarPlayoffB(T,rod,res){const o=ordenar('B');if(o.length<6)return nul
 function artilheiro(c){if(!c.fake)elenco(c);if(c.fake||!c.elenco)return pick(['o camisa 9','o centroavante','o meia','o ponta','o zagueiro, de cabeça']);
  const w={ATA:6,MEI:3,VOL:1,LAT:1,ZAG:.8,GOL:0},l=c.elenco.filter(p=>w[p.pos]),tot=l.reduce((a,p)=>a+w[p.pos]*Math.exp((p.over-70)/8),0);let r=R()*tot;
  for(const p of l){r-=w[p.pos]*Math.exp((p.over-70)/8);if(r<=0)return p.nome}return l[0]?l[0].nome:'um jogador'}
-function narrar(h,a,gh,ga){const ev=[],sc=(window._sc||{})[h.nome+'|'+a.nome];const add=(c,n,l)=>{for(let k=0;k<n;k++)ev.push({m:ri(1,90),k:c===h,t:`⚽ GOL do ${c.nome}! ${l&&l[k]?l[k]:artilheiro(c)}`})};add(h,gh,sc&&sc.h);add(a,ga,sc&&sc.a);
+function narrar(h,a,gh,ga){const ev=[],sc=(window._sc||{})[h.nome+'|'+a.nome];const add=(c,n,l,mm)=>{for(let k=0;k<n;k++)ev.push({m:mm&&mm[k]||ri(1,90),k:c===h,t:`⚽ GOL do ${c.nome}! ${l&&l[k]?l[k]:artilheiro(c)}`})};add(h,gh,sc&&sc.h,sc&&sc.hm);add(a,ga,sc&&sc.a,sc&&sc.am);
+ if(sc)[[h,sc.hs],[a,sc.as]].forEach(([c,l])=>{if((c.cota||0)>0&&l)l.forEach(([m,x,y])=>ev.push({m,sub:1,t:`🔄 ${c.nome}: sai ${x}, entra ${y}`}))});
  for(let k=ri(1,3);k>0;k--){const c=R()<.5?h:a;ev.push({m:ri(5,88),t:pick([`🟨 Cartão amarelo pro ${c.nome}`,`🧤 Defesaça do goleiro do ${c.nome}!`,`😱 Bola na trave do ${c.nome}!`,`🚩 Gol anulado do ${c.nome}, impedimento`])})}
- ev.sort((x,y)=>x.m-y.m);let sh=0,sa=0;return ev.map(e=>{if(e.t.startsWith('⚽')){if(e.k)sh++;else sa++;return `${e.m}' ${e.t} (${sh}x${sa})`}return `${e.m}' ${e.t}`})}
+ ev.sort((x,y)=>x.m-y.m||(x.sub?1:0)-(y.sub?1:0));let sh=0,sa=0;return ev.map(e=>{if(e.t.startsWith('⚽')){if(e.k)sh++;else sa++;return `${e.m}' ${e.t} (${sh}x${sa})`}return `${e.m}' ${e.t}`})}
 function golsCopa(h,a){return[pois(lamb(h,a,1.35)),pois(lamb(a,h,1.15))]}
 function resCopa(cp,h,a,gh,ga,res,rod,extra){const sc=statsJogo(h,a,gh,ga,false);if(!h.fake&&!a.fake)efeitoClassico(h,a,gh,ga,res,rod);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;[[h,gh,ga],[a,ga,gh]].forEach(([c,m,o])=>{if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${extra||''}`,gols:c===h?sc.h:sc.a,r:m>o?'✅':m<o?'❌':'➖'})})}
 function faseCopa(cp,i,res,rod){const fase=cp.fases[i];
@@ -905,7 +913,7 @@ function jogarBloco(umJogo){const T=s.temp;if(estAtual(T).length){jogarEst(umJog
  T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(mensal&&fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
  if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep);setTimeout(()=>salvarSlot(true),300)}
- else{window._jn=[];if(mensal){try{ofertasEuropa(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
+ else{window._jn=[];if(mensal){try{ofertasEuropa(res);ofertasBanco(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
 function showBloco(a,b,res){const T=s.temp,meusBR=cotas().filter(c=>c.tb);res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
  const lid=['A','B','C','D'].map(d=>{const l=ordenar(d)[0];return l?`Série ${d}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''}).concat([...new Set(cotas().filter(c=>c.liga!=='BR').map(c=>c.liga))].map(k=>{const l=ordLiga(k)[0];return l?`${LIGAS[k]}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''})).filter(Boolean).join('<br>');
  openModal(`<h2>${mesDe(b)[0]} · ${a===b?`rodada ${a}`:`rodadas ${a}–${b}`}</h2><p class="sm mut">Temporada ${s.ano} · faltam ${T.total-b} rodadas${b===18?' · 🔓 a janela de transferências abriu (até agosto)!':b===26||b===7?' · 🔒 a janela de transferências fechou':''}</p>${blocoVivo(res)}${quadroJornal(window._jn)}${T.jogos.QA&&b>=T.jogos.C.length&&meuNaC()?tabQuad():''}
@@ -1217,6 +1225,11 @@ function ofertasEuropa(res){if(!janelaAberta())return;meus().forEach(c=>{let n=0
   if(n>=2||R()>.3)return;const v=Math.round(vj(p)*rnd(1.05,1.4)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>LIGAS_EU.includes(b.liga)).slice(0,10);if(!pool.length)return;const b=pick(pool);n++;
   c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,comp:b.nome,pais:b.liga,v,perda:Math.round(Math.max(.1,dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)})*-1)*10)/10,eur:1});
   const t=`🇪🇺 ${p.nome} (${p.idade} anos, over ${p.over}) recebeu proposta do ${b.nome} (${fmt(v)}) e pede pra ser vendido!`;res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:t,r:'🇪🇺'});addLog(`${c.nome}: ${t}`)})})}
+function ofertasBanco(res){if(!janelaAberta()||!s.temp||s.temp.ano!==s.ano)return;meus().forEach(c=>{const el=elenco(c),maxJ=Math.max(0,...el.map(p=>p.st&&p.st.ano===s.ano?p.st.j:0));if(maxJ<10)return;let n=0;
+ el.filter(p=>!p.emp&&p.feliz!==s.ano&&p.idade>=21&&p.idade<=33&&p.over>=c.f-6&&(p.st&&p.st.ano===s.ano?p.st.j:0)<maxJ*.25&&!c.ofertas.some(o=>o.jid===p.id)).sort((a,b)=>b.over-a.over).forEach(p=>{
+  if(n>=2||R()>.45)return;const v=Math.round(vj(p)*rnd(.85,1.05)/1e5)*1e5,pool=compradores(p,v,c.id).slice(0,12);if(!pool.length)return;const b=pick(pool);n++;
+  c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,comp:b.nome,pais:b.liga==='BR'?'':b.liga,v,perda:Math.round(Math.max(.1,dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)})*-1)*10)/10,eur:1,bq:1});
+  const t=`🪑 ${p.nome} (over ${p.over}) jogou só ${p.st&&p.st.ano===s.ano?p.st.j:0} de ${maxJ} jogos e pede pra sair: o ${b.nome} ofereceu ${fmt(v)}.`;res.push({c:c.nome,rod:s.temp.rodada||0,txt:t,r:'🪑'});addLog(`${c.nome}: ${t}`)})})}
 function segurarJoia(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const p=elenco(c).find(x=>x.id===o.jid);if(!p)return;const x=Math.round(vj(p)*.08/1e5)*1e5;
  confirmar(`Segurar <b>${esc(p.nome)}</b> com aumento de salário e luvas?<br>Custa <b>${fmt(x)}</b> (despesa do clube). Ele fica feliz e não pede pra sair até o fim da temporada.`,()=>{c.obrasAno=(c.obrasAno||0)+x;p.feliz=s.ano;p.insat=0;c.ofertas=c.ofertas.filter(y=>y!==o);fecharModal();feito(`🤝 ${p.nome} ganhou aumento (${fmt(x)}) e fica no ${c.nome}.`)})}
 
@@ -1262,7 +1275,7 @@ const estiloTec=t=>{if(t&&!t.estilo)t.estilo=pick(['equil','ofens','ofens','defe
 const estiloDe=c=>c.cota>=51&&c.estilo||'equil';
 function estiloB(c){if(!(c.cota>=51))return 0;const e=estiloDe(c),t=c.tec?estiloTec(c.tec):'equil';let b=0;if(e!=='equil'&&t===e)b=.5;else if(e==='ofens'&&t==='defens'||e==='defens'&&t==='ofens')b=-.5;
  const ord=(c.elenco||[]).filter(p=>p.ordem).length;if(ord>=3)b-=.4;return b}
-function lamb(at,df,base){let m=1;const ea=estiloDe(at),ed=estiloDe(df);if(ea==='ofens')m*=1.15;if(ea==='defens')m*=.85;if(ea==='contra')m*=at.f<df.f-2?1.12:at.f>df.f+2?.92:1;if(ed==='ofens')m*=1.12;if(ed==='defens')m*=.85;return Math.min(3.3,base*Math.exp((at.f-df.f)*.05)*m)}
+function lamb(at,df,base){let m=1;if(at.fb)m*=clamp(1+(at.fb-(at.f-8))*.006,.95,1.05);const ea=estiloDe(at),ed=estiloDe(df);if(ea==='ofens')m*=1.15;if(ea==='defens')m*=.85;if(ea==='contra')m*=at.f<df.f-2?1.12:at.f>df.f+2?.92:1;if(ed==='ofens')m*=1.12;if(ed==='defens')m*=.85;return Math.min(3.3,base*Math.exp((at.f-df.f)*.05)*m)}
 function mudarEstilo(cid,e){const c=cl(cid);if(!c||c.cota<51)return;c.estilo=e;syncF(c);save();render();const t=c.tec?estiloTec(c.tec):null;
  toast(`${ESTILOS[e].ic} ${c.nome} agora joga no estilo ${ESTILOS[e].nome.toLowerCase()}.${t&&e!=='equil'?(t===e?' O técnico adorou: é o estilo dele (+0,5 over).':(e==='ofens'&&t==='defens'||e==='defens'&&t==='ofens')?' 😒 O técnico não gostou, ele prefere o contrário (−0,5 over).':''):''}`)}
 function quadroEstilo(c){const e=estiloDe(c),t=c.tec?estiloTec(c.tec):null;
@@ -1544,7 +1557,7 @@ function titulares(c,fx){const el=elenco(c),us=new Set(),imp=new Set(),dono=c.co
   for(let k=l.length;k<n;k++){const r=el.filter(p=>!us.has(p)&&livre(p)).sort((a,b)=>b.over-a.over)[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);imp.add(r)}}}
  return{set:us,imp}}
 function xi(c,fx){const t=titulares(c,fx),v=[...t.set].map(p=>t.imp.has(p)?p.over-5:p.over);while(v.length<11)v.push(40);return v.reduce((a,b)=>a+b,0)/11}
-function syncF(c){if(!c.elenco)return;if(c.bonus===undefined)c.bonus=clamp(c.f-xi(c),-5,5);c.f=Math.round(clamp(xi(c)+c.bonus+tecB(c)+estiloB(c),45,97)*10)/10}
+function syncF(c){if(!c.elenco)return;{const ts=titulares(c).set,b=c.elenco.filter(p=>!ts.has(p)).map(p=>p.over).sort((x,y)=>y-x).slice(0,5);c.fb=b.length?b.reduce((x,y)=>x+y,0)/5:40}if(c.bonus===undefined)c.bonus=clamp(c.f-xi(c),-5,5);c.f=Math.round(clamp(xi(c)+c.bonus+tecB(c)+estiloB(c),45,97)*10)/10}
 function dF(c,mud){const a=c.f,el=c.elenco.slice(),b=c.bonus;mud();syncF(c);const r=c.f-a;c.elenco=el;c.bonus=b;c.f=a;return r}
 function cortar(c){const t=titulares(c).set,lim=25+Math.min(3,c.elenco.filter(p=>p.base&&p.idade<=19).length);while(c.elenco.length>lim){const r=c.elenco.filter(p=>!t.has(p)&&!(p.base&&p.idade<=19)).sort((a,b)=>a.over-b.over)[0];if(!r)break;c.elenco=c.elenco.filter(p=>p!==r)}}
 function ajustarSave(){meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
@@ -1669,7 +1682,7 @@ function enviarContra(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);i
  save();render();toast(`🤝 O ${o.comp} recusou ${fmt(x)}, mas mantém a oferta de ${fmt(o.v)}.`)}
 function recusar(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);c.ofertas=c.ofertas.filter(x=>x.id!==oid);
  if(o&&o.eur){const p=elenco(c).find(x=>x.id===o.jid);if(p){p.insat=(p.insat||0)+1;p.forma=Math.max(.75,(p.forma||1)-.05);c.bonus=(c.bonus||0)-(p.insat>=2?1:.4);syncF(c);
-  toast(p.insat>=2?`😤 ${p.nome} ficou revoltado: treina mal e o time sente (over −1). Ele vai continuar recebendo propostas.`:`😒 ${p.nome} ficou chateado por não ir pra Europa (over do time −0,4).`)}}
+  toast(p.insat>=2?`😤 ${p.nome} ficou revoltado: treina mal e o time sente (over −1). Ele vai continuar recebendo propostas.`:`😒 ${p.nome} ficou chateado por não ${o.bq?'poder sair pra jogar':'ir pra Europa'} (over do time −0,4).`)}}
  save();render()}
 function voltarSite(){location.href=/\/dono-da-saf\/[^/]*$/.test(location.pathname)?'../':'./'}
 function abrirMenu(){openModal(`<h2>Menu</h2><p class="sm mut">${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}</p>
@@ -1905,7 +1918,7 @@ function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),v
   <tr><td>Sua parte (${c.cota}%, com desconto da dívida)</td><td class="r"><b>${fmt(parte)}</b></td></tr>
   <tr><td>Venda agora (95% da sua parte)</td><td class="r">${fmt(venda)}</td></tr>
   <tr><td><b>Resultado total se vender</b></td><td class="r ${lu<0?'neg':'pos'}"><b>${lu<0?'-':'+'}${fmt(Math.abs(lu))}</b></td></tr></table>`;
- const props=c.ofertas.map(o=>`<div class="item" ${o.eur?'style="border-left:3px solid #5aa9ff;padding-left:8px"':''}><div class="tx"><b>${esc(o.nome)} <span class="pill">${o.pos}</span>${o.eur?' <span class="pill" style="color:#5aa9ff;border-color:#5aa9ff66">🇪🇺 quer sair</span>':''}</b><span class="sm mut">${o.idade} anos · over ${o.over} · ${esc(o.comp)}${o.pais?` (${esc(o.pais)})`:''}</span><br><span class="sm">Oferece <b class="pos" style="display:inline">${fmt(o.v)}</b> · over do time −${o.perda}</span></div>
+ const props=c.ofertas.map(o=>`<div class="item" ${o.eur?'style="border-left:3px solid #5aa9ff;padding-left:8px"':''}><div class="tx"><b>${esc(o.nome)} <span class="pill">${o.pos}</span>${o.bq?' <span class="pill" style="color:#f5c542;border-color:#f5c54266">🪑 quer jogar</span>':o.eur?' <span class="pill" style="color:#5aa9ff;border-color:#5aa9ff66">🇪🇺 quer sair</span>':''}</b><span class="sm mut">${o.idade} anos · over ${o.over} · ${esc(o.comp)}${o.pais?` (${esc(o.pais)})`:''}</span><br><span class="sm">Oferece <b class="pos" style="display:inline">${fmt(o.v)}</b> · over do time −${o.perda}</span></div>
   <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="venderJog('${c.id}','${o.id}')">Vender</button>${o.contra?'':`<button type="button" class="btn sec mini" onclick="contraProp('${c.id}','${o.id}')">Contraproposta</button>`}${o.eur?`<button type="button" class="btn sec mini" onclick="segurarJoia('${c.id}','${o.id}')">🤝 Segurar</button>`:''}<button type="button" class="btn sec mini" onclick="recusar('${c.id}','${o.id}')">Recusar</button></div></div>`).join('');
  const fin=(c.det&&c.lucroUlt!==null)?c.lucroUlt:previsao(c).reduce((a,x)=>a+x[1],0);
  const ab=cardTab[c.id]||'resumo',falta=dono&&(!m||Object.keys(SLOTS).some(k=>!patroAtivo(c,k))),totP=(m?m.v:0)+linhasPatro(c).reduce((a,x)=>a+x[1],0);
