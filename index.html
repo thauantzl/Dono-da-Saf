@@ -354,7 +354,7 @@ function simularAno(evMsg){
  const rep={ano:s.ano,ev:evMsg,linhas:[],fin:[],det:[]},log=t=>{rep.linhas.push(t);addLog(t)};
  if(evMsg)addLog('💭 '+evMsg);
  const vIni={};cotas().forEach(c=>vIni[c.id]=valor(c));
- const T=simClubes();
+ const T=simClubes();const pbc=s.temp&&s.temp.copas&&s.temp.copas.pb,upB=T.tab.B?(pbc&&pbc.vivos&&pbc.vivos.length===2&&pbc.hist.length?[T.tab.B[0],T.tab.B[1],...pbc.vivos.map(cl)]:T.tab.B.slice(0,4)):[];
  cotas().forEach(c=>{const V=valor(c),n=T.tab[c.liga==='BR'?c.div:c.liga].length,perf=1-(c.posUlt-1)/(n-1),tits=titulosDe(c,T);
   const RB=receitaBase(c),D=perf,pr=tits.reduce((a,t)=>a+(PREMIO[t]||0),0);
   const mA=masterAtivo(c),mv=mA?mA.v:(c.cota<51?valorMaster(c):0);
@@ -373,7 +373,7 @@ function simularAno(evMsg){
   rep.fin.push({t:`${c.nome} (${c.cota}%${c.cota<51?' · participação na receita':''}) · ${c.div==='E'&&c.liga==='BR'?((c.estPos||99)<99?c.estPos+'º no '+estNome(ufDe(c)):'fora do estadual'):c.posUlt+'º '+(c.liga==='BR'?'na '+divNome(c):'em '+c.liga)}`,v:Math.round(dist*c.cota/100)});c.recebido=(c.recebido||0)+Math.round(dist*c.cota/100);
   rep.det.push({c:c.nome,cota:c.cota,det:c.det,l,dAnt,dDep:c.divida,dist});
   {const m=metaDe(c);if(m){const tab=T.tab[m.key]||[],pos=tab.indexOf(c)+1,mm=s.temp&&s.temp.copas&&s.temp.copas.d;
-   const ok=m.key==='E'?(c.estPos||99)<=m.alvo:m.key==='D'?!!mm&&(m.alvo===4?mm.semis.includes(c.id):mm.ini.includes(c.id)):pos>0&&pos<=m.alvo;
+   const ok=m.key==='B'&&m.alvo===4?upB.includes(c):m.key==='E'?(c.estPos||99)<=m.alvo:m.key==='D'?!!mm&&(m.alvo===4?mm.semis.includes(c.id):mm.ini.includes(c.id)):pos>0&&pos<=m.alvo;
    if(ok){c.vb*=1.03;mudaHumor(c,+20);log(`🎯 ${c.nome} bateu a meta (${m.desc})${pos?`: terminou em ${m.key==='E'?c.estPos+'º no estadual':pos+'º'}`:''}. Torcida em festa e o clube valoriza 3%.`)}
    else{mudaHumor(c,-25,'meta não cumprida');log(`🎯 ${c.nome} não bateu a meta (${m.desc})${pos?`: terminou em ${m.key==='E'?(c.estPos<99?c.estPos+'º no estadual':'fora do estadual'):pos+'º'}`:''}. A torcida está na bronca: ${humorTxt(c)}.`)}}}
   if(tits.length)c.vb*=1+.04*tits.length;
@@ -384,7 +384,7 @@ function simularAno(evMsg){
  const vAnt={};cotas().forEach(c=>vAnt[c.id]=valor(c));
  const {A,B,C}=T.tab,sobe=[],cai=[];
  s.ult={est:s.temp&&s.temp.est?Object.values(s.temp.est).map(e=>e.camp).filter(Boolean):[],A:A.map(c=>c.id),cb:s.temp&&s.temp.copas&&s.temp.copas.cb&&s.temp.copas.cb.camp,ligas:Object.fromEntries(Object.keys(LIGAS).map(k=>[k,(T.tab[k]||[]).map(c=>c.id)]))};
- A.slice(-4).forEach(c=>{c.div='B';cai.push(c)});B.slice(0,4).forEach(c=>{c.div='A';sobe.push(c)});
+ A.slice(-4).forEach(c=>{c.div='B';cai.push(c)});upB.forEach(c=>{c.div='A';sobe.push(c)});
  B.slice(-4).forEach(c=>{c.div='C';cai.push(c)});C.slice(0,4).forEach(c=>{c.div='B';sobe.push(c)});
  {const Dd=T.tab.D||[],md=s.temp&&s.temp.copas&&s.temp.copas.d;if(md&&md.camp&&Dd.length>=4){C.slice(-4).forEach(c=>{c.div='D';cai.push(c)});Dd.slice(0,4).forEach(c=>{c.div='C';sobe.push(c)})}}
  {const Eo=T.tab.E||[],Dd=T.tab.D||[];if(Eo.length>=8&&s.temp&&s.temp.estFim){const caiD=[];[0,1,2,3].forEach(g=>{const l=Dd.filter(c=>c.div==='D'&&c.divUlt==='D'&&c.grpD===g&&c.tb).sort((a,b)=>a.tb.p-b.tb.p||(a.tb.gp-a.tb.gc)-(b.tb.gp-b.tb.gc)||a.tb.gp-b.tb.gp);caiD.push(...l.slice(0,2))});
@@ -676,6 +676,11 @@ function montarMataD(rod,res){const G=[0,1,2,3].map(g=>s.clubes.filter(c=>c.liga
  addLog(`🏁 Fim da fase de grupos da Série D. ${v.length} clubes no mata-mata.`);
  v.forEach(id=>{const c=cl(id);if(c.cota)res.push({rod,c:c.nome,txt:'Classificado pro mata-mata da Série D!',r:'🏁'})});
  return{id:'d',nome:'Série D (mata-mata)',fases:['Oitavas','Quartas','Semifinal','Final'],datas:[rod+2,rod+4,rod+6,rod+8],vivos:v,ini:v.slice(),hist:[],ida2:[0,3],semis:[]}}
+/* Série B: 1º e 2º sobem direto; 3º x 6º e 4º x 5º em ida e volta (o melhor decide em casa). Os 2 vencedores sobem. */
+function montarPlayoffB(T,rod,res){const o=ordenar('B');if(o.length<6)return null;const v=[o[5].id,o[2].id,o[4].id,o[3].id];T.total=Math.max(T.total,rod+1);
+ addLog(`🏁 Fim da Série B: ${o[0].nome} e ${o[1].nome} sobem direto. Playoff: ${o[2].nome} x ${o[5].nome} e ${o[3].nome} x ${o[4].nome}.`);
+ o.slice(0,6).forEach((c,i)=>{if(c.cota)res.push({rod,c:c.nome,txt:i<2?`⬆️ ${i+1}º lugar: subiu direto pra Série A!`:`Classificado pro playoff de acesso (${i+1}º)!`,r:i<2?'⬆️':'🏁'})});
+ return{id:'pb',nome:'Playoff da Série B',fases:['Semifinal'],datas:[rod+1],vivos:v,hist:[],ida2:[0,0]}}
 /* narração: quem fez os gols e lances do jogo */
 function artilheiro(c){if(!c.fake)elenco(c);if(c.fake||!c.elenco)return pick(['o camisa 9','o centroavante','o meia','o ponta','o zagueiro, de cabeça']);
  const w={ATA:6,MEI:3,VOL:1,LAT:1,ZAG:.8,GOL:0},l=c.elenco.filter(p=>w[p.pos]),tot=l.reduce((a,p)=>a+w[p.pos]*Math.exp((p.over-70)/8),0);let r=R()*tot;
@@ -698,9 +703,10 @@ function faseCopa(cp,i,res,rod){const fase=cp.fases[i];
   if(i>=cp.ida2[0]&&i<=cp.ida2[1]){const[x1,y1]=golsCopa(a,b),[x2,y2]=golsCopa(b,a);ga=x1+y2;gb=y1+x2;legs.push([a,b,x1,y1,'ida'],[b,a,x2,y2,'volta']);resCopa(cp,a,b,x1,y1,res,rod,` (ida, ${fase})`);resCopa(cp,b,a,x2,y2,res,rod,` (volta, ${fase})`);txt=`${a.nome} ${x1}x${y1} / ${y2}x${x2} ${b.nome}`}
   else{[ga,gb]=golsCopa(a,b);legs.push([a,b,ga,gb,'']);resCopa(cp,a,b,ga,gb,res,rod,` (${fase})`);txt=`${a.nome} ${ga} x ${gb} ${b.nome}`}
   let w=ga>gb?a:gb>ga?b:null,pen=false;if(!w){w=R()<.5+(a.f-b.f)*.01?a:b;txt+=` (pênaltis: ${w.nome})`;pen=true}const l=w===a?b:a;
-  if((!a.fake&&a.cota)||(!b.fake&&b.cota))res.push({vivo:{titulo:`${cp.nome} · ${fase}`,jogos:legs.map(([h,x,gh,gx,lg])=>({lg,h:h.nome,a:x.nome,gh,gx,ev:narrar(h,x,gh,gx)})),fim:`${legs.length>1?`Agregado: ${a.nome} ${ga} x ${gb} ${b.nome}. `:''}${pen?`Decisão nos pênaltis: `:''}${w.nome} ${fase==='Final'?'é CAMPEÃO! 🏆':'avança.'}`,ganhou:!w.fake&&w.cota}})
+  if((!a.fake&&a.cota)||(!b.fake&&b.cota))res.push({vivo:{titulo:`${cp.nome} · ${fase}`,jogos:legs.map(([h,x,gh,gx,lg])=>({lg,h:h.nome,a:x.nome,gh,gx,ev:narrar(h,x,gh,gx)})),fim:`${legs.length>1?`Agregado: ${a.nome} ${ga} x ${gb} ${b.nome}. `:''}${pen?`Decisão nos pênaltis: `:''}${w.nome} ${cp.id==='pb'?'SOBE PRA SÉRIE A! ⬆️':fase==='Final'?'é CAMPEÃO! 🏆':'avança.'}`,ganhou:!w.fake&&w.cota}})
   nx.push(w.id);linhas.push(txt);
-  if(!l.fake&&l.cota)res.push({rod,c:l.nome,txt:`${cp.nome}: eliminado ${fase==='Final'?'na final':fase.startsWith('1')||fase.startsWith('2')?'na '+fase:'nas '+fase.toLowerCase()} para o ${w.nome}.`,r:'❌'});
+  if(cp.id==='pb'){if(!w.fake&&w.cota)res.push({rod,c:w.nome,txt:'⬆️ Venceu o playoff e SUBIU pra Série A!',r:'⬆️'})}
+  if(!l.fake&&l.cota)res.push({rod,c:l.nome,txt:cp.id==='pb'?'Perdeu o playoff e fica na Série B.':`${cp.nome}: eliminado ${fase==='Final'?'na final':fase.startsWith('1')||fase.startsWith('2')?'na '+fase:'nas '+fase.toLowerCase()} para o ${w.nome}.`,r:'❌'});
   if(fase!=='Final'){const av=Array.isArray(P.av)?P.av[i]:P.av&&P.av[cp.fases[i+1]];pagaCopa(w.id,av||0)}
   else{cp.camp=w.id;cp.vice=l.id;pagaCopa(w.id,P.camp||0);pagaCopa(l.id,P.vice||0);addLog(`🏆 ${w.nome} é campeão da ${cp.nome} ${s.ano}!`);if(!w.fake&&w.cota)res.push({rod,c:w.nome,txt:`🏆 CAMPEÃO da ${cp.nome}!`,r:'🏆'})}}
  cp.hist.push({fase,linhas});cp.vivos=nx}
@@ -752,6 +758,7 @@ function jogarBloco(){const T=s.temp;if(estAtual(T).length){jogarEst();return}co
  for(let r=ini;r<fim;r++){Object.entries(T.jogos).forEach(([lg,rs])=>(rs[r]||[]).forEach(([h,a])=>{if(h&&a)jogar(cl(h),cl(a),res,r+1,lg[0]==='Q'?'tq':'tb')}));
   if(T.jogos.C&&r+1===T.jogos.C.length&&!T.jogos.QA)montarQuadrangular(T,r+1,res);
   if(T.jogos.D&&r+1===T.jogos.D.length&&T.copas&&!T.copas.d)T.copas.d=montarMataD(r+1,res);
+  if(T.jogos.B&&r+1===T.jogos.B.length&&T.copas&&!T.copas.pb)T.copas.pb=montarPlayoffB(T,r+1,res);
   if(T.copas)Object.values(T.copas).forEach(cp=>{const i=cp.datas.indexOf(r+1);if(i>=0)faseCopa(cp,i,res,r+1)})}
  T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
@@ -1085,6 +1092,7 @@ function render(){const app=document.getElementById('app');document.getElementBy
   {const le=estAtual(T);if(le.length){const p=le[0].passo,meu=le.filter(e=>p===0||e.ids.length&&(p===1?e.semis:e.fin||[]).some(id=>cl(id).cota>0));return p===0?`🏆 ESTADUAIS · JANEIRO ${sm(`${le.map(e=>UFN[e.uf]).join(', ')} · 1ª fase, rodadas ${le.map(e=>{const[a,b]=blEst(e,e.bl||0);return a+1+'–'+b}).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')}`)}`:`⚔️ ${p===1?'SEMIFINAIS':'FINAIS'} DOS ESTADUAIS ${sm(meu.length?`${meu.map(e=>UFN[e.uf]).join(', ')} · com seu clube`:'seus clubes já caíram · fecha os estaduais')}`}}
   if(emQuad(T)){const qr=T.rodada-T.jogos.C.length+1;return `+1 RODADA ${sm(`quadrangular da Série C · jogo ${qr} de 6`)}`}
   if(f>=T.total&&n>1&&acabouPraMim(T))return `⏩ PULAR PRO FIM ${sm('seus clubes já terminaram · fecha a temporada '+s.ano)}`;
+  {const dc=decisivo(T,T.rodada+1);if(dc&&n===1)return `⚔️ JOGO DECISIVO ${sm(`${esc(dc.c.nome)} · ${dc.cp.id==='pb'?'playoff de acesso à Série A':`${dc.fase} da ${dc.cp.nome}`}`)}`}
   if(f>=T.total)return `${n>1?`ÚLTIMAS ${n} RODADAS`:'ÚLTIMA RODADA'} ${sm('fecha a temporada '+s.ano)}`;
   if(T.rodada===0)return `▶️ COMEÇAR · ${mesDe(1)[0].toUpperCase()} ${sm(`temporada ${s.ano} · rodadas 1 a ${f}`)}`;
   const dc=decisivo(T,T.rodada+1);if(dc&&n===1)return `⚔️ JOGO DECISIVO ${sm(`${esc(dc.c.nome)} · ${dc.fase} da ${dc.cp.nome}`)}`;
@@ -1295,7 +1303,7 @@ function mudaHumor(c,d,motivo){const a=humor(c);c.humor=clamp(a+d,0,100);
 function metaDe(c){if(c.cota<51||!s.temp||s.temp.ano!==s.ano)return null;if(c.meta&&c.meta.ano===s.ano)return c.meta;
  const BR=c.liga==='BR',key=BR?c.div:c.liga,l=s.clubes.filter(x=>BR?x.liga==='BR'&&x.div===c.div:x.liga===c.liga),n=l.length,e=1+l.filter(x=>x.f>c.f).length;
  let m;if(BR&&key==='A')m=e<=3?[4,'Terminar no G4']:e<=7?[6,'Vaga na Libertadores (top 6)']:e<=12?[12,'Vaga na Sul-Americana (top 12)']:[n-4,'Não cair'];
- else if(key==='B')m=e<=5?[4,'Subir pra Série A (top 4)']:e<=11?[10,'Terminar no top 10']:[n-4,'Não cair'];
+ else if(key==='B')m=e<=5?[4,'Subir pra Série A (top 2 ou playoff)']:e<=11?[10,'Terminar no top 10']:[n-4,'Não cair'];
  else if(key==='C')m=e<=8?[4,'Subir pra Série B']:e<=14?[8,'Chegar no quadrangular (top 8)']:[n-4,'Não cair'];
  else if(key==='E'){const u=ufDe(c),e2=1+s.clubes.filter(x=>ufDe(x)===u&&x.f>c.f).length;m=e2<=1?[1,'Ganhar o estadual']:e2<=5?[4,'Chegar na semifinal do estadual']:[8,'Boa campanha no estadual (top 8)']}
  else if(key==='D')m=e<=10?[4,'Subir pra Série C (chegar na semifinal)']:[16,'Passar da fase de grupos'];
@@ -1308,6 +1316,7 @@ function metaStatus(c){const m=metaDe(c);if(!m)return null;const T=s.temp,mm=T.c
   const g=c.tb&&c.grpD!=null?1+s.clubes.filter(x=>x.liga==='BR'&&x.divUlt==='D'&&x.grpD===c.grpD&&x.tb&&x.tb.p>c.tb.p).length:9;return g<=4?(m.alvo===4?'meio':'ok'):'nao'}
  if(m.key==='C'&&m.alvo===4){if(T.jogos.QA&&s.quad&&s.quad.ano===s.ano){const gq=['A','B'].map(k=>s.quad[k]).find(g=>g&&g.includes(c.id));if(!gq)return 'nao';const o=gq.map(cl).sort((a,b)=>b.tq.p-a.tq.p||(b.tq.gp-b.tq.gc)-(a.tq.gp-a.tq.gc));return o.indexOf(c)<2?'ok':'meio'}
   return c.posUlt&&c.posUlt<=8?'meio':'nao'}
+ if(m.key==='B'&&m.alvo===4){const pb=T.copas&&T.copas.pb;if(pb&&pb.hist.length)return c.posUlt<=2||pb.vivos.includes(c.id)?'ok':'nao';return c.posUlt&&c.posUlt<=2?'ok':c.posUlt&&c.posUlt<=6?'meio':'nao'}
  return c.posUlt&&c.posUlt<=m.alvo?'ok':'nao'}
 function metaTxt(c){const m=metaDe(c);if(!m)return '';const st=metaStatus(c);
  return `<p class="sm" style="margin:6px 0 0">🎯 <b>${esc(c.nome)}</b> · meta: ${esc(m.desc)} · torcida ${humorTxt(c)} · ${c.posUlt&&m.key!=='D'&&m.key!=='E'?`hoje ${c.posUlt}º · `:''}${st==='zero'?'<span class="mut">⏳ a temporada vai começar</span>':st==='ok'?'<b class="pos">✅ batendo a meta</b>':st==='meio'?'<b style="color:#eab308">🟡 no caminho</b>':'<b class="neg">❌ fora da meta</b>'}</p>`}
@@ -1322,13 +1331,13 @@ function tGruposD(){const jg=s.clubes.some(c=>c.liga==='BR'&&c.divUlt==='D'&&c.t
  return [0,1,2,3].map(g=>{const l=s.clubes.filter(c=>c.liga==='BR'&&c.divUlt==='D'&&c.grpD===g&&c.tb).sort((a,b)=>b.tb.p-a.tb.p||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc));
   return `<p class="sm" style="margin:10px 0 4px"><b>Grupo ${'ABCD'[g]}</b></p><table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${l.map((c,i)=>`<tr class="lin ${i<4?'liber':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,20)}<b>${esc(c.nome)}</b></div></td><td class="r"><b>${c.tb.p}</b></td><td class="r">${c.tb.j}</td><td class="r">${c.tb.gp-c.tb.gc>0?'+':''}${c.tb.gp-c.tb.gc}</td></tr>`).join('')}</table>`}).join('')}
 function tBrasil(){if(filtro==='EST')return `<div class="card">${chipsBR()}${tEst()}</div>`;if(filtro==='E')return `<div class="card">${chipsBR()}${tSemDiv()}</div>`;if(verStats&&['A','B','C','D','E'].includes(filtro))return `<div class="card">${chipsBR()}${tStats(filtro)}</div>`;const jg=s.clubes.some(c=>c.tb&&c.liga==='BR'),l=s.clubes.filter(c=>c.liga==='BR'&&(jg?c.divUlt:c.div)===filtro);
- const zona=(i,n)=>filtro==='C'?(i<8?'liber':i>=n-4?'cai':''):filtro==='D'?'':filtro==='B'&&i<4?'sobe':filtro==='A'&&i<6?(i<4?'g4':'liber'):i>=n-4?'cai':'';
+ const zona=(i,n)=>filtro==='C'?(i<8?'liber':i>=n-4?'cai':''):filtro==='D'?'':filtro==='B'&&i<6?(i<2?'sobe':'liber'):filtro==='A'&&i<6?(i<4?'g4':'liber'):i>=n-4?'cai':'';
  const chips=`${chipsBR()}`;
  const cps=s.temp&&s.temp.ano===s.ano&&s.temp.copas||s.copasUlt||{};
  if(['CB','LIB','SUL'].includes(filtro))return `<div class="card">${chips}<h3 style="margin-top:10px">${{CB:'🏆 Copa do Brasil',LIB:'🌎 Libertadores',SUL:'🌎 Sul-Americana'}[filtro]} ${s.temp&&s.temp.ano===s.ano?s.ano:s.ano-1}</h3><p class="sm mut">${{CB:'Séries A, B e C + campeões estaduais da Série D e sem divisão. Até as oitavas, jogo único; depois, ida e volta. Campeão leva ~R$ 85 mi e vaga na Libertadores.',LIB:'6 primeiros do Brasileirão + campeão da Copa do Brasil. Campeão leva ~R$ 200 mi.',SUL:'Do 7º ao 12º do Brasileirão. Campeão leva ~R$ 50 mi.'}[filtro]}</p>${tCopa(cps[{CB:'cb',LIB:'lib',SUL:'sul'}[filtro]])}</div>`;
  if(filtro==='D')return `<div class="card">${chips}<p class="sm mut" style="margin:8px 0">4 grupos de 8 (ida e volta). Os 4 primeiros de cada grupo vão pro mata-mata. Os 4 semifinalistas sobem pra Série C.</p>${tGruposD()}${metasDe(c=>c.liga==='BR'&&c.div==='D')}${cps.d?`<div class="alerta"><b>⚔️ Mata-mata</b>${tCopa(cps.d)}</div>`:''}</div>`;
  return `<div class="card">${chipsBR()}
- <p class="sm mut" style="margin:8px 0">${filtro==='A'?'<span style="color:#1d6bff">▌</span>G4 (Libertadores direto) · <span style="color:var(--blue)">▌</span>5º e 6º (Libertadores)':filtro==='B'?'🟩 sobem 4':'🟦 8 primeiros vão pro quadrangular (2 de cada grupo sobem)'} · 🟥 caem 4</p>${filtro==='C'?tabQuad():''}${tabela(l,zona,'Divisões de 2027. Valores: Sports Value 2025/2026. * = estimativa.')}${metasDe(c=>c.liga==='BR'&&c.div===filtro)}</div>`}
+ <p class="sm mut" style="margin:8px 0">${filtro==='A'?'<span style="color:#1d6bff">▌</span>G4 (Libertadores direto) · <span style="color:var(--blue)">▌</span>5º e 6º (Libertadores)':filtro==='B'?'🟩 1º e 2º sobem · 🟦 3º ao 6º: playoff (3º x 6º, 4º x 5º, os vencedores sobem)':'🟦 8 primeiros vão pro quadrangular (2 de cada grupo sobem)'} · 🟥 caem 4</p>${filtro==='C'?tabQuad():''}${tabela(l,zona,'Divisões de 2027. Valores: Sports Value 2025/2026. * = estimativa.')}${metasDe(c=>c.liga==='BR'&&c.div===filtro)}${filtro==='B'&&cps.pb?`<div class="alerta"><b>⚔️ Playoff de acesso</b>${tCopa(cps.pb)}</div>`:''}</div>`}
 function tFora(){const ch=`<div class="seg"><button type="button" class="${filtroExt==='UCL'?'':'on'}" onclick="filtroExt='Inglaterra';render()">🌍 Ligas</button><button type="button" class="${filtroExt==='UCL'?'on':''}" onclick="filtroExt='UCL';render()">⭐ Champions</button></div>`;
  if(filtroExt==='UCL'){const cps=s.temp&&s.temp.ano===s.ano&&s.temp.copas||s.copasUlt||{};return `<div class="card">${ch}<h3 style="margin-top:10px">⭐ Champions League</h3><p class="sm mut">6 de Inglaterra, Espanha, Itália e Alemanha; 4 de França e Portugal. Participar já rende ~R$ 100 mi; o campeão soma ~R$ 450 mi.</p>${tCopa(cps.ucl)}</div>`}
  const k=LIGAS[filtroExt]?filtroExt:'Inglaterra',l=s.clubes.filter(c=>c.liga===k);
