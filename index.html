@@ -318,7 +318,7 @@ const PART_REC=.08;
 /* valor do jogador calibrado pelo mercado real (Transfermarkt, € × 6):
    over 60 ≈ R$ 1,2 mi (Série C) · 70 ≈ R$ 8 mi (Série B forte) · 75 ≈ R$ 25 mi (titular de Série A) · 80 ≈ R$ 70 mi · 85 ≈ R$ 200 mi · 90 ≈ R$ 600 mi
    Jovem vale também pelo potencial: até 24 anos, soma uma parte do valor que ele pode chegar a ter. */
-const VPTS=[[40,0.11e6],[50,0.33e6],[55,0.6e6],[60,1.32e6],[65,4.95e6],[70,15.4e6],[75,57.2e6],[80,165.0e6],[85,363.0e6],[90,660.0e6],[94,1210.0e6],[97,1650.0e6]];
+const VPTS=[[40,0.12e6],[50,0.36e6],[55,0.66e6],[60,1.45e6],[65,5.44e6],[70,16.94e6],[75,62.92e6],[80,181.5e6],[85,399.3e6],[90,726.0e6],[94,1331.0e6],[97,1815.0e6]];
 function valorBase(o){if(o<=VPTS[0][0])return VPTS[0][1];for(let k=1;k<VPTS.length;k++){const[a,va]=VPTS[k-1],[b,vb]=VPTS[k];if(o<=b)return Math.exp(Math.log(va)+(Math.log(vb)-Math.log(va))*(o-a)/(b-a))}return VPTS[VPTS.length-1][1]}
 const fatIdade=i=>i<=27?1:i===28?.9:i===29?.8:i===30?.7:i===31?.55:i===32?.45:i===33?.35:.25;
 const fatPot=i=>i<=17?.35:{18:.3,19:.26,20:.22,21:.18,22:.13,23:.08,24:.04}[i]||0;
