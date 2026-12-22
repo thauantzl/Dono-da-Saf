@@ -1711,7 +1711,7 @@ function abrirMenu(){openModal(`<h2>Menu</h2><p class="sm mut">${esc(s.nome)} ·
  <div class="opts"><button type="button" class="btn" onclick="fecharModal()">▶️ Continuar jogando</button>
  <button type="button" class="btn sec" onclick="fecharModal();salvarSlot(true);tela='menu';render()">🏠 Menu inicial</button>
  <button type="button" class="btn sec" onclick="reiniciar()">🆕 Começar outro jogo</button>
- ${NO_SITE?'<button type="button" class="btn sec" onclick="voltarSite()">🏠 Voltar ao site</button>':''}</div>
+ </div>
  <p class="sm mut" style="margin-top:10px">O jogo é salvo sozinho. Começar outro jogo apaga o atual.</p>`)}
 function reiniciar(){confirmar('Começar outro jogo? <b>O jogo atual será apagado.</b>',()=>{s=null;try{localStorage.removeItem(SAVE)}catch(e){}fecharModal();tela='novo';render()})}
 
@@ -1778,7 +1778,7 @@ function render(){const app=document.getElementById('app');document.getElementBy
    <button type="button" class="btn sec" onclick="tela='desafio';render()">🎯 Modo desafio<small>cenários com objetivo e prazo</small></button>
    <button type="button" class="btn sec" onclick="tela='regras';render()">📖 Como jogar</button>
    <button type="button" class="btn sec" onclick="togSom()">${somOn()?'🔊 Som dos botões: ligado':'🔇 Som dos botões: desligado'}</button>
-   ${NO_SITE?'<button type="button" class="btn sec" onclick="voltarSite()">🏠 Voltar ao site</button>':''}</div>
+   </div>
    <p class="sm mut" style="text-align:center;margin-top:14px">Séries A a D, sem divisão e estaduais · 7 ligas de fora · copas · ~370 clubes</p>`;return}
  if(s.falido){document.getElementById('bottom').style.display='none';const f=s.falido;
   app.innerHTML=`<div class="hero"><div style="font-size:58px;line-height:1">💀</div><h1>Falência</h1><p class="mut">${esc(s.nome)} terminou 3 temporadas seguidas com caixa negativo (a última em ${f.ano}).</p></div>
