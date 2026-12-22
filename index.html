@@ -416,8 +416,9 @@ function statsJogo(h,a,gh,ga,liga){const out={h:[],a:[]};
  [[h,gh,ga,'h'],[a,ga,gh,'a']].forEach(([c,m,o,k])=>{if(c.fake||!c.liga)return;const el=elenco(c),t=[...titulares(c).set];if(!t.length)return;
   const med=t.reduce((x,p)=>x+p.over,0)/t.length,base=6+(m>o?.5:m<o?-.4:0),nota={};
   t.forEach(p=>{const st=stDe(p);st.j++;nota[p.id]=base+rnd(-.6,.6)+(p.over-med)*.03+(o===0&&['GOL','ZAG','LAT'].includes(p.pos)?.5:0)+(p.pos==='GOL'?.35-o*.1:p.pos==='ZAG'?.1-o*.1:0)});
-  for(let g=0;g<m;g++){const sc=sorteia(t,p=>(PESO_G[p.pos]||0)*Math.exp((p.over-70)/8));if(!sc)continue;const st=stDe(sc);st.g++;if(liga)st.gl++;nota[sc.id]+=1;out[k].push(sc.nome);
-   if(R()<.7){const as=sorteia(t.filter(p=>p!==sc),p=>(PESO_A[p.pos]||0)*Math.exp((p.over-70)/8));if(as){const sa=stDe(as);sa.a++;if(liga)sa.al++;nota[as.id]+=.6}}}
+  const banco=el.filter(p=>!t.includes(p));
+  for(let g=0;g<m;g++){const sub=banco.length&&R()<.18,sc=sorteia(sub?banco:t,p=>(PESO_G[p.pos]||0)*Math.exp((p.over-70)/20));if(!sc)continue;const st=stDe(sc);st.g++;if(liga)st.gl++;if(!sub)nota[sc.id]+=1;else{st.j=Math.max(st.j,1)}out[k].push(sc.nome);
+   if(R()<.7){const as=sorteia(t.filter(p=>p!==sc),p=>(PESO_A[p.pos]||0)*Math.exp((p.over-70)/20));if(as){const sa=stDe(as);sa.a++;if(liga)sa.al++;nota[as.id]+=.6}}}
   if(R()<.6){const cp=pick(t);stDe(cp).ca++}
   t.forEach(p=>{stDe(p).n+=clamp(nota[p.id],3,10)})});
  return out}
