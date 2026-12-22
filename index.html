@@ -1060,6 +1060,21 @@ function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob
 function venderJog(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const parte=Math.round(o.v*c.cota/100);
  c.vendasAno=(c.vendasAno||0)+o.v;recVenda(o.nome,c.nome,o.v);if(c.elenco&&o.jid){c.elenco=c.elenco.filter(x=>x.id!==o.jid);syncF(c)}else c.f=Math.round((c.f-o.perda)*10)/10;c.ofertas=c.ofertas.filter(x=>x!==o);
  feito(`💸 ${c.nome} vendeu ${o.nome} ao ${o.comp}${o.pais?` (${o.pais})`:''} por ${fmt(o.v)}. Entra na receita do clube no fim da temporada.`)}
+/* contraproposta: uma por oferta. Até ~5% acima quase sempre aceita; quanto mais alto, menor a chance; pedir demais pode fazer o clube desistir */
+function contraProp(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const v=o.v;
+ openModal(`<p class="sm mut">${esc(c.nome)} · proposta do ${esc(o.comp)}</p><h2>${esc(o.nome)}</h2><p class="sm">Eles oferecem <b class="pos">${fmt(v)}</b>. Só dá pra fazer <b>uma</b> contraproposta: se pedir demais, eles podem desistir.</p>
+ <label class="f"><span>Quanto você pede (R$)</span><input id="cpVal" inputmode="numeric" value="${Math.round(v*1.2)}" oninput="cpChance(${v})"></label>
+ <div class="btns">${[1.1,1.2,1.35,1.5].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('cpVal').value=${Math.round(v*m)};cpChance(${v})">+${Math.round((m-1)*100)}%</button>`).join('')}</div>
+ <p class="sm" id="cpCh" style="margin:8px 0"></p>
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="enviarContra('${cid}','${oid}')">Enviar contraproposta</button><button type="button" class="btn sec" onclick="fecharModal()">Voltar</button></div>`);cpChance(v)}
+const chanceContra=(v,x)=>{const r=x/v;return r<=1.05?.95:clamp(1-(r-1.05)*1.6,.03,.95)};
+function cpChance(v){const x=parseInt(String(document.getElementById('cpVal').value).replace(/\D/g,''))||0,ch=chanceContra(v,x);document.getElementById('cpCh').innerHTML=x>0?`Pedindo <b>${fmt(x)}</b> (+${Math.round((x/v-1)*100)}%) · chance de aceitarem: <b class="${ch>=.6?'pos':ch<.3?'neg':''}">${ch>=.75?'alta':ch>=.45?'média':ch>=.2?'baixa':'muito baixa'}</b>`:''}
+function enviarContra(cid,oid){const c=cl(cid),o=c.ofertas.find(x=>x.id===oid);if(!o)return;const x=parseInt(String(document.getElementById('cpVal').value).replace(/\D/g,''))||0;if(x<=0)return;
+ if(x<=o.v){fecharModal();return venderJog(cid,oid)}
+ o.contra=1;fecharModal();
+ if(R()<chanceContra(o.v,x)){o.v=Math.round(x/1e5)*1e5;return venderJog(cid,oid)}
+ if(R()<.5){c.ofertas=c.ofertas.filter(y=>y!==o);save();render();return toast(`❌ O ${o.comp} achou caro e desistiu de ${o.nome}.`)}
+ save();render();toast(`🤝 O ${o.comp} recusou ${fmt(x)}, mas mantém a oferta de ${fmt(o.v)}.`)}
 function recusar(cid,oid){const c=cl(cid);c.ofertas=c.ofertas.filter(x=>x.id!==oid);save();render()}
 function voltarSite(){location.href=/\/dono-da-saf\/[^/]*$/.test(location.pathname)?'../':'./'}
 function abrirMenu(){openModal(`<h2>Menu</h2><p class="sm mut">${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}</p>
@@ -1266,7 +1281,7 @@ function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),v
   <tr><td>Venda agora (95% da sua parte)</td><td class="r">${fmt(venda)}</td></tr>
   <tr><td><b>Resultado total se vender</b></td><td class="r ${lu<0?'neg':'pos'}"><b>${lu<0?'-':'+'}${fmt(Math.abs(lu))}</b></td></tr></table>`;
  const props=c.ofertas.map(o=>`<div class="item"><div class="tx"><b>${esc(o.nome)} <span class="pill">${o.pos}</span></b><span class="sm mut">${o.idade} anos · over ${o.over} · ${esc(o.comp)}${o.pais?` (${esc(o.pais)})`:''}</span><br><span class="sm">Oferece <b class="pos" style="display:inline">${fmt(o.v)}</b> · over do time −${o.perda}</span></div>
-  <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="venderJog('${c.id}','${o.id}')">Vender</button><button type="button" class="btn sec mini" onclick="recusar('${c.id}','${o.id}')">Recusar</button></div></div>`).join('');
+  <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="venderJog('${c.id}','${o.id}')">Vender</button>${o.contra?'':`<button type="button" class="btn sec mini" onclick="contraProp('${c.id}','${o.id}')">Contraproposta</button>`}<button type="button" class="btn sec mini" onclick="recusar('${c.id}','${o.id}')">Recusar</button></div></div>`).join('');
  const fin=(c.det&&c.lucroUlt!==null)?c.lucroUlt:previsao(c).reduce((a,x)=>a+x[1],0);
  const ab=cardTab[c.id]||'resumo',falta=dono&&(!m||Object.keys(SLOTS).some(k=>!patroAtivo(c,k))),totP=(m?m.v:0)+linhasPatro(c).reduce((a,x)=>a+x[1],0);
   const abas=[['resumo','📋','Resumo',''],['time','⚽','Time',c.ofertas.length?`<i class="bdg">${c.ofertas.length}</i>`:''],['fin','💰','Finanças',''],['patro','👕','Patroc.',falta?'<i class="bdg">!</i>':''],['base','🌱','Base',(c.baseJ||[]).some(p=>p.pot>=86)?'<i class="bdg" style="background:#f5c542;color:#111">⭐</i>':''],['estr','🏗️','Estrutura',''],['div','🏦','Dívida',c.divida>RB*2.5?'<i class="bdg">!</i>':'']];
