@@ -900,9 +900,9 @@ function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#s
   x.jogos.forEach((j,ji)=>{const H=clPorNome(j.h),A=clPorNome(j.a);html+=`${j.lg?`<p class="sm mut" style="margin:8px 0 2px;text-align:center">Jogo de ${esc(j.lg)}</p>`:''}<div class="placar" id="pl_${ji}"><div class="tm">${escudo(H,38)}<span>${esc(j.h)}</span></div><div class="sc"><b class="g1">0</b><i>–</i><b class="g2">0</b><small class="min">0'</small></div><div class="tm">${escudo(A,38)}<span>${esc(j.a)}</span></div></div><div class="evs"></div>`});
   html+=`<p class="vfim" style="display:none"></p>`;body.innerHTML=html;
   const pls=body.querySelectorAll('.placar'),evss=body.querySelectorAll('.evs');
-  x.jogos.forEach((j,ji)=>{const pl=pls[ji],evs=evss[ji],eventos=j.ev.map(e=>{const m=e.match(/^(\d+)' (.*)$/);return{m:m?+m[1]:45,t:m?m[2]:e}}),dur=1800+eventos.length*650,ini=t0;
+  x.jogos.forEach((j,ji)=>{const pl=pls[ji],evs=evss[ji],eventos=j.ev.map(e=>{const m=e.match(/^(\d+)' (.*)$/);return{m:m?+m[1]:45,t:m?m[2]:e}}),dur=7000+eventos.length*800,ini=t0;
    const meuH=(clPorNome(j.h).cota||0)>0,meuA=(clPorNome(j.a).cota||0)>0;
-   for(let k=0;k<=10;k++)at(ini+dur*k/10,()=>{pl.querySelector('.min').textContent=k===10?'FIM':Math.round(k*9)+"'"});
+   for(let k=0;k<=30;k++)at(ini+dur*k/30,()=>{pl.querySelector('.min').textContent=k===30?'FIM':(k===15?'INTERVALO':Math.round(k*3)+"'")});
    let gh=0,ga=0;eventos.forEach(e=>{at(ini+dur*e.m/90,()=>{const gol=e.t.startsWith('⚽');let cls='';
      if(gol){const ehH=e.t.includes(j.h+'!');if(ehH)gh++;else ga++;pl.querySelector('.g1').textContent=gh;pl.querySelector('.g2').textContent=ga;const meu=ehH?meuH:meuA;cls=meu?'golmeu':'golrival';
       pl.classList.remove('flash');void pl.offsetWidth;pl.classList.add('flash');if(meu){tocar('ok');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}}
