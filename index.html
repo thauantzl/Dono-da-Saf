@@ -160,7 +160,7 @@ h2{font-size:26px;text-transform:uppercase;margin:4px 0 2px}
 .ovr{background:linear-gradient(135deg,#fff7d6,#f5c542);color:#2a1d00;box-shadow:0 4px 14px rgba(245,197,66,.3);font-family:var(--head);font-size:13px}.ovr b{font-size:20px}
 .kpi{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
 .kpi:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(245,197,66,.6),transparent)}
-.kpi b{font-family:var(--head);font-size:clamp(13px,3.9vw,17px)!important;letter-spacing:.2px;white-space:nowrap}
+.kpi b{font-family:var(--head);font-size:clamp(12px,3.6vw,17px)!important;letter-spacing:.1px;white-space:nowrap}
 .kpi{padding:10px 5px!important}
 .esc{border-radius:0!important;clip-path:polygon(50% 0,100% 12%,100% 55%,50% 100%,0 55%,0 12%);box-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));font-family:var(--head);letter-spacing:0}
 .btn{border-radius:13px;font-weight:800;letter-spacing:.2px}
@@ -1039,7 +1039,11 @@ function padraoEsc(a,b,n){switch(hashN(n)%6){
  case 3:return `linear-gradient(90deg,${a} 0 50%,${b} 50%)`;
  case 4:return `linear-gradient(135deg,${a} 0 36%,${b} 36% 60%,${a} 60%)`;
  default:return `linear-gradient(180deg,${b} 0 30%,${a} 30%)`}}
-function escudo(c,sz=30){const [a,b]=CORES[c.nome]||corNome(c.nome),h=Math.round(sz*1.12),bd=Math.max(1.5,sz*.06);
+/* mascote ou símbolo de cada clube, mostrado no escudo grande */
+const MASC={'Flamengo':'🦅','Palmeiras':'🐷','São Paulo':'😇','Corinthians':'⚔️','Atlético-MG':'🐓','Cruzeiro':'🦊','Fluminense':'🎩','Athletico-PR':'🌪️','Grêmio':'🤺','Bahia':'🦸','Bragantino':'🐂','Vasco':'⛵','Santos':'🐟','Vitória':'🦁','Fortaleza':'🦁','Coritiba':'👴','Mirassol':'🦁','Novorizontino':'🐯','Vila Nova':'🐯','Botafogo':'⭐','Internacional':'🔥','Sport':'🦁','Remo':'🦁','Atlético-GO':'🐉','Goiás':'🦜','Ceará':'👴','Cuiabá':'🐟','Criciúma':'🐯','Chapecoense':'🏹','CRB':'🐓','Santa Cruz':'🐍','Operário-PR':'👻','Botafogo-SP':'🐆','São Bernardo':'🐯','Ferroviária':'🚂','América-MG':'🐰','Guarani':'🏹','Ponte Preta':'🐒','Avaí':'🦁','Figueirense':'🌪️','Londrina':'🦈','Amazonas':'🐆','ABC':'🐘','Volta Redonda':'⚙️','Treze':'🐓',
+ 'Real Madrid':'👑','Atlético de Madrid':'🐻','Manchester United':'😈','Liverpool':'🐦','Chelsea':'🦁','Tottenham':'🐓','Inter de Milão':'🐍','Juventus':'🦓','Milan':'😈','Roma':'🐺','Lazio':'🦅','Napoli':'🫏','Fiorentina':'⚜️','Torino':'🐂','Benfica':'🦅','Porto':'🐉','Sporting':'🦁','Athletic Bilbao':'🦁','Valencia':'🦇','Al-Hilal':'🌙'};
+function escudo(c,sz=30){const [a,b]=CORES[c.nome]||corNome(c.nome),h=Math.round(sz*1.12),bd=Math.max(1.5,sz*.06),m=sz>=34&&MASC[c.nome];
+ if(m)return `<span class="esc2" style="width:${sz}px;height:${h}px"><span class="esc" style="position:absolute;inset:0;background:${b==='#fff'||b==='#ffffff'?'#e8edf3':'#dfe6ee'}"></span><span class="esc" style="position:absolute;inset:${bd}px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 45%),${padraoEsc(a,b,c.nome)}"></span><span style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:${Math.round(sz*.6)}px;height:${Math.round(sz*.6)}px;border-radius:50%;background:#fff;box-shadow:0 0 0 ${Math.max(1.5,sz*.04)}px rgba(0,0,0,.55),0 2px 4px rgba(0,0,0,.4);display:grid;place-items:center;font-size:${Math.round(sz*.36)}px;line-height:1">${m}</span><span style="position:absolute;left:50%;top:74%;transform:translate(-50%,-50%);background:#111;color:#fff;font:800 ${Math.max(8,Math.round(sz*.2))}px/1 var(--head);padding:${Math.round(sz*.04)}px ${Math.round(sz*.1)}px;border-radius:99px;border:1px solid rgba(255,255,255,.35);white-space:nowrap;letter-spacing:.3px">${sigla(c.nome)}</span></span>`;
  return `<span class="esc2" style="width:${sz}px;height:${h}px"><span class="esc" style="position:absolute;inset:0;background:${b==='#fff'||b==='#ffffff'?'#e8edf3':'#dfe6ee'}"></span><span class="esc" style="position:absolute;inset:${bd}px;font-size:${Math.round(sz*.3)}px;padding-bottom:${Math.round(sz*.1)}px;background:linear-gradient(180deg,rgba(255,255,255,.28),transparent 45%),${padraoEsc(a,b,c.nome)};color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 1px #000">${sigla(c.nome)}</span></span>`}
 /* ============ FUTEBOL DE BOTÃO: a mesa onde os jogos acontecem ============ */
 const VELS=[1,2,4];
