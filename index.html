@@ -157,6 +157,27 @@ h2{font-size:26px;text-transform:uppercase;margin:4px 0 2px}
 .anel small{position:absolute;z-index:1;bottom:12px;font-size:8px;letter-spacing:.12em;color:#9fb3c8}
 .mini-emp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border:1px solid rgba(255,255,255,.08);border-radius:14px;margin:0 0 12px;background:rgba(255,255,255,.03);font-size:14px;color:#c9d4e2;width:100%;text-align:left}
 .mini-emp b{color:var(--gold,#f5c542);white-space:nowrap}
+.mSom{position:absolute;top:14px;right:14px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);font-size:20px;cursor:pointer}
+.mCont{position:relative;cursor:pointer;border-radius:22px;padding:16px;margin:4px 0 10px;background:radial-gradient(400px 160px at 0 0,rgba(245,197,66,.28),transparent 70%),linear-gradient(160deg,#2a2412,#141a22 60%);border:1px solid rgba(245,197,66,.45);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(245,197,66,.08) inset;transition:transform .12s}
+.mCont:active{transform:scale(.98)}
+.mCtop{display:flex;align-items:center;gap:14px}
+.mCesc{flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+.mClab{display:block;font:800 11px/1 var(--body,system-ui);letter-spacing:.18em;color:#f5c542;margin-bottom:5px}
+.mCnome{display:block;font-family:var(--head);font-size:26px;line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mCinfo{display:block;font-size:13px;color:#9fb3c8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mPlay{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe38a,#e0a41c);color:#1a1405;font-size:22px;box-shadow:0 4px 14px rgba(245,197,66,.45);padding-left:4px}
+.mCstats{display:grid;grid-template-columns:1fr 1.4fr .8fr;gap:8px;margin-top:14px}
+.mCstats div{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:8px 10px}
+.mCstats small{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7d8ea3}
+.mCstats b{font-family:var(--head);font-size:18px;white-space:nowrap}
+.mSave{display:block;width:100%;margin:0 0 14px;padding:11px;border-radius:14px;border:1px dashed rgba(255,255,255,.18);background:transparent;color:#c9d4e2;font-weight:700;font-size:14px;cursor:pointer}
+.mGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mTile{position:relative;text-align:left;padding:16px 14px;border-radius:18px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(165deg,rgba(28,40,52,.96),rgba(14,20,28,.96));color:var(--tx,#fff);cursor:pointer;min-height:108px;transition:transform .12s}
+.mTile:active{transform:scale(.97)}
+.mTile i{display:block;font-style:normal;font-size:28px;margin-bottom:8px}
+.mTile b{display:block;font-size:16px}
+.mTile small{display:block;font-size:12px;color:#8fa3b8;margin-top:2px}
+.mTile em{position:absolute;top:12px;right:12px;font-style:normal;font-size:12px;font-weight:800;background:#f5c542;color:#1a1405;border-radius:99px;padding:2px 8px}
 .ovr{background:linear-gradient(135deg,#fff7d6,#f5c542);color:#2a1d00;box-shadow:0 4px 14px rgba(245,197,66,.3);font-family:var(--head);font-size:13px}.ovr b{font-size:20px}
 .kpi{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
 .kpi:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(245,197,66,.6),transparent)}
@@ -1897,16 +1918,22 @@ function render(){const app=document.getElementById('app');document.getElementBy
    <p class="sm" style="margin:6px 0 0">= <b id="cPrev" style="color:var(--ok)">R$ 500 mi</b> · <span class="mut">no modo livre as conquistas não contam</span></p>`:''}
    <div class="btns"><button type="button" class="btn" style="flex:1" onclick="novoJogo()">⚽ Começar</button><button type="button" class="btn sec" onclick="tela='menu';render()">Voltar</button></div></div>`;return}
   /* menu inicial */
-  app.innerHTML=`${logo}<div class="card menuIni">
-   ${s?`<button type="button" class="btn" onclick="tela='jogo';render()">▶️ Continuar<small>${esc(s.nome)} · temporada ${s.ano} · patrimônio ${fmt(patrimonio())}${s.falido?' · falido':''}${s.livre?' · 🧪 modo livre':''}</small></button>`:''}
-   <button type="button" class="btn ${s?'sec':''}" onclick="novoSemApagar()">🆕 Novo jogo${s?'<small>o jogo atual fica guardado em Jogos salvos</small>':''}</button>
-   ${s?`<button type="button" class="btn sec" onclick="salvarSlot()">💾 Salvar jogo</button>`:''}
-   <button type="button" class="btn sec" onclick="tela='saves';render()">📂 Jogos salvos (${slotsLista().length})</button>
-   <button type="button" class="btn sec" onclick="tela='desafio';render()">🎯 Modo desafio<small>cenários com objetivo e prazo</small></button>
-   <button type="button" class="btn sec" onclick="tela='regras';render()">📖 Como jogar</button>
-   <button type="button" class="btn sec" onclick="togSom()">${somOn()?'🔊 Som dos botões: ligado':'🔇 Som dos botões: desligado'}</button>
+  const meusM=s?meus():[],cl0=meusM.sort((a,b)=>(b.div<a.div)-(b.div>a.div))[0],nSl=slotsLista().length;
+  const tile=(ic,tit,sub,on,bdg)=>`<button type="button" class="mTile" onclick="${on}"><i>${ic}</i><b>${tit}</b>${sub?`<small>${sub}</small>`:''}${bdg?`<em>${bdg}</em>`:''}</button>`;
+  app.innerHTML=`<button type="button" class="mSom" onclick="togSom()" aria-label="Som dos botões">${somOn()?'🔊':'🔇'}</button>${logo}
+   ${s?`<div class="mCont" onclick="tela='jogo';render()" role="button" tabindex="0">
+     <div class="mCtop">${cl0?`<span class="mCesc">${escudo(cl0,54)}</span>`:'<span class="mCesc" style="font-size:40px">🏢</span>'}<div style="flex:1;min-width:0"><span class="mClab">CONTINUAR</span><b class="mCnome">${esc(s.nome)}</b><span class="mCinfo">${cl0?`${esc(cl0.nome)} · ${divNome(cl0)}${meusM.length>1?` · +${meusM.length-1} clube${meusM.length>2?'s':''}`:''}`:'sem clube ainda'}</span></div><span class="mPlay">▶</span></div>
+     <div class="mCstats"><div><small>Temporada</small><b>${s.ano}</b></div><div><small>Patrimônio</small><b>${fmt(patrimonio())}</b></div><div><small>Títulos</small><b>${(s.titulos||[]).length}</b></div></div>
+     ${s.falido?'<p class="sm neg" style="margin:8px 0 0">💀 Falido</p>':s.livre?'<p class="sm mut" style="margin:8px 0 0">🧪 Modo livre</p>':''}
+    </div>
+    <button type="button" class="mSave" onclick="salvarSlot()">💾 Salvar este jogo</button>`:''}
+   <div class="mGrid">
+    ${tile('🆕','Novo jogo',s?'o atual fica salvo':'comece seu grupo',"novoSemApagar()")}
+    ${tile('📂','Jogos salvos',nSl?`${nSl} salvo${nSl>1?'s':''}`:'nenhum ainda',"tela='saves';render()",nSl||'')}
+    ${tile('🎯','Modo desafio','objetivo e prazo',"tela='desafio';render()")}
+    ${tile('📖','Como jogar','regras rápidas',"tela='regras';render()")}
    </div>
-   <p class="sm mut" style="text-align:center;margin-top:14px">Séries A a D, sem divisão e estaduais · 7 ligas de fora · copas · ~370 clubes</p>`;return}
+   <p class="sm mut" style="text-align:center;margin:16px 0 4px">Séries A a D, sem divisão e estaduais · 7 ligas de fora · copas · ~370 clubes</p>`;return}
  if(s.falido){document.getElementById('bottom').style.display='none';const f=s.falido;
   app.innerHTML=`<div class="hero"><div style="font-size:58px;line-height:1">💀</div><h1>Falência</h1><p class="mut">${esc(s.nome)} terminou 3 temporadas seguidas com caixa negativo (a última em ${f.ano}).</p></div>
   <div class="card"><p class="sm">A Justiça tomou ${f.clubes.length?`<b>${f.clubes.map(esc).join(', ')}</b>`:'tudo'} e a empresa ficou sem nada.</p>
