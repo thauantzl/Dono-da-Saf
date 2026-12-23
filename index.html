@@ -1201,7 +1201,7 @@ function sparkValor(c){const h0=(c.vh||[]).slice(),h=h0.length&&h0[h0.length-1].
 /* ---------- figurinha do jogador ---------- */
 const EMPOS={GOL:'🧤',ZAG:'🛡️',LAT:'🏃',VOL:'⚙️',MEI:'🎯',ATA:'⚽'};
 function figurinha(p,c){const o=p.over,tier=o>=85?'ouro':o>=75?'prata':'bronze';
- return `<div class="figu ${tier}"><div class="fo"><b>${o}</b><span style="font-size:30px;line-height:1;margin:0 2px 0 -4px" aria-hidden="true">${EMposNome(p)||'⚽'}</span><em class="fp">${posNome(p)||p.pos}</em>${escudo(c,34)}</div><div class="fn">${esc(p.nome)}${p.base?' 🌱':''}</div><div class="fi">${p.idade} anos · pot. ${estrelas(p)}</div></div>`}
+ return `<div class="figu ${tier}"><div class="fo"><b>${o}</b><span style="font-size:30px;line-height:1;margin:0 2px 0 -4px" aria-hidden="true">${EMPOS[p.pos]||'⚽'}</span><em class="fp">${posNome(p)||p.pos}</em>${escudo(c,34)}</div><div class="fn">${esc(p.nome)}${p.base?' 🌱':''}</div><div class="fi">${p.idade} anos · pot. ${estrelas(p)}</div></div>`}
 /* ---------- número animado ---------- */
 let dinAnt=null;
 function animDinheiro(){const el=document.querySelector('.top .money');if(!el||!s)return;const to=s.dinheiro,from=dinAnt;dinAnt=to;if(from==null||from===to)return;
