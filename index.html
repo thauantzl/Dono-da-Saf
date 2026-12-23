@@ -260,8 +260,14 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 @keyframes mPulso{0%,100%{box-shadow:0 0 16px rgba(var(--acRGB),.45),0 0 0 0 rgba(var(--acRGB),.55)}50%{box-shadow:0 0 26px rgba(var(--acRGB),.7),0 0 0 10px rgba(var(--acRGB),0)}}
 .mPlay{animation:mPulso 1.8s ease-in-out infinite;transition:transform .12s}
 .mCont:active .mPlay{transform:scale(.88)}
+.mPlay{padding-left:0!important}.mPlay svg{display:block;overflow:visible}
+.mPlay .pTri{transform-origin:12px 12px;transition:transform .2s ease,opacity .15s}
+.mPlay .pBar{transform-box:fill-box;transform-origin:center;transform:scaleY(0);opacity:0;transition:transform .2s cubic-bezier(.3,1.6,.5,1) .08s,opacity .1s .08s}
+.mPlay.toca .pTri{transform:scale(.2) rotate(90deg);opacity:0}
+.mPlay.toca .pBar{transform:scaleY(1);opacity:1}
+.mPlay.toca{animation:none}
 @keyframes mOnda{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(5);opacity:0}}
-.mOnda{position:fixed;z-index:1000;width:60px;height:60px;border-radius:50%;border:3px solid var(--ac);box-shadow:0 0 24px var(--ac),inset 0 0 18px rgba(var(--acRGB),.6);pointer-events:none;animation:mOnda .5s ease-out forwards}
+.mOnda{position:fixed;z-index:1000;width:60px;height:60px;border-radius:50%;border:3px solid var(--ac);box-shadow:0 0 24px var(--ac),inset 0 0 18px rgba(var(--acRGB),.6);pointer-events:none;animation:mOnda .5s ease-out both}
 :root{--ac:#c6ff3d;--acRGB:198,255,61;--ac2:#e4ff9a;--acTx:#050506;--gold:var(--ac);--bg:#050506;--card:#0f1011;--card2:#151618;--line:#26282b}
 body{background:#050506!important}
 .card,.mTile,.sheet{background:#0f1011!important;border-color:#26282b!important}
@@ -1932,7 +1938,7 @@ function aplicaAcento(){const r=document.documentElement.style,a=acentoDe(clubeP
 /* vinheta ao continuar: listras de TV na cor do clube + escudo com anel neon */
 function entrarJogo(){if(document.getElementById('ldV'))return;
  {const b=document.querySelector('.mPlay');if(b&&!window._ondaOk){const r=b.getBoundingClientRect();for(let k=0;k<2;k++){const o=document.createElement('div');o.className='mOnda';o.style.left=(r.left+r.width/2)+'px';o.style.top=(r.top+r.height/2)+'px';o.style.animationDelay=(k*.12)+'s';document.body.appendChild(o);setTimeout(()=>o.remove(),800)}
-  b.style.transform='scale(.85)';try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}window._ondaOk=1;setTimeout(()=>{entrarJogo();window._ondaOk=0},230);return}}const c=clubePrincipal(),a=acentoDe(c)||{ac:'#c6ff3d',rgb:'198,255,61'};
+  b.classList.add('toca');b.style.transform='scale(.9)';setTimeout(()=>{b.style.transform='scale(1.08)'},120);try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}window._ondaOk=1;setTimeout(()=>{entrarJogo();window._ondaOk=0},330);return}}const c=clubePrincipal(),a=acentoDe(c)||{ac:'#c6ff3d',rgb:'198,255,61'};
  const el=document.createElement('div');el.id='ldV';el.style.cssText='position:fixed;inset:0;z-index:999;overflow:hidden';document.body.appendChild(el);
  const ez=x=>x<0?0:x>1?1:1-Math.pow(1-x,3),ezi=x=>x<0?0:x>1?1:x*x*x,N=6,T=1.8,esc=c?escudo(c,104):'<span style="font-size:80px">🏢</span>',nome=esc_(s.nome)+' · '+s.ano;
  let t0=null,trocou=false,fim=false;
@@ -1993,7 +1999,7 @@ function render(){aplicaAcento();const app=document.getElementById('app');docume
   const tile=(ic,tit,sub,on,bdg)=>`<button type="button" class="mTile" onclick="${on}"><i>${ic}</i><b>${tit}</b>${sub?`<small>${sub}</small>`:''}${bdg?`<em>${bdg}</em>`:''}</button>`;
   app.innerHTML=`<button type="button" class="mSom" onclick="togSom()" aria-label="Som dos botões">${somOn()?'🔊':'🔇'}</button>${logo}
    ${s?`<div class="mCont" onclick="entrarJogo()" role="button" tabindex="0">
-     <div class="mCtop">${cl0?`<span class="mCesc">${escudo(cl0,54)}</span>`:'<span class="mCesc" style="font-size:40px">🏢</span>'}<div style="flex:1;min-width:0"><span class="mClab">CONTINUAR</span><b class="mCnome">${esc(s.nome)}</b><span class="mCinfo">${cl0?`${esc(cl0.nome)} · ${divNome(cl0)}${meusM.length>1?` · +${meusM.length-1} clube${meusM.length>2?'s':''}`:''}`:'sem clube ainda'}</span></div><span class="mPlay">▶</span></div>
+     <div class="mCtop">${cl0?`<span class="mCesc">${escudo(cl0,54)}</span>`:'<span class="mCesc" style="font-size:40px">🏢</span>'}<div style="flex:1;min-width:0"><span class="mClab">CONTINUAR</span><b class="mCnome">${esc(s.nome)}</b><span class="mCinfo">${cl0?`${esc(cl0.nome)} · ${divNome(cl0)}${meusM.length>1?` · +${meusM.length-1} clube${meusM.length>2?'s':''}`:''}`:'sem clube ainda'}</span></div><span class="mPlay"><svg viewBox="0 0 24 24" width="24" height="24"><path class="pTri" d="M8 5 L19 12 L8 19 Z" fill="currentColor"/><rect class="pBar" x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect class="pBar" x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg></span></div>
      <div class="mCstats"><div><small>Temporada</small><b>${s.ano}</b></div><div><small>Patrimônio</small><b>${fmt(patrimonio())}</b></div><div><small>Títulos</small><b>${(s.titulos||[]).length}</b></div></div>
      ${s.falido?'<p class="sm neg" style="margin:8px 0 0">💀 Falido</p>':s.livre?'<p class="sm mut" style="margin:8px 0 0">🧪 Modo livre</p>':''}
     </div>
