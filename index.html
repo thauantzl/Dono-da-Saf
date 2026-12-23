@@ -1851,13 +1851,28 @@ function abrirMenu(){openModal(`<h2>Menu</h2><p class="sm mut">${esc(s.nome)} ·
 function reiniciar(){confirmar('Começar outro jogo? <b>O jogo atual será apagado.</b>',()=>{s=null;try{localStorage.removeItem(SAVE)}catch(e){}fecharModal();tela='novo';render()})}
 
 /* ---------- modais ---------- */
-function openModal(h){pararVivo&&pararVivo();document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('on');document.getElementById('sheet').scrollTop=0;clearTimeout(window._ivT);if(h.includes('data-vivo'))window._ivT=setTimeout(iniciarVivo,250)}
-function fecharModal(){pararVivo();document.getElementById('modal').classList.remove('on')}
+const tituloM=h=>{const m=/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(h||'');return m?m[1].replace(/<[^>]+>/g,'').trim():''};
+function openModal(h){pararVivo&&pararVivo();{const sh=document.getElementById('sheet'),mo=document.getElementById('modal');window._mStk=window._mStk||[];
+  if(mo.classList.contains('on')&&sh.innerHTML&&!sh.innerHTML.includes('data-vivo')){const ant=sh.innerHTML;if(tituloM(ant)!==tituloM(h)){window._mStk.push({h:ant,y:sh.scrollTop});if(window._mStk.length>12)window._mStk.shift()}}else if(!mo.classList.contains('on'))window._mStk=[]}
+ document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('on');document.getElementById('sheet').scrollTop=0;clearTimeout(window._ivT);if(h.includes('data-vivo'))window._ivT=setTimeout(iniciarVivo,250)}
+function fecharModal(){pararVivo();window._mStk=[];const sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';document.getElementById('modal').classList.remove('on')}
+/* volta pra janela anterior (ou fecha, se não tiver) */
+function voltarModal(){const st=window._mStk||[],sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';
+ const a=st.pop();if(!a){fecharModal();return}pararVivo();sh.innerHTML=a.h;sh.scrollTop=a.y||0}
+/* puxar a janela pra baixo: volta pra anterior ou fecha */
+(()=>{let y0=null,dy=0,ativo=false;const sh=()=>document.getElementById('sheet');
+ document.addEventListener('touchstart',e=>{const s=sh();if(!s||!s.contains(e.target)||!document.getElementById('modal').classList.contains('on'))return;
+  if(s.scrollTop>2||e.target.closest('input,select,textarea,.chips,[style*="overflow-x"]')){y0=null;return}y0=e.touches[0].clientY;dy=0;ativo=false},{passive:true});
+ document.addEventListener('touchmove',e=>{if(y0==null)return;const s=sh();dy=e.touches[0].clientY-y0;if(dy<=0||s.scrollTop>2){if(ativo){s.style.transform='';ativo=false}return}
+  if(dy>8){ativo=true;s.style.transition='none';s.style.transform=`translateY(${Math.round(dy*.9)}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
+ document.addEventListener('touchend',()=>{if(y0==null)return;const s=sh();y0=null;if(!ativo)return;ativo=false;
+  if(dy>110){s.style.transition='transform .16s ease-in';s.style.transform='translateY(100%)';setTimeout(()=>{s.style.transition='none';s.style.transform='';voltarModal()},160)}
+  else{s.style.transition='transform .18s ease-out';s.style.transform='translateY(0)';setTimeout(()=>{s.style.transition='';s.style.transform=''},200)}});})();
 /* botão voltar do celular (e do navegador): fecha a janela aberta, volta pra aba Meus, e só sai do jogo depois de avisar */
 let _guarda=false;
 function guarda(){if(_guarda)return;try{history.pushState({dsaf:1},'');_guarda=true}catch(e){}}
 addEventListener('popstate',()=>{_guarda=false;const mo=document.getElementById('modal');
- if(mo&&mo.classList.contains('on')){fecharModal();guarda();return}
+ if(mo&&mo.classList.contains('on')){voltarModal();guarda();return}
  if(s&&typeof tab!=='undefined'&&tab!=='meus'){irTab('meus');guarda();return}
  toast('Aperte voltar de novo pra sair do jogo')});
 document.addEventListener('click',()=>guarda(),true);
