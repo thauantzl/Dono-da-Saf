@@ -2102,7 +2102,7 @@ function metaDe(c){if(c.cota<51||!s.temp||s.temp.ano!==s.ano)return null;if(c.me
  const BR=c.liga==='BR',key=BR?c.div:c.liga,l=s.clubes.filter(x=>BR?x.liga==='BR'&&x.div===c.div:x.liga===c.liga),n=l.length,e=1+l.filter(x=>x.f>c.f).length;
  /* a meta sai da força do elenco: o Xº mais forte da divisão tem que terminar perto disso, com folga */
  let m,forte=e,nn=n;
- if(BR&&key==='A')m=e<=2?[4,'Terminar no G4']:e<=5?[6,'Vaga na Libertadores (top 6)']:e<=10?[12,'Vaga na Sul-Americana (top 12)']:[n-4,'Não cair'];
+ if(BR&&key==='A')m=e<=2?[4,'Terminar no G4']:e<=7?[6,'Vaga na Libertadores (top 6)']:e<=14?[12,'Vaga na Sul-Americana (top 12)']:[n-4,'Não cair'];
  else if(key==='B')m=e<=2?[4,'Subir pra Série A (top 2 ou playoff)']:e<=7?[10,'Terminar no top 10']:[n-4,'Não cair'];
  else if(key==='C')m=e<=3?[4,'Subir pra Série B']:e<=9?[8,'Chegar no quadrangular (top 8)']:[n-4,'Não cair'];
  else if(key==='E'){const u=ufDe(c),le=s.clubes.filter(x=>ufDe(x)===u);forte=1+le.filter(x=>x.f>c.f).length;nn=le.length;m=forte<=1?[1,'Ganhar o estadual']:forte<=3?[4,'Chegar na semifinal do estadual']:[8,'Boa campanha no estadual (top 8)']}
