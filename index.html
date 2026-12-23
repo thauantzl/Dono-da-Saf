@@ -813,7 +813,13 @@ function iniciarTemporada(){const jogos={};s.clubes.forEach(c=>c.premCopa=0);
  Object.keys(LIGAS).forEach(k=>{const l=s.clubes.filter(c=>c.liga===k);if(l.length<2)return;l.forEach(c=>{c.tb={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};c.posUlt=null});jogos[k]=gerarRodadas(l.map(c=>c.id).sort(()=>R()-.5))});
  s.temp={ano:s.ano,rodada:0,total:Math.max(...Object.values(jogos).map(r=>r.length)),jogos};s.temp.copas=montarCopas();s.clubes.forEach(c=>{c.premEst=0;if(c.div==='E')c.estPos=99});s.temp.est=montarEstaduais();if(!estAtual(s.temp).length)fimEstaduais(s.temp,null);meus().forEach(metaDe);meus().forEach(c=>revelarBase(c,addLog));meus().forEach(c=>{if(c.ofertaGrupo&&c.ofertaGrupo.ate<s.ano)c.ofertaGrupo=null})}
 function ordLiga(k){const l=s.clubes.filter(c=>c.liga===k&&c.tb);l.sort((a,b)=>b.tb.p-a.tb.p||b.tb.v-a.tb.v||(b.tb.gp-b.tb.gc)-(a.tb.gp-a.tb.gc)||b.tb.gp-a.tb.gp);l.forEach((c,i)=>c.posUlt=i+1);return l}
-function jogar(h,a,res,rod,k){k=k||'tb';const gh=pois(lamb(h,a,1.4)),ga=pois(lamb(a,h,1.1));
+/* fator casa: estádio cheio, torcida e viagem (média igual à antiga: casa ~1,4 x fora ~1,1) */
+const REGIAO={AC:'N',AM:'N',AP:'N',PA:'N',RO:'N',RR:'N',TO:'N',AL:'NE',BA:'NE',CE:'NE',MA:'NE',PB:'NE',PE:'NE',PI:'NE',RN:'NE',SE:'NE',DF:'CO',GO:'CO',MS:'CO',MT:'CO',ES:'SE',MG:'SE',RJ:'SE',SP:'SE',PR:'S',RS:'S',SC:'S'};
+function fatorCasa(h){if(!h||h.fake||!h.vb)return 1.12;
+ const pub=Math.min(demanda(h),capDe(h)),occ=Math.min(1,demanda(h)/Math.max(1,capDe(h)));
+ return clamp(1.12+.07*(clamp(pub/40000,.1,1.6)-.55)+.05*(occ-.75)+.09*(humor(h)-60)/40,.95,1.32)}
+function fatorViagem(h,a){if(!h||!a||h.fake||a.fake)return 1;const u1=ufDe(h),u2=ufDe(a);if(!u1||!u2||u1===u2)return 1;return REGIAO[u1]&&REGIAO[u1]===REGIAO[u2]?.98:.95}
+function jogar(h,a,res,rod,k){k=k||'tb';const gh=pois(lamb(h,a,1.25*fatorCasa(h))),ga=pois(lamb(a,h,1.1*fatorViagem(h,a)));
  const H=h[k],A=a[k];H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;
  if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}
  const sc=statsJogo(h,a,gh,ga,true);
@@ -941,7 +947,7 @@ function narrar(h,a,gh,ga){const ev=[],sc=(window._sc||{})[h.nome+'|'+a.nome];co
  if(sc)[[h,sc.hs],[a,sc.as]].forEach(([c,l])=>{if((c.cota||0)>0&&l)l.forEach(([m,x,y])=>ev.push({m,sub:1,t:`🔄 ${c.nome}: sai ${x}, entra ${y}`}))});
  for(let k=ri(1,3);k>0;k--){const c=R()<.5?h:a;ev.push({m:ri(5,88),t:pick([`🟨 Cartão amarelo pro ${c.nome}`,`🧤 Defesaça do goleiro do ${c.nome}!`,`😱 Bola na trave do ${c.nome}!`,`🚩 Gol anulado do ${c.nome}, impedimento`])})}
  ev.sort((x,y)=>x.m-y.m||(x.sub?1:0)-(y.sub?1:0));let sh=0,sa=0;return ev.map(e=>{if(e.t.startsWith('⚽')){if(e.k)sh++;else sa++;return `${e.m}' ${e.t} (${sh}x${sa})`}return `${e.m}' ${e.t}`})}
-function golsCopa(h,a){return[pois(lamb(h,a,1.35)),pois(lamb(a,h,1.15))]}
+function golsCopa(h,a){return[pois(lamb(h,a,1.2*fatorCasa(h))),pois(lamb(a,h,1.15*fatorViagem(h,a)))]}
 function resCopa(cp,h,a,gh,ga,res,rod,extra){const sc=statsJogo(h,a,gh,ga,false);if(!h.fake&&!a.fake)efeitoClassico(h,a,gh,ga,res,rod);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;[[h,gh,ga],[a,ga,gh]].forEach(([c,m,o])=>{if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${extra||''}`,gols:c===h?sc.h:sc.a,r:m>o?'✅':m<o?'❌':'➖'})})}
 function faseCopa(cp,i,res,rod){const fase=cp.fases[i];
  if(fase.startsWith('Grupos')){const md=+fase.split(' ')[1]-1;cp.fx.forEach(f=>(f[md]||[]).forEach(([hi,ai])=>{if(!hi||!ai)return;const h=ent(hi),a=ent(ai),[gh,ga]=golsCopa(h,a),H=cp.tb[hi],A=cp.tb[ai];
