@@ -1433,8 +1433,12 @@ function quadroTitulosClube(c){const tit=(s.titulos||[]).filter(x=>x.clube===c.n
 function quadroCampo(c){const dono=c.cota>=51,f=formDe(c),[k1,k2]=CORES[c.nome]||corNome(c.nome),t=titulares(c),xiL=[...t.set],sl=VAGAS(f);
  let vag;if(dono&&c.escal&&c.escal.f===f){vag=[];const rest=xiL.slice();sl.forEach((pos,k)=>{let i=rest.findIndex(x=>x.id===c.escal.ids[k]);if(i<0)i=rest.findIndex(x=>x.pos===pos);if(i<0)i=0;vag.push({pos,k,p:rest.splice(i,1)[0]})})}
  else{const rest=xiL.slice().sort((a,b)=>b.over-a.over);vag=sl.map((pos,k)=>{let i=rest.findIndex(x=>x.pos===pos);if(i<0)i=0;return {pos,k,p:rest.splice(i,1)[0]}})}
- vag=vag.filter(v=>v.p);const by=pos=>vag.filter(v=>v.pos===pos),lat=by('LAT'),def=[lat[0],...by('ZAG'),...lat.slice(1)].filter(Boolean),ord=[...def,...by('VOL'),...by('MEI'),...by('ATA')];
- const ns=f.split('-').map(Number);let q=0;const linhas=ns.map((n,i)=>{const l=ord.slice(q,i===ns.length-1?ord.length:q+n);q+=n;return l}).reverse().concat([by('GOL')]).filter(l=>l.length);
+ vag=vag.filter(v=>v.p);const by=pos=>vag.filter(v=>v.pos===pos),usd=new Set();
+ /* desenho de cada esquema, da defesa pro ataque, da esquerda pra direita */
+ const LAY={'4-4-2':[['LAT','ZAG','ZAG','LAT'],['MEI','VOL','VOL','MEI'],['ATA','ATA']],'4-3-3':[['LAT','ZAG','ZAG','LAT'],['MEI','VOL','MEI'],['ATA','ATA','ATA']],'4-2-3-1':[['LAT','ZAG','ZAG','LAT'],['VOL','VOL'],['MEI','MEI','MEI'],['ATA']],'3-5-2':[['ZAG','ZAG','ZAG'],['LAT','VOL','MEI','VOL','LAT'],['ATA','ATA']],'4-1-4-1':[['LAT','ZAG','ZAG','LAT'],['VOL'],['MEI','MEI','MEI','MEI'],['ATA']]};
+ const lin=(LAY[f]||LAY['4-4-2']).map(l=>l.map(pos=>{const v=vag.find(x=>x.pos===pos&&!usd.has(x));if(v)usd.add(v);return v}).filter(Boolean));
+ const sobra=vag.filter(v=>v.pos!=='GOL'&&!usd.has(v));if(sobra.length)lin[lin.length-1].push(...sobra);
+ const linhas=lin.reverse().concat([by('GOL')]).filter(l=>l.length);
  const sob=p=>{const w=p.nome.split(' ');return w.length>1?w[w.length-1]:p.nome};
  const dot=v=>{const p=v.p,fp=p.pos!==v.pos;return `<div onclick="${dono?`trocaTit('${c.id}',${v.k})`:`verJog('${c.id}','${p.id}')`}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;width:64px"><div style="width:38px;height:38px;border-radius:50%;background:${v.pos==='GOL'?'#f1a51c':k1};border:2px solid ${fp?'#ff5a5a':v.pos==='GOL'?'#7a4a00':k2};display:grid;place-items:center;font:800 14px/1 var(--head);color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 3px 8px rgba(0,0,0,.5)">${fp?p.over-5:p.over}</div><div style="margin-top:3px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis">${fp?'⚠️':''}${p.base?'🌱':''}${esc(sob(p))}</div></div>`};
  const L='rgba(255,255,255,.28)',banco=elenco(c).filter(p=>!t.set.has(p)).sort((a,b)=>b.over-a.over);
