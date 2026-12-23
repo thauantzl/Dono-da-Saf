@@ -1923,6 +1923,30 @@ const varsAc=c=>{const a=acentoDe(c);return a?`--ac:${a.ac};--acRGB:${a.rgb};--a
 function clubePrincipal(){if(!s)return null;const l=meus();if(!l.length)return null;const ord=c=>c.liga==='BR'?'ABCDE'.indexOf(c.div):-1;return l.slice().sort((x,y)=>ord(x)-ord(y)||y.f-x.f)[0]}
 function acSheet(c){const a=acentoDe(c),sh=document.getElementById('sheet');if(!a||!sh)return;sh.style.setProperty('--ac',a.ac);sh.style.setProperty('--acRGB',a.rgb);sh.style.setProperty('--ac2',a.ac2);sh.style.setProperty('--acTx',a.tx)}
 function aplicaAcento(){const r=document.documentElement.style,a=acentoDe(clubePrincipal());if(a){r.setProperty('--ac',a.ac);r.setProperty('--acRGB',a.rgb);r.setProperty('--ac2',a.ac2);r.setProperty('--acTx',a.tx)}else['--ac','--acRGB','--ac2','--acTx'].forEach(k=>r.removeProperty(k))}
+
+/* vinheta ao continuar: listras de TV na cor do clube + escudo com anel neon */
+function entrarJogo(){if(document.getElementById('ldV'))return;const c=clubePrincipal(),a=acentoDe(c)||{ac:'#c6ff3d',rgb:'198,255,61'};
+ const el=document.createElement('div');el.id='ldV';el.style.cssText='position:fixed;inset:0;z-index:999;overflow:hidden';document.body.appendChild(el);
+ const ez=x=>x<0?0:x>1?1:1-Math.pow(1-x,3),ezi=x=>x<0?0:x>1?1:x*x*x,N=6,T=1.8,esc=c?escudo(c,104):'<span style="font-size:80px">🏢</span>',nome=esc_(s.nome)+' · '+s.ano;
+ let t0=null,trocou=false,fim=false;
+ const acaba=()=>{if(fim)return;fim=true;if(!trocou){tela='jogo';render()}el.remove()};
+ el.addEventListener('click',acaba);
+ const quadro=ts=>{if(fim)return;if(t0==null)t0=ts;const t=(ts-t0)/1000;
+  let h='';for(let i=0;i<N;i++){const d=i*.05,tx=t<1.35?-110+110*ez((t-d)/.4):110*ezi((t-1.35-d)/.4),col=i%2?a.ac:'#0b0c0e';
+   h+=`<div style="position:absolute;left:-20%;top:${i*(100/N)-.5}%;height:${100/N+1}%;width:140%;background:${col};transform:translateX(${tx}%) skewX(-18deg);${i%2?`box-shadow:0 0 34px rgba(${a.rgb},.55)`:''}"></div>`}
+  const dim=t>.4&&t<1.4?ez((t-.4)/.25)*(1-ez((t-1.25)/.12)):0;h+=`<div style="position:absolute;inset:0;background:rgba(5,5,6,${.82*dim})"></div>`;
+  const p=ez((t-.45)/.85),sc=.6+.4*ez((t-.4)/.35)+(t>1.25?.12*ez((t-1.25)/.2):0),op=t<1.3?ez((t-.4)/.2):1-ez((t-1.3)/.15);
+  h+=`<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:${op}">
+   <div style="position:relative;width:190px;height:190px;display:grid;place-items:center;transform:scale(${sc})">
+    <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(${a.ac} ${p*100}%,rgba(255,255,255,.08) 0);-webkit-mask:radial-gradient(circle,transparent 84px,#000 85px);mask:radial-gradient(circle,transparent 84px,#000 85px);filter:drop-shadow(0 0 ${10+20*p}px rgba(${a.rgb},.8))"></div>
+    <div style="position:relative;filter:drop-shadow(0 0 ${8+14*p}px rgba(${a.rgb},.7))">${esc}</div></div>
+   <b style="margin-top:26px;font:800 28px/1 var(--head);letter-spacing:.08em;color:#fff;text-transform:uppercase;text-shadow:0 0 14px rgba(${a.rgb},.8);opacity:${ez((t-.6)/.25)}">${nome}</b>
+   <span style="margin-top:8px;font-size:14px;color:#c9cbd0;opacity:${ez((t-.75)/.25)}">entrando no estádio…</span></div>`;
+  el.innerHTML=h;
+  if(t>.45&&!trocou){trocou=true;tela='jogo';render();scrollTo(0,0)}
+  if(t>=T)acaba();else requestAnimationFrame(quadro)};
+ requestAnimationFrame(quadro)}
+const esc_=x=>esc(x);
 function render(){aplicaAcento();const app=document.getElementById('app');document.getElementById('bottom').style.display=s?'block':'none';
  if(s){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,b=document.getElementById('btnAno');b.innerHTML=T?(()=>{const f=proxFim(T),n=f-T.rodada,sm=x=>`<small style="display:block;font-size:12px;font-weight:600">${x}</small>`;
   {const le=estAtual(T);if(le.length){const p=le[0].passo,meu=le.filter(e=>p===0||e.ids.length&&(p===1?e.semis:e.fin||[]).some(id=>cl(id).cota>0));return p===0?`🏆 ESTADUAIS · JANEIRO ${sm(`${le.map(e=>UFN[e.uf]).join(', ')} · 1ª fase, rodadas ${le.map(e=>{const[a,b]=blEst(e,e.bl||0);return rdEst(e)+1+'–'+b}).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')}`)}`:`⚔️ ${p===1?'SEMIFINAIS':'FINAIS'} DOS ESTADUAIS ${sm(meu.length?`${meu.map(e=>UFN[e.uf]).join(', ')} · com seu clube`:'seus clubes já caíram · fecha os estaduais')}`}}
@@ -1961,7 +1985,7 @@ function render(){aplicaAcento();const app=document.getElementById('app');docume
   const meusM=s?meus():[],cl0=meusM.sort((a,b)=>(b.div<a.div)-(b.div>a.div))[0],nSl=slotsLista().length;
   const tile=(ic,tit,sub,on,bdg)=>`<button type="button" class="mTile" onclick="${on}"><i>${ic}</i><b>${tit}</b>${sub?`<small>${sub}</small>`:''}${bdg?`<em>${bdg}</em>`:''}</button>`;
   app.innerHTML=`<button type="button" class="mSom" onclick="togSom()" aria-label="Som dos botões">${somOn()?'🔊':'🔇'}</button>${logo}
-   ${s?`<div class="mCont" onclick="tela='jogo';render()" role="button" tabindex="0">
+   ${s?`<div class="mCont" onclick="entrarJogo()" role="button" tabindex="0">
      <div class="mCtop">${cl0?`<span class="mCesc">${escudo(cl0,54)}</span>`:'<span class="mCesc" style="font-size:40px">🏢</span>'}<div style="flex:1;min-width:0"><span class="mClab">CONTINUAR</span><b class="mCnome">${esc(s.nome)}</b><span class="mCinfo">${cl0?`${esc(cl0.nome)} · ${divNome(cl0)}${meusM.length>1?` · +${meusM.length-1} clube${meusM.length>2?'s':''}`:''}`:'sem clube ainda'}</span></div><span class="mPlay">▶</span></div>
      <div class="mCstats"><div><small>Temporada</small><b>${s.ano}</b></div><div><small>Patrimônio</small><b>${fmt(patrimonio())}</b></div><div><small>Títulos</small><b>${(s.titulos||[]).length}</b></div></div>
      ${s.falido?'<p class="sm neg" style="margin:8px 0 0">💀 Falido</p>':s.livre?'<p class="sm mut" style="margin:8px 0 0">🧪 Modo livre</p>':''}
