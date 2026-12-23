@@ -1938,7 +1938,23 @@ function acSheet(c){const a=acentoDe(c),sh=document.getElementById('sheet');if(!
 function aplicaAcento(){const r=document.documentElement.style,a=acentoDe(clubePrincipal());if(a){r.setProperty('--ac',a.ac);r.setProperty('--acRGB',a.rgb);r.setProperty('--ac2',a.ac2);r.setProperty('--acTx',a.tx)}else['--ac','--acRGB','--ac2','--acTx'].forEach(k=>r.removeProperty(k))}
 
 /* vinheta ao continuar: listras de TV na cor do clube + escudo com anel neon */
+/* som do botão play: clique, vento das listras, apito de juiz e vento de saída */
+function somPlay(){if(!somOn())return;const ag=Date.now();if(ag-(window._spT||0)<1500)return;window._spT=ag;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();
+ const T=AC.currentTime+.02,sr=AC.sampleRate,nb=AC.createBuffer(1,sr,sr),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const saida=AC.createGain();saida.gain.value=1;saida.connect(AC.destination);
+ const tic=at=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=1800;g.gain.setValueAtTime(.08,at);g.gain.exponentialRampToValueAtTime(.0001,at+.05);o.connect(g);g.connect(saida);o.start(at);o.stop(at+.06)};
+ const vento=(at,dur,vol)=>{const s=AC.createBufferSource();s.buffer=nb;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=.8;
+  f.frequency.setValueAtTime(350,at);f.frequency.exponentialRampToValueAtTime(2400,at+dur*.55);f.frequency.exponentialRampToValueAtTime(450,at+dur);
+  const g=AC.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+dur*.45);g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+  s.connect(f);f.connect(g);g.connect(saida);s.start(at);s.stop(at+dur+.02)};
+ const apito=(at,dur)=>{const o=AC.createOscillator(),vib=AC.createOscillator(),vg=AC.createGain(),g=AC.createGain(),tr=AC.createOscillator(),tg=AC.createGain();
+  o.type='sine';o.frequency.value=2900;vib.frequency.value=55;vg.gain.value=170;vib.connect(vg);vg.connect(o.frequency);
+  tr.type='square';tr.frequency.value=28;tg.gain.value=.025;tr.connect(tg);tg.connect(g.gain);
+  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.09,at+.015);g.gain.setValueAtTime(.09,at+dur*.55);g.gain.exponentialRampToValueAtTime(.0001,at+dur);
+  o.connect(g);g.connect(saida);[o,vib,tr].forEach(x=>{x.start(at);x.stop(at+dur+.02)})};
+ tic(T);vento(T+.33,.55,.35);apito(T+.82,.42);vento(T+1.66,.5,.28)}catch(e){}}
 function entrarJogo(){if(document.getElementById('ldV'))return;
+ if(!window._ondaOk)somPlay();
  {const b=document.querySelector('.mPlay');if(b&&!window._ondaOk){const r=b.getBoundingClientRect();for(let k=0;k<2;k++){const o=document.createElement('div');o.className='mOnda';o.style.left=(r.left+r.width/2)+'px';o.style.top=(r.top+r.height/2)+'px';o.style.animationDelay=(k*.12)+'s';document.body.appendChild(o);setTimeout(()=>o.remove(),800)}
   b.classList.add('toca');b.style.transform='scale(.9)';setTimeout(()=>{b.style.transform='scale(1.08)'},120);try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}window._ondaOk=1;setTimeout(()=>{entrarJogo();window._ondaOk=0},330);return}}const c=clubePrincipal(),a=acentoDe(c)||{ac:'#c6ff3d',rgb:'198,255,61'};
  const el=document.createElement('div');el.id='ldV';el.style.cssText='position:fixed;inset:0;z-index:999;overflow:hidden';document.body.appendChild(el);
