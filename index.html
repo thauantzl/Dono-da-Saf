@@ -2102,7 +2102,7 @@ function metaDe(c){if(c.cota<51||!s.temp||s.temp.ano!==s.ano)return null;if(c.me
  const BR=c.liga==='BR',key=BR?c.div:c.liga,l=s.clubes.filter(x=>BR?x.liga==='BR'&&x.div===c.div:x.liga===c.liga),n=l.length,e=1+l.filter(x=>x.f>c.f).length;
  /* a meta sai da força do elenco: o Xº mais forte da divisão tem que terminar perto disso, com folga */
  let m,forte=e,nn=n;
- if(BR&&key==='A')m=e<=2?[4,'Terminar no G4']:e<=7?[6,'Vaga na Libertadores (top 6)']:e<=14?[12,'Vaga na Sul-Americana (top 12)']:[n-4,'Não cair'];
+ if(BR&&key==='A')m=e<=2?[1,'Ser campeão brasileiro']:e<=7?[6,'Vaga na Libertadores (top 6)']:e<=14?[12,'Vaga na Sul-Americana (top 12)']:[n-4,'Não cair'];
  else if(key==='B')m=e<=2?[4,'Subir pra Série A (top 2 ou playoff)']:e<=7?[10,'Terminar no top 10']:[n-4,'Não cair'];
  else if(key==='C')m=e<=3?[4,'Subir pra Série B']:e<=9?[8,'Chegar no quadrangular (top 8)']:[n-4,'Não cair'];
  else if(key==='E'){const u=ufDe(c),le=s.clubes.filter(x=>ufDe(x)===u);forte=1+le.filter(x=>x.f>c.f).length;nn=le.length;m=forte<=1?[1,'Ganhar o estadual']:forte<=3?[4,'Chegar na semifinal do estadual']:[8,'Boa campanha no estadual (top 8)']}
@@ -2117,7 +2117,7 @@ function metaStatus(c){const m=metaDe(c);if(!m)return null;const T=s.temp,mm=T.c
  if(m.key==='C'&&m.alvo===4){if(T.jogos.QA&&s.quad&&s.quad.ano===s.ano){const gq=['A','B'].map(k=>s.quad[k]).find(g=>g&&g.includes(c.id));if(!gq)return 'nao';const o=gq.map(cl).sort((a,b)=>b.tq.p-a.tq.p||(b.tq.gp-b.tq.gc)-(a.tq.gp-a.tq.gc));return o.indexOf(c)<2?'ok':'meio'}
   return c.posUlt&&c.posUlt<=8?'meio':'nao'}
  if(m.key==='B'&&m.alvo===4){const pb=T.copas&&T.copas.pb;if(pb&&pb.hist.length)return c.posUlt<=2||pb.vivos.includes(c.id)?'ok':'nao';return c.posUlt&&c.posUlt<=2?'ok':c.posUlt&&c.posUlt<=6?'meio':'nao'}
- return c.posUlt&&c.posUlt<=m.alvo?'ok':'nao'}
+ return c.posUlt&&c.posUlt<=m.alvo?'ok':m.alvo===1&&c.posUlt&&c.posUlt<=4?'meio':'nao'}
 function metaTxt(c){const m=metaDe(c);if(!m)return '';const st=metaStatus(c);
  return `<p class="sm" style="margin:6px 0 0">🎯 <b>${esc(c.nome)}</b> · meta: ${esc(m.desc)}${m.forte?` <span class="mut">(elenco é o ${m.forte}º mais forte ${m.key==='E'?'do estado':'da divisão'})</span>`:''} · torcida ${humorTxt(c)} · ${c.posUlt&&m.key!=='D'&&m.key!=='E'?`hoje ${c.posUlt}º · `:''}${st==='zero'?'<span class="mut">⏳ a temporada vai começar</span>':st==='ok'?'<b class="pos">✅ batendo a meta</b>':st==='meio'?'<b style="color:#eab308">🟡 no caminho</b>':'<b class="neg">❌ fora da meta</b>'}</p>`}
 const metasDe=f=>meus().filter(f).map(metaTxt).join('');
