@@ -496,7 +496,7 @@ function simularAno(evMsg){
  movimentaGrupos(log);
  s.fin.push({ano:s.ano,res:rep.total,pat:patrimonio()});
  /* empréstimos do grupo: juros do ano e vencimento */
- processaEmprestimos(log);inaugurarArenas(log);fimContratos(log);
+ processaEmprestimos(log);inaugurarArenas(log);fimVIP(log);fimContratos(log);
  /* empresa com caixa negativo 3 temporadas seguidas vai à falência e perde tudo */
  if(s.dinheiro<0){s.negSeq=(s.negSeq||0)+1;
   if(s.negSeq===1)log(`⚠️ ${s.nome} terminou a temporada com caixa negativo (${fmt(s.dinheiro)}). Com 3 temporadas seguidas assim, a empresa vai à falência.`);
@@ -597,15 +597,20 @@ const vipAtivo=c=>c.vip&&c.vip.pct>0&&(!c.vip.ate||s.ano<=c.vip.ate)?c.vip:null;
 const bilhBase=c=>receitaBase(c)*.23*humorF(c)*(1+.15*(c.est||0))*fatCap(c);
 const vipOcup=c=>clamp(.45+humor(c)/200+(c.f-60)*.01,.35,1);
 const vipTemp=c=>Math.round(bilhBase(c)*(c.vip?c.vip.pct:0)*5*vipOcup(c));
-const vipAntecip=(c,pct)=>Math.round(bilhBase(c)*pct*5*.75*10*.7/1e5)*1e5;
-function quadroVIP(c){if(!(c.cota>=51)||(c.est||0)<3)return '';const v=vipAtivo(c);
- if(v&&v.modo==='ant')return `<p class="sm" style="margin:10px 0 0">💺 <b>Cadeiras VIP:</b> ${Math.round(v.pct*100)}% da arena vendidos antecipado até ${v.ate}. Esses lugares não rendem bilheteria até lá.</p>`;
+const VIP_ANOS={3:.9,5:.82,10:.75};
+const vipAntecip=(c,pct,anos)=>Math.round(bilhBase(c)*pct*5*vipOcup(c)*anos*VIP_ANOS[anos]/1e5)*1e5;
+const vipMuda=()=>{const T=s.temp&&s.temp.ano===s.ano?s.temp:null;return !T||!T.rodada};
+function fimVIP(log){meus().forEach(c=>{if(c.vip&&c.vip.modo==='ant'&&c.vip.ate<=s.ano){log(`💺 ${c.nome}: acabou o contrato das cadeiras VIP vendidas antecipado. Na pré-temporada você escolhe de novo (por temporada ou outro contrato).`);c.vip=null}})}
+function quadroVIP(c){if(!(c.cota>=51)||(c.est||0)<3)return '';const v=vipAtivo(c),pode=vipMuda();
+ if(v&&v.modo==='ant'){const f=v.ate-s.ano+1;return `<div style="margin-top:12px"><b class="sm">💺 Cadeiras VIP e camarotes</b><p class="sm" style="margin:4px 0 0">${Math.round(v.pct*100)}% da arena vendidos antecipado até o fim de <b>${v.ate}</b> (${f===1?'última temporada':`faltam ${f} temporadas`}). Esses lugares não rendem bilheteria até lá. Quando o contrato acabar, você escolhe de novo.</p></div>`}
  const ops=[.05,.1,.15];
  return `<div style="margin-top:12px"><b class="sm">💺 Cadeiras VIP e camarotes</b><p class="sm mut" style="margin:2px 0 4px">Cada lugar VIP vale uns 5 ingressos comuns, mas só enche com time forte e torcida feliz (ocupação hoje ~${Math.round(vipOcup(c)*100)}%).${v?` Hoje: <b>${Math.round(v.pct*100)}% VIP</b>, ~${fmt(vipTemp(c))} por temporada.`:''}</p>
- <p class="sm" style="margin:6px 0 2px">Vender por temporada (renda todo ano):</p><div class="chips">${[0,...ops].map(x=>`<button type="button" class="chip ${(v?v.pct:0)===x?'on':''}" onclick="setVIP('${c.id}',${x})">${x?Math.round(x*100)+'%':'Nada'}</button>`).join('')}</div>
- <p class="sm" style="margin:8px 0 2px">Ou vender 10 anos antecipado (o dinheiro entra na receita do clube desta temporada):</p><div class="chips">${ops.map(x=>`<button type="button" class="chip" onclick="vipAnt('${c.id}',${x})">${Math.round(x*100)}% · ${fmt(vipAntecip(c,x))}</button>`).join('')}</div></div>`}
-function setVIP(cid,x){const c=cl(cid);if(!c||c.cota<51)return;c.vip=x?{pct:x,modo:'temp'}:null;save();render();toast(x?`💺 ${Math.round(x*100)}% da arena virou VIP: ~${fmt(vipTemp(c))} por temporada.`:'Sem cadeiras VIP.')}
-function vipAnt(cid,x){const c=cl(cid),v=vipAntecip(c,x);confirmar(`Vender <b>${Math.round(x*100)}% da arena</b> como cadeiras VIP e camarotes por <b>10 anos</b>, recebendo <b>${fmt(v)}</b>?<br><span class="sm">O valor entra na receita do clube desta temporada. Até ${s.ano+9} esses lugares não rendem bilheteria nem VIP.</span>`,()=>{c.vip={pct:x,modo:'ant',ate:s.ano+9};c.vipVenda=(c.vipVenda||0)+v;fecharModal();feito(`💺 ${c.nome} vendeu as cadeiras VIP de 10 anos por ${fmt(v)}.`)})}
+ ${pode?'':`<p class="sm" style="margin:4px 0;color:#f5c542">🔒 A venda vale pela temporada inteira. Dá pra mudar na próxima pré-temporada, antes do Brasileirão começar.</p>`}
+ <p class="sm" style="margin:6px 0 2px"><b>Por temporada</b> (renda todo ano, renova sozinho até você mudar):</p><div class="chips">${[0,...ops].map(x=>`<button type="button" class="chip ${(v?v.pct:0)===x?'on':''}" ${pode?'':'disabled'} onclick="setVIP('${c.id}',${x})">${x?Math.round(x*100)+'%':'Nada'}</button>`).join('')}</div>
+ <p class="sm" style="margin:10px 0 2px"><b>Contrato antecipado</b> (o dinheiro entra agora; quanto mais anos, maior o desconto):</p>
+ ${[3,5,10].map(a=>`<p class="sm mut" style="margin:6px 0 2px">${a} anos · desconto de ${Math.round((1-VIP_ANOS[a])*100)}%</p><div class="chips">${ops.map(x=>`<button type="button" class="chip" ${pode?'':'disabled'} onclick="vipAnt('${c.id}',${x},${a})">${Math.round(x*100)}% · ${fmt(vipAntecip(c,x,a))}</button>`).join('')}</div>`).join('')}</div>`}
+function setVIP(cid,x){const c=cl(cid);if(!c||c.cota<51)return;if(!vipMuda())return toast('A venda das cadeiras VIP só muda na pré-temporada.');c.vip=x?{pct:x,modo:'temp'}:null;save();render();toast(x?`💺 ${Math.round(x*100)}% da arena virou VIP: ~${fmt(vipTemp(c))} por temporada.`:'Sem cadeiras VIP.')}
+function vipAnt(cid,x,anos){const c=cl(cid);if(!vipMuda())return toast('A venda das cadeiras VIP só muda na pré-temporada.');const v=vipAntecip(c,x,anos),ate=s.ano+anos-1;confirmar(`Vender <b>${Math.round(x*100)}% da arena</b> como cadeiras VIP e camarotes por <b>${anos} anos</b> (até o fim de ${ate}), recebendo <b>${fmt(v)}</b>?<br><span class="sm">O valor entra na receita do clube desta temporada. Até ${ate} esses lugares não rendem bilheteria nem VIP, e o contrato não pode ser desfeito.</span>`,()=>{c.vip={pct:x,modo:'ant',ate};c.vipVenda=(c.vipVenda||0)+v;fecharModal();feito(`💺 ${c.nome} vendeu ${Math.round(x*100)}% da arena em cadeiras VIP por ${anos} anos: ${fmt(v)}.`)})}
 const custoLugar=c=>c.liga==='BR'?9000:15000,custoAmpl=c=>c.liga==='BR'?(c.div<=2?3000:2000):5000;
 function ampliar(cid,n,modo){const c=cl(cid);if(!c||c.cota<51)return;const x=n*custoAmpl(c);
  if(modo==='eu'){if(s.dinheiro<x)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=x;c.investido=(c.investido||0)+x}else c.obrasAno=(c.obrasAno||0)+x;
