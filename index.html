@@ -1015,7 +1015,9 @@ function proxPartida(T){const meu=id=>{if(!id)return false;const c=ent(id);retur
   Object.values(T.copas||{}).forEach(cp=>{const i=cp.datas.indexOf(r);if(i<0||cp.camp)return;const f=cp.fases[i];if(f.startsWith('Grupos'))cp.fx.forEach(x=>(x[+f.split(' ')[1]-1]||[]).forEach(([h,a])=>par(h,a,cp.nome)));else for(let k=0;k+1<cp.vivos.length;k+=2)par(cp.vivos[k],cp.vivos[k+1],`${f} · ${cp.nome}`)})}
  return out}
 function botoesSeguir(){const T=s.temp,fecha='<button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button>';if(!T||!cotas().length||(!estAtual(T).length&&acabouPraMim(T)))return `<div class="btns">${fecha}</div>`;
- const p=proxPartida(T)[0];return `<div class="btns" style="flex-direction:column"><button type="button" class="btn gold" style="width:100%" onclick="passarAno(1)">▶️ Próxima partida${p?`<small style="display:block;font-weight:600">${esc(p.h)} x ${esc(p.a)}</small>`:''}</button><div style="display:flex;gap:8px;width:100%"><button type="button" class="btn sec" style="flex:1" onclick="passarAno()">⏭️ Pular mês</button>${fecha}</div></div>`}
+ const p=proxPartida(T)[0];return `<div class="btns" style="flex-direction:column"><button type="button" class="btn gold" style="width:100%" onclick="passarAno(1)">▶️ Assistir próxima partida${p?`<small style="display:block;font-weight:600">${esc(p.h)} x ${esc(p.a)}</small>`:''}</button><div style="display:flex;gap:8px;width:100%"><button type="button" class="btn sec" style="flex:1" onclick="simRapido()">⚡ Simular partida</button><button type="button" class="btn sec" style="flex:1" onclick="passarAno()">⏭️ Pular mês</button></div><div style="display:flex;gap:8px;width:100%">${fecha}</div></div>`}
+/* joga só a próxima partida, sem o campo ao vivo: mostra o resultado direto */
+function simRapido(){window._rapido=1;try{passarAno(1)}finally{window._rapido=0}}
 function jogarBloco(umJogo){const T=s.temp;if(estAtual(T).length){jogarEst(umJogo);return}const logAntes=T.mLog!=null?Math.min(T.mLog,s.log.length):s.log.length;s.clubes.forEach(c=>{if(c.tb)c.posAnt=c.posUlt});const ini=T.rodada,res=[];let fim=umJogo?T.total:proxFim(T);porJogo=!!umJogo;
  meus().forEach(c=>{if(c.elenco)syncF(c)});s.clubes.forEach(c=>c.f=clamp(c.f,45,97));
  try{for(let r=ini;r<(umJogo?T.total:fim);r++){Object.entries(T.jogos).forEach(([lg,rs])=>(rs[r]||[]).forEach(([h,a])=>{if(h&&a)jogar(cl(h),cl(a),res,r+1,lg[0]==='Q'?'tq':'tb')}));
@@ -1237,7 +1239,7 @@ const lerLance=e=>{const m=e.match(/^(\d+)' (.*)$/);return{m:m?+m[1]:45,t:m?m[2]
 function ladoLance(t,j){const c=t.replace(/^.*?(?:\bdo goleiro do|\bGOL do|\bpro|\bdo) /,'');const bate=n=>c.startsWith(n)&&!/[\wÀ-ú-]/.test(c[n.length]||'')&&(c[n.length]!==' '||c[n.length+1]==='(');return bate(j.h)?0:bate(j.a)?1:c.startsWith(j.h)&&j.h.length>=j.a.length?0:1}
 /* ---------- jogo ao vivo: um jogo por vez na mesa ---------- */
 function estVivo(c){if(!c||!c.id)return '';const k=(c.cota||0)>=51?estiloDe(c):c.tec&&typeof estiloTec==='function'?estiloTec(c.tec):'equil';return (ESTILOS[k]||ESTILOS.equil).nome}
-function blocoVivo(res){window._vivos=res.filter(x=>x.vivo).map(x=>x.vivo);
+function blocoVivo(res){window._vivos=window._rapido?[]:res.filter(x=>x.vivo).map(x=>x.vivo);
  return window._vivos.map((x,vi)=>`<div class="card vivo" data-vivo="${vi}"><div class="vtit">🔴 AO VIVO · ${esc(x.titulo)}</div><div class="vbody"></div></div>`).join('')}
 function clPorNome(n){return s.clubes.find(c=>c.nome===n)||{nome:n}}
 let mesaAtual=null;
