@@ -257,6 +257,11 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .perfil small{font-size:12px}
 
 /* ============ TEMA NEON NA COR DO CLUBE ============ */
+@keyframes mPulso{0%,100%{box-shadow:0 0 16px rgba(var(--acRGB),.45),0 0 0 0 rgba(var(--acRGB),.55)}50%{box-shadow:0 0 26px rgba(var(--acRGB),.7),0 0 0 10px rgba(var(--acRGB),0)}}
+.mPlay{animation:mPulso 1.8s ease-in-out infinite;transition:transform .12s}
+.mCont:active .mPlay{transform:scale(.88)}
+@keyframes mOnda{from{transform:translate(-50%,-50%) scale(.3);opacity:.9}to{transform:translate(-50%,-50%) scale(5);opacity:0}}
+.mOnda{position:fixed;z-index:1000;width:60px;height:60px;border-radius:50%;border:3px solid var(--ac);box-shadow:0 0 24px var(--ac),inset 0 0 18px rgba(var(--acRGB),.6);pointer-events:none;animation:mOnda .5s ease-out forwards}
 :root{--ac:#c6ff3d;--acRGB:198,255,61;--ac2:#e4ff9a;--acTx:#050506;--gold:var(--ac);--bg:#050506;--card:#0f1011;--card2:#151618;--line:#26282b}
 body{background:#050506!important}
 .card,.mTile,.sheet{background:#0f1011!important;border-color:#26282b!important}
@@ -1925,7 +1930,9 @@ function acSheet(c){const a=acentoDe(c),sh=document.getElementById('sheet');if(!
 function aplicaAcento(){const r=document.documentElement.style,a=acentoDe(clubePrincipal());if(a){r.setProperty('--ac',a.ac);r.setProperty('--acRGB',a.rgb);r.setProperty('--ac2',a.ac2);r.setProperty('--acTx',a.tx)}else['--ac','--acRGB','--ac2','--acTx'].forEach(k=>r.removeProperty(k))}
 
 /* vinheta ao continuar: listras de TV na cor do clube + escudo com anel neon */
-function entrarJogo(){if(document.getElementById('ldV'))return;const c=clubePrincipal(),a=acentoDe(c)||{ac:'#c6ff3d',rgb:'198,255,61'};
+function entrarJogo(){if(document.getElementById('ldV'))return;
+ {const b=document.querySelector('.mPlay');if(b&&!window._ondaOk){const r=b.getBoundingClientRect();for(let k=0;k<2;k++){const o=document.createElement('div');o.className='mOnda';o.style.left=(r.left+r.width/2)+'px';o.style.top=(r.top+r.height/2)+'px';o.style.animationDelay=(k*.12)+'s';document.body.appendChild(o);setTimeout(()=>o.remove(),800)}
+  b.style.transform='scale(.85)';try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}window._ondaOk=1;setTimeout(()=>{entrarJogo();window._ondaOk=0},230);return}}const c=clubePrincipal(),a=acentoDe(c)||{ac:'#c6ff3d',rgb:'198,255,61'};
  const el=document.createElement('div');el.id='ldV';el.style.cssText='position:fixed;inset:0;z-index:999;overflow:hidden';document.body.appendChild(el);
  const ez=x=>x<0?0:x>1?1:1-Math.pow(1-x,3),ezi=x=>x<0?0:x>1?1:x*x*x,N=6,T=1.8,esc=c?escudo(c,104):'<span style="font-size:80px">🏢</span>',nome=esc_(s.nome)+' · '+s.ano;
  let t0=null,trocou=false,fim=false;
