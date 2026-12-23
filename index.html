@@ -2098,19 +2098,17 @@ function mudaHumor(c,d,motivo){const a=humor(c);c.humor=clamp(a+d,0,100);
  if(a>=35&&c.humor<35)addLog(`😠 Torcida do ${c.nome} começou a pressionar${motivo?` (${motivo})`:''}: protestos no estádio e menos sócios.`);
  if(a>=20&&c.humor<20)addLog(`🔥 Torcida do ${c.nome} em protesto: "Fora, ${s.nome}!" Bilheteria e sócio-torcedor despencam.`);
  if(a<55&&c.humor>=55)addLog(`🙂 Torcida do ${c.nome} voltou a confiar no projeto.`)}
-function metaDe(c){if(c.cota<51||!s.temp||s.temp.ano!==s.ano)return null;if(c.meta&&c.meta.ano===s.ano)return c.meta;
+function metaDe(c){if(c.cota<51||!s.temp||s.temp.ano!==s.ano)return null;if(c.meta&&c.meta.ano===s.ano&&(c.meta.forte||s.temp.rodada))return c.meta;
  const BR=c.liga==='BR',key=BR?c.div:c.liga,l=s.clubes.filter(x=>BR?x.liga==='BR'&&x.div===c.div:x.liga===c.liga),n=l.length,e=1+l.filter(x=>x.f>c.f).length;
- /* degraus da meta, do mais fácil pro mais difícil; o degrau sai da força do elenco na divisão */
- let T,k;if(BR&&key==='A'){T=[[n-4,'Não cair'],[12,'Vaga na Sul-Americana (top 12)'],[6,'Vaga na Libertadores (top 6)'],[4,'Terminar no G4']];k=e<=3?3:e<=7?2:e<=12?1:0}
- else if(key==='B'){T=[[n-4,'Não cair'],[10,'Terminar no top 10'],[4,'Subir pra Série A (top 2 ou playoff)']];k=e<=5?2:e<=11?1:0}
- else if(key==='C'){T=[[n-4,'Não cair'],[8,'Chegar no quadrangular (top 8)'],[4,'Subir pra Série B']];k=e<=8?2:e<=14?1:0}
- else if(key==='E'){const u=ufDe(c),e2=1+s.clubes.filter(x=>ufDe(x)===u&&x.f>c.f).length;T=[[8,'Boa campanha no estadual (top 8)'],[4,'Chegar na semifinal do estadual'],[1,'Ganhar o estadual']];k=e2<=1?2:e2<=5?1:0}
- else if(key==='D'){T=[[16,'Passar da fase de grupos'],[4,'Subir pra Série C (chegar na semifinal)']];k=e<=10?1:0}
- else{T=[[n-3,'Não cair'],[10,'Terminar no top 10'],[4,key==='Arábia'?'Terminar no top 4':'Vaga na Champions (top 4)'],[2,'Brigar pelo título (top 2)']];k=e<=2?3:e<=6?2:e<=12?1:0}
- /* a diretoria sobe a meta no máximo um degrau por ano, e só se a meta anterior foi batida; recém-promovido começa no máximo no 2º degrau */
- const ant=c.meta&&c.meta.ano===s.ano-1?c.meta:null;
- if(ant&&ant.key===key&&ant.k!=null)k=Math.min(k,ant.ok===false?ant.k:ant.k+1);else if(ant&&ant.key!==key&&BR&&key<ant.key)k=Math.min(k,1);
- const m=T[k];c.meta={ano:s.ano,key,k,alvo:m[0],desc:m[1]};return c.meta}
+ /* a meta sai da força do elenco: o Xº mais forte da divisão tem que terminar perto disso, com folga */
+ let m,forte=e,nn=n;
+ if(BR&&key==='A')m=e<=2?[4,'Terminar no G4']:e<=5?[6,'Vaga na Libertadores (top 6)']:e<=10?[12,'Vaga na Sul-Americana (top 12)']:[n-4,'Não cair'];
+ else if(key==='B')m=e<=2?[4,'Subir pra Série A (top 2 ou playoff)']:e<=7?[10,'Terminar no top 10']:[n-4,'Não cair'];
+ else if(key==='C')m=e<=3?[4,'Subir pra Série B']:e<=9?[8,'Chegar no quadrangular (top 8)']:[n-4,'Não cair'];
+ else if(key==='E'){const u=ufDe(c),le=s.clubes.filter(x=>ufDe(x)===u);forte=1+le.filter(x=>x.f>c.f).length;nn=le.length;m=forte<=1?[1,'Ganhar o estadual']:forte<=3?[4,'Chegar na semifinal do estadual']:[8,'Boa campanha no estadual (top 8)']}
+ else if(key==='D')m=e<=10?[4,'Subir pra Série C (chegar na semifinal)']:[16,'Passar da fase de grupos'];
+ else m=e<=2?[2,'Brigar pelo título (top 2)']:e<=5?[4,key==='Arábia'?'Terminar no top 4':'Vaga na Champions (top 4)']:e<=10?[10,'Terminar no top 10']:[n-3,'Não cair'];
+ c.meta={ano:s.ano,key,alvo:m[0],desc:m[1],forte,n:nn};return c.meta}
 function metaStatus(c){const m=metaDe(c);if(!m)return null;const T=s.temp,mm=T.copas&&T.copas.d;
  if(m.key==='E'){const e=T.est&&T.est[ufDe(c)];if(!e||e.passo===0)return 'zero';if(T.estFim)return (c.estPos||99)<=m.alvo?'ok':'nao';const vivo=(e.passo===1?e.semis:e.fin||[]).includes(c.id);return m.alvo>=4?(e.semis.includes(c.id)?'ok':'nao'):vivo?'meio':'nao'}
  if(!T.rodada)return 'zero';
@@ -2121,7 +2119,7 @@ function metaStatus(c){const m=metaDe(c);if(!m)return null;const T=s.temp,mm=T.c
  if(m.key==='B'&&m.alvo===4){const pb=T.copas&&T.copas.pb;if(pb&&pb.hist.length)return c.posUlt<=2||pb.vivos.includes(c.id)?'ok':'nao';return c.posUlt&&c.posUlt<=2?'ok':c.posUlt&&c.posUlt<=6?'meio':'nao'}
  return c.posUlt&&c.posUlt<=m.alvo?'ok':'nao'}
 function metaTxt(c){const m=metaDe(c);if(!m)return '';const st=metaStatus(c);
- return `<p class="sm" style="margin:6px 0 0">🎯 <b>${esc(c.nome)}</b> · meta: ${esc(m.desc)} · torcida ${humorTxt(c)} · ${c.posUlt&&m.key!=='D'&&m.key!=='E'?`hoje ${c.posUlt}º · `:''}${st==='zero'?'<span class="mut">⏳ a temporada vai começar</span>':st==='ok'?'<b class="pos">✅ batendo a meta</b>':st==='meio'?'<b style="color:#eab308">🟡 no caminho</b>':'<b class="neg">❌ fora da meta</b>'}</p>`}
+ return `<p class="sm" style="margin:6px 0 0">🎯 <b>${esc(c.nome)}</b> · meta: ${esc(m.desc)}${m.forte?` <span class="mut">(elenco é o ${m.forte}º mais forte ${m.key==='E'?'do estado':'da divisão'})</span>`:''} · torcida ${humorTxt(c)} · ${c.posUlt&&m.key!=='D'&&m.key!=='E'?`hoje ${c.posUlt}º · `:''}${st==='zero'?'<span class="mut">⏳ a temporada vai começar</span>':st==='ok'?'<b class="pos">✅ batendo a meta</b>':st==='meio'?'<b style="color:#eab308">🟡 no caminho</b>':'<b class="neg">❌ fora da meta</b>'}</p>`}
 const metasDe=f=>meus().filter(f).map(metaTxt).join('');
 let verStats=false;
 const togStats=()=>`<div class="chips" style="margin-top:6px"><button type="button" class="chip ${verStats?'':'on'}" onclick="verStats=false;render()">📋 Tabela</button><button type="button" class="chip ${verStats?'on':''}" onclick="verStats=true;render()">📊 Estatísticas</button></div>`;
