@@ -1478,8 +1478,8 @@ function emprestarMeu(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco
  ${list.map(b=>{const[pl,cs]=papelEmp(p,b);return `<div class="item"><div class="tx"><b>${escudo(b,18)} ${esc(b.nome)}</b><span class="sm mut">${divNome(b)} · over ${b.f.toFixed(1)} · <span class="${cs}">${pl}</span> · taxa ${fmt(taxaSai(p))}</span></div><button type="button" class="btn mini" onclick="fecharEmpOut('${cid}','${jid}','${b.id}')">Emprestar</button></div>`}).join('')}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
 function fecharEmpOut(cid,jid,bid){const c=cl(cid),b=cl(bid),p=elenco(c).find(x=>x.id===jid);if(!p||!b)return;const a=c.f,tx=taxaSai(p);
- c.elenco=c.elenco.filter(x=>x!==p);p.empDe={de:c.id,ate:s.ano};p.ordem=undefined;c.vendasAno=(c.vendasAno||0)+tx;elenco(b).push(p);syncF(b);syncF(c);fecharModal();
- addLog(`🔁 ${c.nome} emprestou ${p.nome} ao ${b.nome} até o fim de ${s.ano}.`);feito(`🔁 ${p.nome} foi emprestado ao ${b.nome} até o fim de ${s.ano} (taxa ${fmt(tx)}). Over do ${c.nome}: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
+ c.elenco=c.elenco.filter(x=>x!==p);p.empDe={de:c.id,ate:s.ano};p.ordem=undefined;c.vendasAno=(c.vendasAno||0)+tx;elenco(b).push(p);syncF(b);syncF(c);
+ addLog(`🔁 ${c.nome} emprestou ${p.nome} ao ${b.nome} até o fim de ${s.ano}.`);feito(`🔁 ${p.nome} foi emprestado ao ${b.nome} até o fim de ${s.ano} (taxa ${fmt(tx)}). Over do ${c.nome}: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`);window._mStk=[];abrirClube(cid)}
 function meusFora(c){const l=[];s.clubes.forEach(b=>(b.elenco||[]).forEach(p=>{if(p.empDe&&p.empDe.de===c.id)l.push({p,b})}));return l}
 function chamarVolta(cid,jid){if(!checaJanela())return;const c=cl(cid),x=meusFora(c).find(x=>x.p.id===jid);if(!x)return;
  confirmar(`Encerrar o empréstimo e trazer <b>${esc(x.p.nome)}</b> de volta do ${esc(x.b.nome)}?`,()=>{volta(x.p,x.b);syncF(c);fecharModal();feito(`↩️ ${x.p.nome} voltou ao ${c.nome}.`)})}
@@ -1791,7 +1791,7 @@ function aceitarVenda(cid,jid,i){const c=cl(cid),p=elenco(c).find(x=>x.id===jid)
  const parte=Math.round(o.v*c.cota/100),a=c.f;
  c.vendasAno=(c.vendasAno||0)+o.v;recVenda(p.nome,c.nome,o.v);c.elenco=c.elenco.filter(x=>x!==p);syncF(c);
  const b=cl(o.cid);if(b&&b.elenco)b.elenco.push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over});
- fecharModal();feito(`💸 ${c.nome} vendeu ${p.nome} ao ${o.clube} por ${fmt(o.v)}. Entra na receita do clube no fim da temporada. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
+ feito(`💸 ${c.nome} vendeu ${p.nome} ao ${o.clube} por ${fmt(o.v)}. Entra na receita do clube no fim da temporada. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`);window._mStk=[];abrirClube(cid)}
 let negJ=null;
 /* interesse do jogador em ir pro clube b (0 a 100): nível do time, peso da liga e idade */
 const PREST={Inglaterra:100,Espanha:95,'Itália':88,Alemanha:88,'França':80,'Arábia':72,Portugal:70};
