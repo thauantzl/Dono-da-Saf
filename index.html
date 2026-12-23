@@ -1837,6 +1837,14 @@ function reiniciar(){confirmar('Começar outro jogo? <b>O jogo atual será apaga
 /* ---------- modais ---------- */
 function openModal(h){pararVivo&&pararVivo();document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('on');document.getElementById('sheet').scrollTop=0;clearTimeout(window._ivT);if(h.includes('data-vivo'))window._ivT=setTimeout(iniciarVivo,250)}
 function fecharModal(){pararVivo();document.getElementById('modal').classList.remove('on')}
+/* botão voltar do celular (e do navegador): fecha a janela aberta, volta pra aba Meus, e só sai do jogo depois de avisar */
+let _guarda=false;
+function guarda(){if(_guarda)return;try{history.pushState({dsaf:1},'');_guarda=true}catch(e){}}
+addEventListener('popstate',()=>{_guarda=false;const mo=document.getElementById('modal');
+ if(mo&&mo.classList.contains('on')){fecharModal();guarda();return}
+ if(s&&typeof tab!=='undefined'&&tab!=='meus'){irTab('meus');guarda();return}
+ toast('Aperte voltar de novo pra sair do jogo')});
+document.addEventListener('click',()=>guarda(),true);
 function showReport(r){const vv=blocoVivo(r.res||[]);const fl=l=>`<tr><td>${esc(l.t)}</td><td class="r ${l.v<0?'neg':'pos'}">${l.v<0?'':'+'}${fmt(l.v)}</td></tr>`;
  openModal(`${vv}<h2>Fim da temporada ${r.ano}</h2>${r.desafio?`<div class="card" style="border-color:${r.desafio.startsWith('🏆')?'#22e39a':'#ff5d73'}"><h3 style="margin:0">${esc(r.desafio)}</h3></div>`:''}${(r.valz||[]).length?`<div class="card"><h3>📈 Valorização na temporada</h3><table>${r.valz.map(v=>`<tr><td><b>${esc(v.c)}</b><br><span class="sm mut">${fmt(v.a)} → ${fmt(v.b)}</span></td><td class="r sm">${varTxt(v.a,v.b)}</td></tr>`).join('')}</table></div>`:''}${(r.res||[]).filter(x=>!x.vivo).length?`<div class="card"><h3>Últimas rodadas</h3>${r.res.filter(x=>!x.vivo).map(x=>`<p class="sm" style="margin:3px 0">${x.r} R${x.rod}: ${esc(x.txt)}</p>`).join('')}</div>`:''}${r.ev?`<div class="card">💭 ${esc(r.ev)}</div>`:''}
  ${r.linhas.length?`<div class="card">${r.linhas.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}</div>`:''}
