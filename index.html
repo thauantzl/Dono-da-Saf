@@ -665,7 +665,7 @@ function simularAno(evMsg){
 const PESO_G={ATA:6,MEI:3,VOL:1,LAT:1,ZAG:.8,GOL:0},PESO_A={MEI:4,ATA:2,LAT:2,VOL:1.5,ZAG:.5,GOL:.05};
 function sorteia(l,w){const tot=l.reduce((s2,p)=>s2+w(p),0);if(tot<=0)return null;let r=R()*tot;for(const p of l){r-=w(p);if(r<=0)return p}return l[l.length-1]}
 function stDe(p){if(!p.st||p.st.ano!==s.ano)p.st={ano:s.ano,j:0,g:0,a:0,n:0,gl:0,al:0,ca:0};return p.st}
-function statsJogo(h,a,gh,ga,liga){const out={h:[],a:[],hm:[],am:[],hs:[],as:[]},T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null,disp=p=>!(p.fora&&T&&T.rodada<p.fora);
+function statsJogo(h,a,gh,ga,liga){const out={h:[],a:[],hm:[],am:[],hs:[],as:[]},T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null,disp=p=>!convocado(p);
  [[h,gh,ga,'h'],[a,ga,gh,'a']].forEach(([c,m,o,k])=>{if(c.fake||!c.liga)return;const el=elenco(c),t=[...titulares(c).set];if(!t.length)return;
   const med=t.reduce((x,p)=>x+p.over,0)/t.length,base=6+(m>o?.5:m<o?-.4:0),nota={};
   t.forEach(p=>{const st=stDe(p);st.j++;nota[p.id]=base+rnd(-.6,.6)+(p.over-med)*.03+(o===0&&['GOL','ZAG','LAT'].includes(p.pos)?.5:0)+(p.pos==='GOL'?.35-o*.1:p.pos==='ZAG'?.1-o*.1:0)});
@@ -1547,10 +1547,10 @@ function quadroContratosTime(c){const l=(c.elenco||[]).filter(p=>contratoDe(p)<=
  return `<h3 style="margin:14px 0 4px">📄 Contratos terminando</h3>${l.slice(0,6).map(p=>`<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${esc(p.nome)} <span class="pill">${posTxt(p)}</span></b><span class="sm ${contratoDe(p)<=s.ano?'neg':'mut'}">over ${p.over} · ${p.idade} anos · ${contratoDe(p)<=s.ano?'⚠️ acaba nesta temporada':'acaba em '+contratoDe(p)}</span></div><button type="button" class="btn mini" onclick="renovar('${c.id}','${p.id}',3)">Renovar</button></div>`).join('')}`}
 /* ============ CONVOCAÇÕES ============ */
 const DATAS_FIFA=[9,21,30];
-const convocado=p=>{const T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null;return !!(p.fora&&T&&T.rodada<p.fora)};
+const convocado=p=>{const T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null;return !!(p.fora&&T&&p.foraAno===s.ano&&T.rodada<p.fora)};/* convocação vale só na temporada em que aconteceu */
 const txtConv=p=>`✈️ Convocado pela seleção: desfalca o time até a rodada ${p.fora-1} e volta na rodada ${p.fora}.`;
 function convocar(rod,res){meus().forEach(c=>{const l=(c.elenco||[]).filter(p=>p.over>=78&&R()<clamp((p.over-76)*.12,.1,.95));if(!l.length)return;
- l.forEach(p=>{p.fora=rod+2;p.convs=(p.convs||0)+1;p.forma=Math.min(1.3,(p.forma||1)+.03)});syncF(c);
+ l.forEach(p=>{p.fora=rod+2;p.foraAno=s.ano;p.convs=(p.convs||0)+1;p.forma=Math.min(1.3,(p.forma||1)+.03)});syncF(c);
  res.push({c:c.nome,rod,txt:`🌍 Data FIFA: ${l.map(p=>p.nome).join(', ')} ${l.length>1?'foram convocados':'foi convocado'} pela seleção. Valoriza${l.length>1?'m':''}, mas desfalca${l.length>1?'m':''} as próximas 2 rodadas.`,r:'🌍'})})}
 /* ============ GRÁFICO DO PATRIMÔNIO ============ */
 function graficoPat(){const pts=[{ano:2027,pat:s.inicial||0}].concat((s.fin||[]).map(x=>({ano:x.ano+1,pat:x.pat}))).filter((x,i,a)=>i===a.findIndex(y=>y.ano===x.ano));
@@ -1677,7 +1677,7 @@ function montarEscal(c){const f=formDe(c),t=titulares(c,f,true);return {f,ids:VA
  document.addEventListener('click',e=>{if(window._semClique&&Date.now()-window._semClique<400&&e.target.closest&&e.target.closest('.arrasta')){e.stopPropagation();e.preventDefault()}},true);
 })();
 function trocaTit(cid,k){const c=cl(cid);if(!c||c.cota<51)return;const f=formDe(c);if(!c.escal||c.escal.f!==f)c.escal=montarEscal(c);
- const pos=VAGAS(f)[k],papel=PAPEIS(f)[k],el=elenco(c),T=s.temp&&s.temp.ano===s.ano?s.temp:null,disp=p=>!(p.fora&&T&&T.rodada<p.fora),atual=el.find(p=>p.id===c.escal.ids[k]),base=c.f;
+ const pos=VAGAS(f)[k],papel=PAPEIS(f)[k],el=elenco(c),T=s.temp&&s.temp.ano===s.ano?s.temp:null,disp=p=>!convocado(p),atual=el.find(p=>p.id===c.escal.ids[k]),base=c.f;
  const sim=p=>{const e=c.escal,ids=e.ids.slice(),j=ids.indexOf(p.id);if(j>=0)ids[j]=ids[k];ids[k]=p.id;c.escal={f,ids};syncF(c);const v=c.f;c.escal=e;syncF(c);return v};
  const l=el.filter(p=>p!==atual&&disp(p)).sort((a,b)=>(b.pos===pos)-(a.pos===pos)||(!ladoErr(b,papel))-(!ladoErr(a,papel))||b.over-a.over);
  openModal(`<p class="sm mut">${esc(c.nome)} · vaga de ${FN_NOME[papel]||POS[pos]}</p><h2>🔄 Quem joga aqui?</h2>${atual?`<p class="sm">Hoje: <b>${esc(atual.nome)}</b> (${posTxt(atual)}, over ${atual.over}).</p>`:''}
@@ -1887,7 +1887,7 @@ function formIA(c){if(!c.elenco||!c.elenco.length)return '4-4-2';if(c.formIA&&c.
  const l=Object.keys(FORM).map(f=>[f,xi(c,f)]).sort((a,b)=>b[1]-a[1]),boas=l.filter(x=>x[1]>=l[0][1]-.6),f=boas[hashFn(c.nome+s.ano)%boas.length][0];c.formIA={ano:s.ano,f};return f}
 const formDe=c=>{if(!(c.cota>=51))return formIA(c);if(c.formDono&&FORM[c.formDono])return c.formDono;if(!c.tec)return '4-4-2';if(!c.tec.form&&c.elenco){c.tec.form=Object.keys(FORM).sort((a,b)=>xi(c,b)-xi(c,a))[0]}return formTec(c.tec)};
 function titulares(c,fx,semEsc){const el=elenco(c),us=new Set(),imp=new Set(),lado=new Set(),dono=c.cota>=51,T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null;
- const disp=p=>!(p.fora&&T&&T.rodada<p.fora),livre=p=>disp(p)&&!(dono&&p.ordem==='banco'),pri=p=>dono&&p.ordem==='joga'?1:0;
+ const disp=p=>!convocado(p),livre=p=>disp(p)&&!(dono&&p.ordem==='banco'),pri=p=>dono&&p.ordem==='joga'?1:0;
  const F=fx||formDe(c),sl=VAGAS(F),pa=PAPEIS(F),vag=new Array(sl.length);
  if(dono&&!semEsc&&c.escal&&c.escal.f===F){const fal=[];sl.forEach((pos,k)=>{const p=el.find(x=>x.id===c.escal.ids[k]);if(p&&disp(p)&&!us.has(p)){us.add(p);vag[k]=p;if(p.pos!==pos)imp.add(p);else if(ladoErr(p,pa[k]))lado.add(p)}else fal.push(k)});
   fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&disp(p)&&p.pos===pos).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
@@ -2523,7 +2523,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=7,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=8,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
