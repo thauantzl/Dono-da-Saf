@@ -633,11 +633,14 @@ function simularAno(evMsg){
   if(l<0){let falta=-l,usou=0;if(c.cota>=51&&(c.caixa||0)>0){usou=Math.min(c.caixa,falta);c.caixa-=usou;falta-=usou}
    if(falta>0)c.divida+=falta;
    log(usou?`🏦 ${c.nome} fechou no prejuízo de ${fmt(-l)}: ${fmt(usou)} saíram do caixa do clube${falta?` e ${fmt(falta)} viraram dívida (agora ${fmt(c.divida)})`:''}.`:`🏦 ${c.nome} fechou no prejuízo: ${fmt(falta)} viraram dívida (agora ${fmt(c.divida)}).`)}
-  else if(c.cota>=51&&c.autoPag&&c.divida>0){const a=Math.min(c.divida,Math.round(l*c.autoPag));c.divida-=a;dist-=a;log(`🏦 ${c.nome} usou ${fmt(a)} do lucro pra pagar dívida (resta ${fmt(c.divida)}).`)}
+  if(c.cota>=51&&c.divida>0){const ob=parcH(c)+parcN(c);
+   if(l>0){const pg=Math.min(ob,dist);abater(c,pg);dist-=pg;log(`🏛️ ${c.nome} pagou ${fmt(pg)} de parcelas da dívida${pg<ob?` (faltou ${fmt(ob-pg)}, que continua devendo)`:''}. Resta ${fmt(c.divida)}.`)}
+   else log(`⚠️ ${c.nome} não teve lucro pra pagar a parcela da dívida (${fmt(ob)}): ela continua devendo e rendendo juros.`);
+   if(l>0&&c.autoPag&&dist>0&&c.divida>0){const a=antecipar(c,Math.floor(Math.min(dist,Math.round(l*c.autoPag))/1.1));if(a>0){dist-=Math.round(a*1.1);log(`🏦 ${c.nome} antecipou ${fmt(a)} da dívida com o lucro (multa de 10%: ${fmt(Math.round(a*1.1))}). Resta ${fmt(c.divida)}.`)}}}
   /* caixa do clube: parte do lucro fica no clube, o resto vira dividendo pros donos */
   if(l>0&&c.cota>=51){const pol=c.divPol==null?1:c.divPol,fica=Math.round(dist*(1-pol));c.caixa=(c.caixa||0)+fica;dist-=fica;if(fica)log(`🏦 ${c.nome} guardou ${fmt(fica)} do lucro no caixa do clube (agora ${fmt(c.caixa)}).`)}
   if(c.divida>RB*2.5&&c.cota>=51){if(c.elenco){c.bonus=(c.bonus||0)-1;syncF(c)}else c.f-=1;log(`⚠️ ${c.nome} em crise financeira: dívida alta atrapalha o time (over −1).`)}
-  c.distUlt=dist;
+  c.distUlt=dist;divH(c);
   rep.fin.push({t:`${c.nome} (${c.cota}%${c.cota<51?' · participação na receita':''}) · ${c.div==='E'&&c.liga==='BR'?((c.estPos||99)<99?c.estPos+'º no '+estNome(ufDe(c)):'fora do estadual'):c.posUlt+'º '+(c.liga==='BR'?'na '+divNome(c):'em '+c.liga)}`,v:Math.round(dist*c.cota/100)});c.recebido=(c.recebido||0)+Math.round(dist*c.cota/100);
   rep.det.push({c:c.nome,cota:c.cota,det:c.det,l,dAnt,dDep:c.divida,dist});
   {const m=metaDe(c);if(m){const tab=T.tab[m.key]||[],pos=tab.indexOf(c)+1,mm=s.temp&&s.temp.copas&&s.temp.copas.d;
@@ -2392,15 +2395,31 @@ function quadroPatros(c){if(c.cota<51&&!Object.keys(SLOTS).some(k=>patroAtivo(c,
   if(p)return `<p class="sm" style="margin:12px 0 0">👕 <b>${SLOTS[k].nome}:</b> ${esc(p.marca)} · <b class="pos">${fmt(p.v)}/ano</b> · até ${p.fim}${p.fim===s.ano?' (último ano)':''}</p>${btnResc(c,k,p,valorMaster(c)*SLOTS[k].f)}`;
   if(c.cota<51)return '';
   return `<div style="margin-top:12px"><b class="sm">👕 Propostas pra ${SLOTS[k].nome.toLowerCase()}</b>${propostasPatro(c,k).map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)}</b><span class="sm mut">${o.anos} ano${o.anos>1?'s':''} · <span class="pos" style="font-weight:700">${fmt(o.v)}</span>/ano</span></div><button type="button" class="btn mini" onclick="assinarPatro('${c.id}','${k}',${i})">Assinar</button></div>`).join('')}</div>`}).join('')}
-function pagarDivida(id,pct){const c=cl(id),x=Math.min(c.divida,Math.round(c.divida*pct));if(x<=0)return;if(s.dinheiro<x)return toast('Dinheiro insuficiente.');
- s.dinheiro-=x;c.divida-=x;c.investido+=x;feito(`🏦 Você quitou ${fmt(x)} da dívida do ${c.nome}. Resta ${fmt(c.divida)}.`)}
-function pagarComCaixa(id){const c=cl(id),x=Math.min(c.divida||0,c.caixa||0);if(x<=0)return;c.caixa-=x;c.divida-=x;feito(`🏦 ${c.nome} usou ${fmt(x)} do próprio caixa pra pagar dívida. Resta ${fmt(c.divida)}.`)}
+function pagarDivida(id,pct){const c=cl(id),x=Math.min(antDisp(c),Math.round(c.divida*pct)),custo=Math.round(x*1.1);if(x<=0)return toast('Limite de antecipação desta temporada já foi usado.');if(s.dinheiro<custo)return toast('Dinheiro insuficiente.');
+ s.dinheiro-=custo;antecipar(c,x);c.investido+=custo;feito(`🏦 Você antecipou ${fmt(x)} da dívida do ${c.nome} (pagou ${fmt(custo)} com a multa de 10%). Resta ${fmt(c.divida)}.`)}
+function pagarComCaixa(id){const c=cl(id),x=Math.min(antDisp(c),Math.floor((c.caixa||0)/1.1));if(x<=0)return toast('Limite de antecipação desta temporada já foi usado.');c.caixa-=Math.round(x*1.1);antecipar(c,x);feito(`🏦 ${c.nome} usou ${fmt(x)} do próprio caixa pra pagar dívida. Resta ${fmt(c.divida)}.`)}
 function autoPag(id,v){const c=cl(id);c.autoPag=v;save();render()}
 /* ---------- formas de reduzir a dívida (sem dinheiro do dono) ---------- */
-const jurosDe=c=>c.jurosAte>=s.ano?c.jurosTx:c.liga==='BR'?JUROS:.05; /* juros na Europa/Arábia são bem menores */
+/* credor desconfiado: quanto maior a dívida perto da receita, mais caro o juro e mais difícil renegociar */
+const riscoDiv=c=>c&&c.divida>0?c.divida/Math.max(1,receitaBase(c)):0;
+const premioRisco=c=>clamp((riscoDiv(c)-.5)*.04,0,.08);
+const chanceReneg=c=>clamp(.85-riscoDiv(c)*.2,.2,.85);
+/* dívida antiga (a que o clube já tinha antes de você comprar: parcelada em 15 anos, juros baixos) x dívida nova (prejuízos da sua gestão) */
+const JUROS_H=.06,ANOS_H=15;
+function divH(c){if(!(c.cota>=51)){c.divH=c.divida||0;c.divH0=null;return c.divH}if(c.divH==null)c.divH=c.divida||0;c.divH=Math.max(0,Math.min(c.divH,c.divida||0));if(c.divH0==null)c.divH0=c.divH;return c.divH}
+const divN=c=>Math.max(0,(c.divida||0)-divH(c));
+const jurosN=c=>(c.jurosAte>=s.ano?c.jurosTx:c.liga==='BR'?JUROS:.05)+premioRisco(c); /* juros na Europa/Arábia são bem menores */
+const jurosHx=c=>c.liga==='BR'?JUROS_H:.04;
+const jurosDe=c=>{const d=c.divida||0;if(!(d>0))return jurosN(c);return (divH(c)*jurosHx(c)+divN(c)*jurosN(c))/d};
+const parcH=c=>Math.min(divH(c),Math.round((c.divH0||divH(c))/ANOS_H));
+const parcN=c=>Math.round(divN(c)*.15);
+/* antecipar: até 20% da dívida por temporada, com multa de 10% */
+function antDisp(c){if(!c.ant||c.ant.ano!==s.ano)c.ant={ano:s.ano,lim:Math.round((c.divida||0)*.2),usado:0};return Math.max(0,Math.min(c.divida||0,c.ant.lim-c.ant.usado))}
+function abater(c,x){x=Math.max(0,Math.min(x,c.divida||0));divH(c);c.divida-=x;c.divH=Math.min(c.divH,c.divida);return x}
+function antecipar(c,x){x=Math.min(x,antDisp(c));c.ant.usado+=x;return abater(c,x)}
 const pctTx=x=>(x*100).toFixed(0)+'%';
 function renegociar(id){const c=cl(id);if(c.cota<51||c.renegAno&&s.ano-c.renegAno<3)return;c.renegAno=s.ano;
- if(R()<.7){const corte=Math.round(c.divida*rnd(.08,.15));c.divida-=corte;c.jurosTx=.07;c.jurosAte=s.ano+4;feito(`🤝 Credores aceitaram! ${c.nome} teve desconto de ${fmt(corte)} e juros de 7% até ${c.jurosAte}.`)}
+ if(R()<chanceReneg(c)){const corte=Math.round(c.divida*rnd(.08,.15));c.divida-=corte;c.jurosTx=.07;c.jurosAte=s.ano+4;feito(`🤝 Credores aceitaram! ${c.nome} teve desconto de ${fmt(corte)} e juros de 7% até ${c.jurosAte}.`)}
  else feito(`❌ Os credores do ${c.nome} recusaram a renegociação. Dá pra tentar de novo em 3 temporadas.`)}
 function venderPatrimonio(id){const c=cl(id);if(c.cota<51||c.patrimVendido)return;
  confirmar(`Vender terrenos e o CT antigo do ${esc(c.nome)}?<br><span class="sm">Abate <b>${fmt(Math.min(c.divida,valor(c)*.06))}</b> da dívida, mas o clube passa a valer 4% menos. Só dá pra fazer uma vez.</span>`,()=>{
@@ -2416,18 +2435,19 @@ function recuperacaoJudicial(id){const c=cl(id);if(c.cota<51||c.rjFeita)return;
   c.temps=(c.temps||[]).concat([{v:-1.5,ate:s.ano,m:'rj'},{v:-1.5,ate:s.ano+1,m:'rj'}]);if(c.elenco)syncF(c);else c.f-=3;feito(`⚖️ ${c.nome} entrou em recuperação judicial: ${fmt(corte)} de dívida cortados, juros de 5% até ${c.jurosAte}.${msgM}`)})}
 function opcoesDivida(c){if(c.cota<51||!(c.divida>0))return '';const rn=c.renegAno&&s.ano-c.renegAno<3;
  const it=(ic,t,d,btn,dis)=>`<div class="item"><div class="ic" style="font-size:20px">${ic}</div><div class="tx"><b>${t}</b><span class="sm mut">${d}</span></div>${btn.replace('>',dis?' disabled>':'>')}</div>`;
- return `<p class="sm" style="margin:12px 0 0"><b>Outras formas de reduzir a dívida</b></p>
- ${it('🤝','Renegociar com credores','70% de chance: desconto de 8% a 15% e juros de 7% por 4 anos. Uma tentativa a cada 3 temporadas.'+(rn?` Próxima em ${c.renegAno+3}.`:''),`<button type="button" class="btn sec mini" onclick="renegociar('${c.id}')">Tentar</button>`,rn)}
+ const rk=riscoDiv(c),pr=premioRisco(c);return `${pr>0?`<div class="card sm" style="margin-top:10px;border-color:rgba(239,68,68,.4)">🏦 <b>Credores desconfiados:</b> a dívida é ${rk.toFixed(1).replace('.',',')}x a receita do clube. Os juros subiram <b class="neg">+${(pr*100).toFixed(1).replace('.',',')} pontos</b> (agora ${pctTx(jurosDe(c))}). Baixando a dívida, os juros voltam ao normal.</div>`:''}<p class="sm" style="margin:12px 0 0"><b>Outras formas de reduzir a dívida</b></p>
+ ${it('🤝','Renegociar com credores',`${Math.round(chanceReneg(c)*100)}% de chance (quanto maior a dívida perto da receita, menor a chance): desconto de 8% a 15% e juros de 7% por 4 anos. Uma tentativa a cada 3 temporadas.`+(rn?` Próxima em ${c.renegAno+3}.`:''),`<button type="button" class="btn sec mini" onclick="renegociar('${c.id}')">Tentar</button>`,rn)}
  ${it('🏗️','Vender terrenos e CT antigo','Abate até 6% do valor do clube na dívida, mas o clube perde 4% de valor. Uma vez só.',`<button type="button" class="btn sec mini" onclick="venderPatrimonio('${c.id}')">Vender</button>`,c.patrimVendido)}
  ${it('💼','Trazer investidor','Um fundo compra 10% de ações novas e o dinheiro vai pra dívida. Você é diluído.',`<button type="button" class="btn sec mini" onclick="trazerInvestidor('${c.id}')">Emitir</button>`,false)}
  ${it('⚖️','Recuperação judicial','Corta 40% da dívida e baixa os juros, mas o time perde over por um tempo, o clube perde valor e os patrocínios ficam mais baratos. Uma vez só.',`<button type="button" class="btn sec mini" onclick="recuperacaoJudicial('${c.id}')">Pedir</button>`,c.rjFeita)}
  <p class="sm mut" style="margin:4px 0 0">Também ajudam: usar o lucro pra abater (acima), vender jogadores e fechar um bom patrocínio máster.</p>`}
 function quadroDivida(c){const d=c.divida||0,RB=receitaBase(c);
- return `<div style="margin-top:12px"><b class="sm">🏦 Dívida do clube: <span class="${d>0?'neg':'pos'}">${fmt(d)}</span></b>
+ const disp=c.cota>=51&&d>0?antDisp(c):0;return `<div style="margin-top:12px"><b class="sm">🏦 Dívida do clube: <span class="${d>0?'neg':'pos'}">${fmt(d)}</span></b>
+ ${d>0&&c.cota>=51?`<div class="card sm" style="margin:6px 0"><div>🏛️ <b>Dívida antiga</b> (de antes da sua compra): <b>${fmt(divH(c))}</b> · juros ${pctTx(jurosHx(c))} · parcela ${fmt(parcH(c))}/ano (parcelada em ${ANOS_H} anos)</div><div style="margin-top:4px">🔥 <b>Dívida nova</b> (da sua gestão): <b class="${divN(c)>0?'neg':''}">${fmt(divN(c))}</b>${divN(c)>0?` · juros ${pctTx(jurosN(c))} · parcela ${fmt(parcN(c))}/ano (15%)`:''}</div><div class="mut" style="margin-top:4px">As parcelas saem do lucro no fim da temporada. Antecipar: até <b>${fmt(disp)}</b> ainda nesta temporada (máx. 20% da dívida por ano), com multa de 10%.</div></div>`:''}
  <p class="sm mut" style="margin:2px 0 4px">${d>0?`Juros de ${pctTx(jurosDe(c))} ao ano${c.jurosAte>=s.ano?` (renegociado até ${c.jurosAte})`:''}: ${fmt(d*jurosDe(c))} saem das despesas. `:'Clube sem dívida! '}Se a temporada der prejuízo, ele vira dívida. Dívida acima de 2,5× a receita causa crise (over −1 por ano). A dívida diminui o preço das cotas.</p>
  ${d>RB*2.5?'<p class="sm neg" style="margin:0 0 4px">⚠️ Clube em crise financeira!</p>':''}
- ${c.cota>=51&&d>0?`<div class="btns">${[[.1,'10%'],[.5,'50%'],[1,'Quitar tudo']].map(([p,n])=>`<button type="button" class="btn sec mini" onclick="pagarDivida('${c.id}',${p})" ${s.dinheiro>=d*p?'':'disabled'}>${n==='Quitar tudo'?n:'Pagar '+n} · ${fmt(d*p)}</button>`).join('')}</div>
- <p class="sm mut" style="margin:2px 0 0">Os botões acima pagam com o seu caixa (do grupo).</p>${(c.caixa||0)>0?`<div class="btns"><button type="button" class="btn mini" onclick="pagarComCaixa('${c.id}')">🏦 Pagar com o caixa do clube · ${fmt(Math.min(d,c.caixa))}</button></div>`:''}
+ ${c.cota>=51&&d>0?`<div class="btns">${[[.05,'5%'],[.1,'10%'],[.2,'o máximo']].map(([p,n])=>{const x=Math.min(disp,Math.round(d*p));return `<button type="button" class="btn sec mini" onclick="pagarDivida('${c.id}',${p})" ${x>0&&s.dinheiro>=x*1.1?'':'disabled'}>Antecipar ${n} · ${fmt(x)} <span class="mut">(custa ${fmt(Math.round(x*1.1))})</span></button>`}).join('')}</div>
+ <p class="sm mut" style="margin:2px 0 0">Os botões acima pagam com o seu caixa (do grupo).</p>${(c.caixa||0)>0&&disp>0?`<div class="btns"><button type="button" class="btn mini" onclick="pagarComCaixa('${c.id}')">🏦 Antecipar com o caixa do clube · ${fmt(Math.min(disp,Math.floor(c.caixa/1.1)))}</button></div>`:''}
  <p class="sm" style="margin:6px 0 0">📊 Lucro do ano abatendo a dívida: <b>${Math.round((c.autoPag||0)*100)}%</b> <span class="mut">· muda em 💰 Finanças, junto com os dividendos</span></p>`:''}${opcoesDivida(c)}</div>`}
 
 /* ===== direitos de TV por liga, divididos como na vida real (valores aproximados de 2024/25, em R$) =====
@@ -2667,7 +2687,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=16,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=17,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
