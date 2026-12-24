@@ -357,6 +357,7 @@ body{background:#050506!important}
 .rsF{display:flex;gap:8px;overflow:auto;margin:4px 0 10px;padding-bottom:2px}.rsF button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid #2a2c30;background:none;color:#c9d1d9;font-size:13px;cursor:pointer}.rsF .on{background:var(--ac);color:var(--acTx);border-color:var(--ac);font-weight:800}
 .rsP{background:#0f1011;border:1px solid #1f2124;border-radius:16px;padding:12px;margin-bottom:10px}
 .rsH{display:flex;align-items:center;gap:10px;font-size:14px}.rsH b{font-size:14.5px}.rsU{color:#7d8590;font-size:12.5px}
+.instC{margin-top:14px;border-color:rgba(var(--acRGB),.45)}
 .rsS{color:#7d8590;font-size:12px;margin-top:1px}.rsS:before{content:'👥 ';font-size:11px}
 .rsV{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:9px;vertical-align:1px}
 .rsAv{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;flex:none}
@@ -1831,7 +1832,42 @@ function telaSaves(app,logo){const l=slotsLista();
  app.innerHTML=`${logo}<div class="card"><h3>📂 Jogos salvos</h3><p class="sm mut" style="margin:0 0 6px">Cada jogo fica guardado no aparelho. Começar um jogo novo não apaga os outros.</p>
  ${l.length?l.map(x=>{const atual=s&&s.slot===x.id;return `<div class="item"><div class="tx"><b>${esc(x.nome)}${atual?' <span class="pill" style="color:#22e39a;border-color:#22e39a66">aberto agora</span>':''}</b><span class="sm mut">Temporada ${x.ano} · patrimônio ${fmt(x.pat)}${x.falido?' · 💀 falido':''}${x.clubes&&x.clubes.length?`<br>${esc(x.clubes.join(', '))}`:''}<br>salvo em ${new Date(x.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</span></div>
   <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" onclick="carregarSlot('${x.id}')">${atual?'Continuar':'Carregar'}</button><button type="button" class="btn bad mini" onclick="apagarSlot('${x.id}')">Apagar</button></div></div>`}).join(''):'<p class="sm mut">Nenhum jogo salvo ainda. Use 💾 Salvar jogo no menu.</p>'}
+ <div class="btns" style="margin-top:12px"><button type="button" class="btn sec mini" style="flex:1" onclick="exportarSave()">📤 Exportar jogos</button><button type="button" class="btn sec mini" style="flex:1" onclick="importarSave()">📥 Importar jogos</button></div>
+ <p class="sm mut" style="margin:4px 0 0">Pra passar seus jogos do site pro app (ou de um celular pro outro): exporte num, importe no outro.</p>
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="tela='menu';render()">Voltar</button></div></div>`}
+/* ============ INSTALAR O APP (só aparece no site) + PASSAR O SAVE ============ */
+const noApp=()=>location.protocol==='file:'||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const SO=()=>/android/i.test(navigator.userAgent)?'and':/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'ios':'pc';
+function blocoInstalar(){if(noApp())return '';const so=SO();
+ if(so==='and')return `<div class="card instC"><b>📲 Jogue pelo app</b><p class="sm mut" style="margin:4px 0 8px">Tela cheia, ícone no celular e aviso de atualização.</p><div class="btns"><button type="button" class="btn" style="flex:1" onclick="instalarApk()">📲 Baixar o app (Android)</button></div><p class="sm" style="margin:8px 0 0;text-align:center"><a href="#" onclick="exportarSave();return false" style="color:var(--ac)">Já joga aqui? Leve seu jogo pro app →</a></p></div>`;
+ if(so==='ios')return `<div class="card instC"><b>📲 Coloque na tela inicial</b><p class="sm mut" style="margin:4px 0 0">No Safari, toque em <b>Compartilhar</b> (o quadrado com a seta ⬆️) e depois em <b>Adicionar à Tela de Início</b>. O jogo ganha ícone e abre em tela cheia, igual a um app.</p></div>`;
+ return `<p class="sm mut" style="text-align:center;margin:10px 0 0">📲 Tem Android? <a href="DonoDaSAF.apk" download style="color:var(--ac)">Baixe o app</a></p>`}
+function instalarApk(){openModal(`<h2>📲 Instalar o app</h2>
+ <ol class="sm" style="padding-left:20px;line-height:1.6;margin:6px 0 10px"><li>Toque em <b>Baixar</b> aqui embaixo. O arquivo <b>DonoDaSAF.apk</b> vai pra pasta Download.</li><li>Abra o arquivo (pela notificação ou pelo app <b>Arquivos</b> → Download).</li><li>Se o Android pedir, permita <b>instalar apps desta fonte</b>.</li><li>Toque em <b>Instalar</b> e pronto.</li></ol>
+ <p class="sm mut" style="margin:0 0 10px">⚠️ O save do site não vai sozinho pro app. Antes, use <b>Exportar jogos</b> e depois <b>Importar</b> no app (Jogos salvos).</p>
+ <div class="btns"><a class="btn" style="flex:1;text-align:center;text-decoration:none" href="DonoDaSAF.apk" download="DonoDaSAF.apk">⬇️ Baixar</a><button type="button" class="btn sec" onclick="fecharModal();exportarSave()">📤 Exportar jogos</button></div>
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
+async function zipTxt(str){const b=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(b).arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return btoa(bin)}
+async function unzipTxt(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
+async function exportarSave(){try{if(s)saveNow();}catch(e){}
+ const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('donoSAF_')&&k!=='donoSAF_som'&&k!=='donoSAF_vel')d[k]=localStorage.getItem(k)}
+ if(!Object.keys(d).length)return toast('Nenhum jogo pra exportar ainda.');
+ let cod;try{cod='DSAF1:'+(typeof CompressionStream!=='undefined'?'z:'+await zipTxt(JSON.stringify(d)):'j:'+btoa(unescape(encodeURIComponent(JSON.stringify(d)))))}catch(e){return toast('Não deu pra exportar: '+e.message)}
+ openModal(`<h2>📤 Exportar jogos</h2><p class="sm">Copie o código abaixo e cole em <b>Jogos salvos → 📥 Importar jogos</b> no app (ou em outro aparelho). Leva todos os seus jogos salvos.</p>
+  <textarea id="expCod" readonly style="width:100%;height:110px;font-size:11px;background:#0b0d10;color:#9aa4ae;border:1px solid #26282c;border-radius:10px;padding:8px">${cod}</textarea>
+  <p class="sm mut" style="margin:4px 0 8px">${Math.round(cod.length/1024)} KB de texto.</p>
+  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="copiarCod()">📋 Copiar código</button><button type="button" class="btn sec" onclick="fecharModal()">Fechar</button></div>`)}
+function copiarCod(){const el=document.getElementById('expCod');if(!el)return;const ok=()=>toast('✅ Código copiado! Agora cole no app.');
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(el.value).then(ok,()=>{el.select();document.execCommand('copy');ok()});else{el.removeAttribute('readonly');el.select();el.setSelectionRange(0,el.value.length);document.execCommand('copy');el.setAttribute('readonly','');ok()}}
+function importarSave(){openModal(`<h2>📥 Importar jogos</h2><p class="sm">Cole aqui o código que você copiou em <b>📤 Exportar jogos</b>.</p>
+  <textarea id="impCod" placeholder="DSAF1:..." style="width:100%;height:110px;font-size:11px;background:#0b0d10;color:#e6e6e6;border:1px solid #26282c;border-radius:10px;padding:8px"></textarea>
+  <p class="sm mut" style="margin:4px 0 8px">⚠️ Os jogos importados substituem os jogos salvos deste aparelho que tiverem o mesmo lugar. O jogo aberto agora é trocado pelo do código.</p>
+  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="fazerImport()">📥 Importar</button><button type="button" class="btn sec" onclick="fecharModal()">Cancelar</button></div>`)}
+async function fazerImport(){const v=(document.getElementById('impCod').value||'').trim().replace(/\s+/g,'');if(!v.startsWith('DSAF1:'))return toast('Código inválido: ele começa com DSAF1:');
+ let d;try{const r=v.slice(6);d=JSON.parse(r.startsWith('z:')?await unzipTxt(r.slice(2)):decodeURIComponent(escape(atob(r.slice(2)))))}catch(e){return toast('Código incompleto ou quebrado. Copie de novo.')}
+ const ks=Object.keys(d).filter(k=>k.startsWith('donoSAF_'));if(!ks.length)return toast('O código não tem jogos.');
+ clearTimeout(_svT);s=null;try{ks.forEach(k=>localStorage.setItem(k,d[k]))}catch(e){return toast('Sem espaço no aparelho pra importar.')}
+ fecharModal();toast('✅ Jogos importados!');setTimeout(()=>location.reload(),700)}
 /* ============ SOM DOS BOTÕES (suave, gerado na hora, sem arquivo) ============ */
 let AC=null,somUlt=0;
 const somOn=()=>{try{return localStorage.getItem('donoSAF_som')!=='0'}catch(e){return true}};
@@ -2381,7 +2417,7 @@ function render(){aplicaAcento();const app=document.getElementById('app');docume
     ${tile(MIC.desafio,'Modo desafio',"tela='desafio';render()")}
     ${tile(MIC.regras,'Como jogar',"tela='regras';render()")}
    </div>
-   <p class="sm mut" style="text-align:center;margin:16px 0 4px">Séries A a D, sem divisão e estaduais · 8 ligas de fora · copas · ~400 clubes</p>`;return}
+   <p class="sm mut" style="text-align:center;margin:16px 0 4px">Séries A a D, sem divisão e estaduais · 8 ligas de fora · copas · ~400 clubes</p>${blocoInstalar()}`;return}
  if(s.falido){document.getElementById('bottom').style.display='none';const f=s.falido;
   app.innerHTML=`<div class="hero"><div style="font-size:58px;line-height:1">💀</div><h1>Falência</h1><p class="mut">${esc(s.nome)} terminou 3 temporadas seguidas com caixa negativo (a última em ${f.ano}).</p></div>
   <div class="card"><p class="sm">A Justiça tomou ${f.clubes.length?`<b>${f.clubes.map(esc).join(', ')}</b>`:'tudo'} e a empresa ficou sem nada.</p>
@@ -2758,7 +2794,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=27,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=28,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
