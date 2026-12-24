@@ -1430,17 +1430,21 @@ function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=d
   const b=B[l],x=b&&b.length?b[cont[l]%b.length]:{n:'',num:[9,10,11,7,8][cont[l]%5]};cont[l]++;const nm=String(x.n).toUpperCase();$('.kNome').textContent=nm;$('.kNome').setAttribute('font-size',nm.length>9?7:8.5);$('.kNome').setAttribute('fill',txt);$('.kNum').textContent=x.num;$('.kNum').setAttribute('fill',txt);
   $$('.gkC rect').forEach(e=>e.setAttribute('fill',css(corGK(U[1-l],U[l]))));return x};
  const chute=()=>{if(parou||!document.body.contains(box))return;if(k>=P.seq.length){sc.querySelector('.pkBt').remove();return fimP()}
-  const[l,ok]=P.seq[k],x=vestir(l),lado=pick([-1,1]),alto=R()<.35,erro=ok?null:(R()<.65?'def':'fora'),gkLado=ok?(R()<.75?-lado:lado):(erro==='def'?lado:pick([-1,1]));
+  const[l,ok]=P.seq[k],x=vestir(l),erro=ok?null:(R()<.65?'def':'fora');
+  /* canto: esquerda, direita, meia-altura ou no meio (cavadinha); o goleiro escolhe um lado ou fica */
+  let lado=wpick([-1,-.6,0,.6,1],x=>({'-1':3,'-0.6':2,'0':1,'0.6':2,'1':3})[String(x)]);if(erro==='fora'&&!lado)lado=pick([-1,1]);
+  const alto=R()<.35,canhoto=R()<.3,gkLado=erro==='def'?Math.sign(lado)||0:ok?(lado===0?pick([-1,1]):R()<.7?-Math.sign(lado):R()<.5?0:Math.sign(lado)*.4):pick([-1,0,1]);
+  const ix=canhoto?240:150;
   cap.textContent=`${x.num?x.num+' · ':''}${x.n||P.t[l]} cobra pelo ${P.t[l]}…`;msg.className='pkMsg';
-  T($('.pkK'),'translate(150 412)');T($('.pkGk'),'translate(195 175)');T($('.pkBola'),'translate(195 314)');
+  T($('.pkK'),`translate(${ix} 412)`);T($('.pkGk'),'translate(195 175)');T($('.pkBola'),'translate(195 314)');
   const dur=2.4/vel;let t0=null;
   const fr=ts=>{if(parou)return;if(t0==null)t0=ts;const t=(ts-t0)/1000*vel;
-   const r=Math.min(1,t/1.1),e=ease(r),px=150+32*e,py=412-70*e,s=1-.14*e;
+   const r=Math.min(1,t/1.1),e=ease(r),px=ix+(canhoto?-30:32)*e,py=412-70*e,s=1-.14*e;
    if(t<1.1){const ph=Math.sin(t*14),bob=Math.abs(Math.cos(t*14))*3;T($('.pkK'),`translate(${px} ${py-bob}) scale(${s})`);T($('.kPe'),`translate(-9 -64) rotate(${ph*22})`);T($('.kPd'),`translate(10 -64) rotate(${-ph*22})`);T($('.kPe2'),`translate(0 28) rotate(${Math.max(0,-ph)*30})`);T($('.kPd2'),`translate(0 28) rotate(${Math.max(0,ph)*30})`);T($('.kBe'),`translate(-27 -146) rotate(${-ph*28})`);T($('.kBd'),`translate(27 -146) rotate(${ph*28})`)}
    else{const q=Math.min(1,(t-1.1)/.3),e2=ease(q);T($('.pkK'),`translate(${px} ${py}) scale(${s})`);T($('.kPd'),`translate(10 -64) rotate(${-50+90*e2})`);T($('.kPd2'),`translate(0 28) rotate(${60-60*e2})`);T($('.kPe'),'translate(-9 -64) rotate(-6)');T($('.kPe2'),'translate(0 28)');T($('.kBe'),`translate(-27 -146) rotate(${40*e2})`);T($('.kBd'),`translate(27 -146) rotate(${-55*e2})`)}
-   if(t>1.15){const b=Math.min(1,(t-1.15)/.5),eb=ease(b);let tx=195+(erro==='fora'?lado*140:lado*80)*eb,ty=314-(erro==='fora'&&alto?250:alto?200:175)*eb;if(erro==='def'&&b>.75){const d=(b-.75)/.25;tx=195+lado*80*.9-lado*30*d;ty=314-175*.9+60*d}
+   if(t>1.15){const b=Math.min(1,(t-1.15)/.5),eb=ease(b);const lx=lado*(erro==='fora'?140:80),hy=erro==='fora'&&alto?250:alto?205:lado===0?190:Math.abs(lado)<1?185:172;let tx=195+lx*eb,ty=314-hy*eb;if(erro==='def'&&b>.75){const d=(b-.75)/.25,sg=Math.sign(lado)||pick([-1,1]);tx=195+lx*.9-sg*30*d;ty=314-hy*.9+60*d}
     T($('.pkBola'),`translate(${tx} ${ty}) scale(${1-.45*eb}) rotate(${b*540})`)}
-   if(t>1.2){const gq=Math.min(1,(t-1.2)/.45),eg=ease(gq);T($('.pkGk'),`translate(${195+gkLado*60*eg} ${175-(alto?20:10)*Math.sin(gq*Math.PI)}) rotate(${gkLado*70*eg})`)}
+   if(t>1.2){const gq=Math.min(1,(t-1.2)/.45),eg=ease(gq);T($('.pkGk'),`translate(${195+gkLado*60*eg} ${175-(gkLado===0?16:alto?20:10)*Math.sin(gq*Math.PI)}) rotate(${gkLado*70*eg})`)}
    if(t>1.75&&!msg.classList.contains('on')){msg.textContent=ok?'GOOOL!':erro==='def'?'DEFENDEU!':'PRA FORA!';msg.className='pkMsg on '+(ok?'ok':'no');marca(k);
     if(ok&&meu[l])tocar('ok');try{navigator.vibrate&&navigator.vibrate(ok?40:[20,40,20])}catch(e){}if(ok){const n=$('.pkNet');n.style.transition='transform .2s';n.style.transformOrigin='195px 128px';n.style.transform='scale(1.04)';setTimeout(()=>n.style.transform='',220)}}
    if(t<2.4)raf=requestAnimationFrame(fr);else{k++;tm=setTimeout(chute,350/vel)}};
@@ -2628,7 +2632,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=14,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=15,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
