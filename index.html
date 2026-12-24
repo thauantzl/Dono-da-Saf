@@ -600,11 +600,11 @@ function simularAno(evMsg){
  cotas().forEach(c=>{const V=valor(c),n=T.tab[c.liga==='BR'?c.div:c.liga].length,perf=1-(c.posUlt-1)/(n-1),tits=titulosDe(c,T);
   const RB=receitaBase(c),D=perf,pr=tits.reduce((a,t)=>a+(PREMIO[t]||0),0);
   const mA=masterAtivo(c),mv=mA?mA.v:(c.cota<51?valorMaster(c):0);
-  const det=[['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mv?[[`👕 Patrocínio máster${mA?' ('+mA.marca+')':''}`,mv]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]];
+  const det=[['📺 Direitos de TV',tvDe(c,D)],...(mv?[[`👕 Patrocínio máster${mA?' ('+mA.marca+')':''}`,mv]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]];
   c.vipVenda=0;if(pr)det.push(['🏆 Premiações',pr]);
   if(c.premCopa)det.push(['🏆 Copas (premiação por fase)',c.premCopa]);c.premCopa=0;if(c.premEst)det.push(['🏆 Estadual (cota e premiação)',c.premEst]);c.premEst=0;
   if(c.vendasAno)det.push(['💸 Venda de jogadores',c.vendasAno]);c.vendasAno=0;
-  det.push(['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços e parcelas)',-c.comprasAno]);c.comprasAno=0;cobrarParcelas(c);if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=c.obrasPend||0;c.obrasPend=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
+  det.push(['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços e parcelas)',-c.comprasAno]);c.comprasAno=0;cobrarParcelas(c);if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=c.obrasPend||0;c.obrasPend=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
   c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0);c.lucroUlt=l;
   const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);
   if(c.cota<51)dist=Math.round(recBruta*PART_REC); /* sócio: recebe % da receita, mesmo se o clube der prejuízo */
@@ -2292,12 +2292,28 @@ function quadroDivida(c){const d=c.divida||0,RB=receitaBase(c);
  ${c.cota>=51&&d>0?`<div class="btns">${[[.1,'10%'],[.5,'50%'],[1,'Quitar tudo']].map(([p,n])=>`<button type="button" class="btn sec mini" onclick="pagarDivida('${c.id}',${p})" ${s.dinheiro>=d*p?'':'disabled'}>${n==='Quitar tudo'?n:'Pagar '+n} · ${fmt(d*p)}</button>`).join('')}</div>
  <p class="sm mut" style="margin:2px 0 0">Os botões acima pagam com o seu caixa (do grupo).</p>${(c.caixa||0)>0?`<div class="btns"><button type="button" class="btn mini" onclick="pagarComCaixa('${c.id}')">🏦 Pagar com o caixa do clube · ${fmt(Math.min(d,c.caixa))}</button></div>`:''}
  <p class="sm" style="margin:6px 0 0">📊 Lucro do ano abatendo a dívida: <b>${Math.round((c.autoPag||0)*100)}%</b> <span class="mut">· muda em 💰 Finanças, junto com os dividendos</span></p>`:''}${opcoesDivida(c)}</div>`}
-function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
+
+/* ===== direitos de TV por liga, divididos como na vida real (valores aproximados de 2024/25, em R$) =====
+ eq = parte igual pra todos · pos = pela posição na tabela · aud = audiência/torcida · cur = quanto o topo da tabela leva a mais */
+const TVL={A:{tot:3.3e9,eq:.425,pos:.3,aud:.275,cur:1,ex:2.2},                 // Brasileirão: Libra 40/30/30 e LFU 45/30/25
+ Inglaterra:{tot:20e9,eq:.69,pos:.2,aud:.11,cur:1},                      // Premier League: ~£97 mi iguais por clube, ~£2,7 mi por posição
+ Espanha:{tot:7.7e9,eq:.5,pos:.25,aud:.25,cur:1.9},                       // La Liga: 50% igual, 25% classificação, 25% implantação social
+ Alemanha:{tot:8e9,eq:.5,pos:.4,aud:.1,cur:1.2},'Itália':{tot:5.6e9,eq:.5,pos:.3,aud:.2,cur:1.3},
+ 'França':{tot:3.1e9,eq:.5,pos:.3,aud:.2,cur:1.3},Portugal:{tot:1.2e9,eq:.3,pos:.1,aud:.6,cur:1.5,ex:2},'Arábia':{tot:6e8,eq:.7,pos:.3,aud:0,cur:1}};
+/* quem ganha mais (ou menos) de TV também gasta mais (ou menos) com folha e estrutura, como na vida real */
+function rbCusto(c,RB){return tvLiga(c)?Math.max(RB*.5,RB+tvDe(c,.5)-RB*.32):RB}
+function tvLiga(c){return c.liga==='BR'?(c.div==='A'?'A':null):TVL[c.liga]?c.liga:null}
+function tvDe(c,D){const k=tvLiga(c),L=k&&TVL[k];if(!L)return receitaBase(c)*.32*(.85+.3*D);
+ const l=s.clubes.filter(x=>k==='A'?x.liga==='BR'&&x.div==='A':x.liga===k),n=Math.max(2,l.length),pos=clamp(Math.round(1+(1-D)*(n-1)),1,n);
+ let sw=0;for(let i=1;i<=n;i++)sw+=Math.pow(n-i+1,L.cur);
+ const ck=k+'|'+s.ano+'|'+n;window._tvA=window._tvA||{};let A=window._tvA[ck];if(!A){const w=l.map(x=>[x.id,Math.pow(receitaBase(x),L.ex||.9)]),S=w.reduce((a,x)=>a+x[1],0)||1;A=window._tvA[ck]=Object.fromEntries(w.map(([id,v])=>[id,v/S]))}
+ return L.tot*(L.eq/n+L.pos*Math.pow(n-pos+1,L.cur)/sw+L.aud*(A[c.id]||1/n))}
+function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',tvDe(c,D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
 /* finanças da temporada em andamento: receitas e despesas fixas vão entrando aos poucos; vendas, compras, prêmios e obras entram na hora */
 function finAtual(c){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,fr=T?clamp(T.rodada/T.total,0,1):0,RB=receitaBase(c),mA=masterAtivo(c);
  let D=.5;if(c.tb&&c.tb.j&&c.posUlt){const n=s.clubes.filter(x=>c.liga==='BR'?x.liga==='BR'&&x.divUlt===c.divUlt&&x.tb:x.liga===c.liga&&x.tb).length;if(n>1)D=1-(c.posUlt-1)/(n-1)}
- const rec=[['📺 Direitos de TV',RB*.32*(.85+.3*D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]].map(([n,v])=>[n,v*fr,v]);
- const fix=[['👕 Folha salarial',-RB*.60],['🏟️ Operação e estrutura',-RB*.24],...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,v*fr,v]);
+ const rec=[['📺 Direitos de TV',tvDe(c,D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]].map(([n,v])=>[n,v*fr,v]);
+ const fix=[['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,v*fr,v]);
  const uni=[...(c.premCopa?[['🏆 Copas (premiação por fase)',c.premCopa]]:[]),...(c.premEst?[['🏆 Estadual (cota e premiação)',c.premEst]]:[]),...(c.vendasAno?[['💸 Venda de jogadores',c.vendasAno]]:[]),...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[])].map(([n,v])=>[n,v,v]);
  return{fr,T,l:rec.concat(fix,uni).map(([n,v,a])=>[n,Math.round(v),Math.round(a)])}}
 let finVer={};
@@ -2451,7 +2467,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=2,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=3,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
