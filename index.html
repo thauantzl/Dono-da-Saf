@@ -376,6 +376,11 @@ body{background:#050506!important}
 .atuBar>span{font-size:22px}.atuBar b{display:block;font-size:14px}.atuBar small{color:#9aa4af;font-size:12px}.atuBar div{flex:1;min-width:0}
 .atuBar button{flex:none;background:var(--ac);color:var(--acTx);border:0;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer}
 @keyframes atuIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
+
+.presS{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(var(--acRGB),.08);border:1px solid rgba(var(--acRGB),.35);color:#e6e6e6;border-radius:99px;padding:4px 10px;font-size:12px;cursor:pointer}
+.presS b{color:var(--ac)}.presB{color:var(--ac);letter-spacing:1px;font-size:11px}.presB span{color:#475569}.presS small{color:#8a96a3;font-size:11px}
+.presNv{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}.presNv div{text-align:center;padding:8px 2px;border-radius:12px;border:1px solid #26282c;background:#0f1011;opacity:.55}
+.presNv div.ja{opacity:.85}.presNv div.on{opacity:1;border-color:var(--ac);box-shadow:0 0 14px rgba(var(--acRGB),.35)}.presNv span{display:block;font-size:22px}.presNv b{display:block;font-size:10.5px}.presNv small{font-size:9.5px;color:#8a96a3}
 </style>
 
 </head>
@@ -470,11 +475,11 @@ function fmt(v){const n=Math.abs(v),sg=v<0?'-':'',f=(x,d)=>x.toLocaleString('pt-
 function wpick(arr,w){const ws=arr.map(w),tot=ws.reduce((a,b)=>a+b,0);let r=R()*tot;for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0)return arr[i]}return arr[arr.length-1]}
 const cl=id=>s.clubes.find(c=>c.id===id);
 const MDIV={A:1,B:.45,C:.25,D:.12,E:.05};
-const valor=c=>Math.round(c.vb*(c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1)/1e5)*1e5;
+const valor=c=>Math.round(c.vb*(c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1)*Math.pow(presMult(c),.8)/1e5)*1e5;
 /* piso de receita por divisão (dados reais 2025: na Série A quase todo clube passa de R$ 100 mi só de TV; Série B tem mínimo de R$ 14 mi) */
 const RB_MIN={A:330e6,B:45e6,C:10e6,D:3e6,E:8e5};
 /* a receita não segue mais o valor do clube (isso criava bola de neve). Ela cresce devagar com desempenho e títulos, entre 70% e 180% da receita inicial */
-const receitaBase=c=>{const b=c.rbase||rbIni(c);return c.liga==='BR'?Math.max(b*MDIV[c.div]/MDIV[c.divIni],RB_MIN[c.div]||0):b};
+const receitaBase=c=>{const b=c.rbase||rbIni(c);return (c.liga==='BR'?Math.max(b*MDIV[c.div]/MDIV[c.divIni],RB_MIN[c.div]||0):b)*presMult(c)};
 /* dívida inicial (R$): balanços de 2025. 20 maiores: Sports Value ("Finanças TOP 20 clubes brasileiros em 2025");
    demais da Série A/B: levantamento de endividamento 2025 publicado pelo BP Money. Clubes sem dado = estimativa pelo valor do clube */
 const DIVIDA_REAL={'Corinthians':2447e6,'Atlético-MG':2290.3e6,'Botafogo':1571.2e6,'Cruzeiro':1152.8e6,'Palmeiras':1149.8e6,'Internacional':929.2e6,'Santos':890e6,'São Paulo':858.2e6,'Vasco':839.3e6,'Fluminense':824.4e6,'Grêmio':778.4e6,'Flamengo':472.8e6,'Bragantino':424.9e6,'Sport':379.6e6,'Vitória':350.6e6,'Fortaleza':223.2e6,'Ceará':174.1e6,'Bahia':167.8e6,'Athletico-PR':83.1e6,'Mirassol':0,
@@ -652,7 +657,7 @@ function simularAno(evMsg){
   if(s.negSeq>=3&&!s.falido)quebrar(log,`${s.nome} fechou 3 temporadas seguidas com caixa negativo`)}
  else s.negSeq=0;
  rep.valz=cotas().map(c=>{const a=vIni[c.id]||valor(c),b=valor(c);c.valorTempAnt=a;c.valorTempFim=b;c.vh=(c.vh||[{ano:c.anoCompra||s.ano,v:c.valorCompra||a}]).concat([{ano:s.ano+1,v:b}]).slice(-12);return{c:c.nome,a,b}});
- try{resenhaFimAno(log)}catch(e){console.error(e)}rep.premios=premiosTemporada(log);devolverEmprestados(log);
+ try{presAno(log)}catch(e){console.error(e)}try{resenhaFimAno(log)}catch(e){console.error(e)}rep.premios=premiosTemporada(log);devolverEmprestados(log);
  enxugar();envelhecer();s.ano++;s.clubes.forEach(c=>{if(c.temps&&c.temps.length&&c.elenco)syncF(c)});checaConq();checaDesafio(rep);
  s.clubes.forEach(c=>{if(!c.cota&&c.socios&&c.socios.some(h=>h.tipo!=='assoc'&&h.pct>0)&&R()<.12){c.revOf=s.ano;const f=c.socios.find(h=>h.tipo!=='assoc'&&h.pct>0);rep.linhas.push(`💼 ${f.nome} topa revender o ${c.nome} pra você nesta temporada. Veja em Meus.`)}});meus().forEach(c=>{if(c.master&&c.master.fim===s.ano-1){const m=`👕 Acabou o patrocínio máster do ${c.nome} com ${c.master.marca}. Veja as novas propostas.`;rep.linhas.push(m);addLog(m)}});s.ultRep=rep;return rep}
 
@@ -795,7 +800,7 @@ function obra(cid,tipo,modo){const c=cl(cid),lv=c[tipo]||0;if(lv>=3)return;const
 const TEC_NOMES=['Renato Valente','Jorge Sampaio','Otávio Brandão','Hélio Furtado','Wagner Teles','Sérgio Amaral','Caio Lacerda','Ramiro Ortega','Diego Ferraro','Marcos Quintela','Nuno Barreiros','Álvaro Cienfuegos','Lucas Prado','Ivan Petrović','Gustavo Rangel','Edson Batista'];
 const tecB=c=>c.tec?(c.tec.nivel-3)*.8-(c.formDono&&c.formDono!==formTec(c.tec)?.5:0):0;
 function mercadoTec(c){if(c.mtec&&c.mtec.ano===s.ano)return c.mtec.l;const RB=receitaBase(c),us=new Set([(c.tec||{}).nome]);
- const l=[1,2,3,4].map(()=>{let n;do n=pick(TEC_NOMES);while(us.has(n));us.add(n);const nivel=clamp(ri(2,5)+(R()<.15?1:0),1,5);return{nome:n,nivel,form:pick(Object.keys(FORM)),sal:Math.round(RB*(.008+.012*nivel)*rnd(.85,1.15)/1e5)*1e5}}).sort((a,b)=>b.nivel-a.nivel);
+ const l=[1,2,3,4].map(()=>{let n;do n=pick(TEC_NOMES);while(us.has(n));us.add(n);const nivel=clamp(ri(2,5)+(R()<.15?1:0),1,Math.min(5,2+presNvI(c)));return{nome:n,nivel,form:pick(Object.keys(FORM)),sal:Math.round(RB*(.008+.012*nivel)*rnd(.85,1.15)/1e5)*1e5}}).sort((a,b)=>b.nivel-a.nivel);
  c.mtec={ano:s.ano,l};return l}
 const overCom=(c,t)=>{if(!c.elenco)return null;return Math.round(clamp(xi(c,formTec(t))+(c.bonus||0)+tecB({tec:t}),45,97)*10)/10};
 const estrelasTec=n=>`<span style="color:var(--ac)">${'★'.repeat(n)}</span><span style="color:#475569">${'★'.repeat(5-n)}</span>`;
@@ -1919,10 +1924,10 @@ const vj=p=>Math.round(valorJogador(p.over-(p.ob||0),p.idade,potDe(p)-(p.ob||0))
 const vVenda=p=>Math.round(vj(p)/1e5)*1e5;
 function abrirClube(id){const c=cl(id),el=elenco(c).slice().sort((a,b)=>ORD_POS.indexOf(a.pos)-ORD_POS.indexOf(b.pos)||b.over-a.over),V=valor(c),meu=c.cota>=51,temClube=meus().some(x=>x.id!==id),tit0=titulares(c),tset=tit0.set,timp=tit0.imp;
  openModal(`<div class="row">${escudo(c,44)}<h2 style="flex:1">${esc(c.nome)}</h2><span class="ovr">OVER <b>${c.f.toFixed(1)}</b></span></div>
- <p class="sm mut" style="margin:2px 0 0">${divNome(c)}${c.posUlt&&c.tb?` · ${c.posUlt}º (${c.tb.p} pts)`:''} · clube vale ${fmt(V)}${c.cota?` · você tem ${c.cota}%`:''}</p>
+ <p class="sm mut" style="margin:2px 0 0">${divNome(c)}${c.posUlt&&c.tb?` · ${c.posUlt}º (${c.tb.p} pts)`:''} · clube vale ${fmt(V)}${c.cota?` · você tem ${c.cota}%`:''}</p><div style="margin-top:8px">${presBar(c)}</div>
  <div class="btns">${c.cota<100?`<button type="button" class="btn mini" onclick="abrirCotas('${c.id}')">${c.cota?'Comprar mais cotas':'Comprar cotas'}</button>`:''}<button type="button" class="btn sec mini" onclick="fecharModal()">Fechar</button></div>
  ${!meu&&!temClube?`<div class="card sm">Pra fazer proposta por jogadores você precisa mandar (51% ou mais) em algum clube.</div>`:''}
- ${meu?(()=>{syncF(c);return `<div class="card sm">Over do time <b>${c.f.toFixed(1)}</b> = média dos titulares no ${formDe(c)} <b>${xi(c).toFixed(1)}</b> ${c.bonus>=0?'+':'−'} técnico e entrosamento <b>${Math.abs(c.bonus).toFixed(1)}</b>.${tempB(c)?` <span class="neg">${fmtN(tempB(c))} temporário (${[...new Set(c.temps.map(x=>x.m==='rj'?'recuperação judicial':'jogador insatisfeito'))].join(', ')})</span>.`:''} ⭐ = titular.</div>`})():''}${quadroTitulosClube(c)}${quadroCampo(c)}<div class="card"><h3>Elenco (${el.length}${c.cota>=51?'/'+limElenco(c):''})</h3>${avisoCheio(c)}${REAIS[c.nome]?'<p class="sm mut" style="margin:0 0 4px">Jogadores reais: elencos brasileiros de dezembro de 2026 (os de fora, de meados de 2026). O over é uma estimativa. Nomes da base são gerados.</p>':''}${el.map(p=>{const bloq=p.fechado===s.ano;return `<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${meu&&tset.has(p)?'⭐ ':''}${meu&&p.ordem==='banco'?'🪑 ':''}${esc(p.nome)}${meu&&p.ordem==='joga'?' 👔':''}${convocado(p)?' ✈️':''}${meu&&p.emp?' 🔁':''}${meu&&!p.emp&&contratoDe(p)<=s.ano?' 📄':''}${meu&&timp.has(p)?' <span class="sm neg">(improvisado)</span>':''}${p.base?' 🌱':''} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${stTxt(p)}${convocado(p)?`<br><span style="color:#5aa9ff">✈️ convocado pela seleção · volta na rodada ${p.fora}</span>`:''}<br>vale ${fmt(vj(p))}${meu&&p.custo?` · pago ${fmt(p.custo)} <span class="${vj(p)>=p.custo?'pos':'neg'}">(${vj(p)>=p.custo?'+':''}${fmt(vj(p)-p.custo)})</span>`:''}</span></div>
+ ${meu?(()=>{syncF(c);return `<div class="card sm">Over do time <b>${c.f.toFixed(1)}</b> = média dos titulares no ${formDe(c)} <b>${xi(c).toFixed(1)}</b> ${c.bonus>=0?'+':'−'} técnico e entrosamento <b>${Math.abs(c.bonus).toFixed(1)}</b>.${tempB(c)?` <span class="neg">${fmtN(tempB(c))} temporário (${[...new Set(c.temps.map(x=>x.m==='rj'?'recuperação judicial':'jogador insatisfeito'))].join(', ')})</span>.`:''} ⭐ = titular.</div>`})():''}${quadroTitulosClube(c)}${quadroCampo(c)}<div class="card"><h3>Elenco (${el.length}${c.cota>=51?'/'+limElenco(c):''})</h3>${avisoCheio(c)}${REAIS[c.nome]?'':''}${el.map(p=>{const bloq=p.fechado===s.ano;return `<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${meu&&tset.has(p)?'⭐ ':''}${meu&&p.ordem==='banco'?'🪑 ':''}${esc(p.nome)}${meu&&p.ordem==='joga'?' 👔':''}${convocado(p)?' ✈️':''}${meu&&p.emp?' 🔁':''}${meu&&!p.emp&&contratoDe(p)<=s.ano?' 📄':''}${meu&&timp.has(p)?' <span class="sm neg">(improvisado)</span>':''}${p.base?' 🌱':''} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${stTxt(p)}${convocado(p)?`<br><span style="color:#5aa9ff">✈️ convocado pela seleção · volta na rodada ${p.fora}</span>`:''}<br>vale ${fmt(vj(p))}${meu&&p.custo?` · pago ${fmt(p.custo)} <span class="${vj(p)>=p.custo?'pos':'neg'}">(${vj(p)>=p.custo?'+':''}${fmt(vj(p)-p.custo)})</span>`:''}</span></div>
  ${meu?`<button type="button" class="btn sec mini" onclick="venderMeu('${c.id}','${p.id}')">${p.anuncio&&p.anuncio.ano===s.ano&&p.anuncio.ofertas.length?`Ofertas (${p.anuncio.ofertas.length})`:'Vender'}</button>`:''}${!meu&&temClube?`<button type="button" class="btn mini" onclick="proposta('${c.id}','${p.id}')" ${bloq?'disabled':''}>${bloq?'Fechado':'Proposta'}</button>`:''}</div>`}).join('')}</div>`);try{acSheet(c)}catch(e){}}
 function verJog(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;const meu=c.cota>=51,tit=titulares(c).set.has(p),t=p.st&&p.st.ano===s.ano?p.st:null,car=p.car||{j:0,g:0,a:0};
  const box=(v,l)=>`<div style="flex:1;min-width:64px;text-align:center;background:#0f1822;border:1px solid #22324a;border-radius:12px;padding:10px 4px"><div style="font-size:22px;font-weight:800">${v}</div><div class="sm mut">${l}</div></div>`;
@@ -1962,7 +1967,35 @@ let negJ=null;
 const PREST={Inglaterra:100,Espanha:95,'Itália':88,Alemanha:88,'França':80,'Arábia':72,Portugal:70};
 const prest=c=>c?(c.liga==='BR'?{A:65,B:40,C:25,D:15,E:8}[c.div]:PREST[c.liga]||60):60;
 const nomeLiga=c=>c.liga==='BR'?(c.div==='E'?'o '+estNome(ufDe(c)):'a Série '+c.div):'a '+LIGAS[c.liga];
-function interesse(p,de,b,extra){const nv=clamp((b.f-p.over)*5,-60,20),lg=(prest(b)-prest(de))*.5,id=p.idade>=31?15:p.idade<=23?-5:0;
+/* ===================== PRESTÍGIO DO CLUBE ===================== */
+const PNV=[[0,'🏘️','Municipal'],[20,'🗺️','Estadual'],[45,'🇧🇷','Nacional'],[75,'🌎','Continental'],[110,'🌍','Mundial']];
+function presIni(c){let rb=(c.rbase||rbIni(c));if(c.liga==='BR')rb=Math.max(rb*MDIV[c.div]/MDIV[c.divIni],(RB_MIN[c.div]||0)*.6);const piso=c.liga==='BR'?{A:24,B:20,C:12,D:6,E:2}[c.div]:({Inglaterra:30,Espanha:24,Alemanha:22,'Itália':22,'França':18,Portugal:14,'Arábia':16}[c.liga]||10);return clamp(Math.max(piso,Math.round(PRES_A*Math.log10(Math.max(rb,1e6))+PRES_B)),2,135)}
+const PRES_A=57.5,PRES_B=-446;
+function presPts(c){if(!c)return 0;if(c.prest==null){c.prest=presIni(c);c.prest0=c.prest}return c.prest}
+function presNvI(c){const p=presPts(c);let i=0;PNV.forEach((n,k)=>{if(p>=n[0])i=k});return i}
+/* efeito do prestígio: receitas (e custos), patrocínio e valor do clube andam junto com o que mudou desde o começo */
+function presMult(c){if(!c||c.fake)return 1;const p=presPts(c);return clamp(1+.006*(p-(c.prest0==null?p:c.prest0)),.75,1.8)}
+function presAno(log){const cp=(s.temp&&s.temp.copas)||{},E=(s.temp&&s.temp.est)||{},g={},add=(id,v)=>{if(id)g[id]=(g[id]||0)+v};
+ ['A','B','C','D'].forEach(d=>{const l=ordenar(d),n=l.length;if(n<2)return;const K={A:6,B:3,C:2,D:1}[d];l.forEach((c,i)=>add(c.id,(.5-i/(n-1))*K));add(l[0].id,{A:8,B:4,C:2,D:1.5}[d]);
+  if(d==='A')l.slice(-4).forEach(c=>add(c.id,-5));if(d==='B'){l.slice(0,4).forEach(c=>add(c.id,3));l.slice(-4).forEach(c=>add(c.id,-3))}if(d==='C')l.slice(-4).forEach(c=>add(c.id,-1.5))});
+ Object.keys(LIGAS).forEach(k=>{const l=ordLiga(k),n=l.length;if(n<2)return;const K=k==='Arábia'?3:k==='Portugal'?4:6;l.forEach((c,i)=>add(c.id,(.5-i/(n-1))*K));add(l[0].id,k==='Arábia'?4:k==='Portugal'?5:8);l.slice(-3).forEach(c=>add(c.id,-4))});
+ Object.entries({cb:5,lib:12,sul:5,ucl:15,sup:2,mun:12}).forEach(([k,v])=>{const x=cp[k];if(x&&x.camp){add(x.camp,v);if(x.vice)add(x.vice,v*.35)}});
+ Object.values(E).forEach(e=>{if(e&&e.camp)add(e.camp,1.5)});
+ /* o prestígio volta aos poucos pro "tamanho histórico" do clube, e esse tamanho histórico também vai mudando devagar com o tempo */
+ s.clubes.forEach(c=>{if(c.fake)return;const i0=presNvI(c),p=presPts(c),b=c.presBase==null?c.prest0:c.presBase;const gg=g[c.id]||0,np=clamp(p+(b-p)*.2+(gg>0?gg*clamp((150-p)/100,.1,1.2):gg),0,160);/* quanto maior o clube, mais difícil crescer */
+  c.prest=Math.round(np*10)/10;c.presBase=Math.round((b+(np-b)*.06)*10)/10;const i1=presNvI(c);
+  c.presH=(c.presH||[]).concat([[s.ano,Math.round(c.prest)]]).slice(-12);
+  if(i1!==i0&&(c.cota>0||i1>=3)){const N=PNV[i1];log(`🏅 ${c.nome} ${i1>i0?'sobe':'cai'} de prestígio: agora é um clube ${N[2].toUpperCase()} ${N[1]}`)}})}
+function presBar(c){const p=presPts(c),i=presNvI(c),N=PNV[i],nx=PNV[i+1],fr=nx?clamp((p-N[0])/(nx[0]-N[0]),0,1):1,on=Math.max(nx?0:5,Math.round(fr*5));
+ return `<button type="button" class="presS" onclick="if(window.event)event.stopPropagation();verPrest('${c.id}')">🏅 Prestígio: <b>${N[2]}</b> <span class="presB">${'▰'.repeat(on)}<span>${'▱'.repeat(5-on)}</span></span>${nx?`<small>→ ${N===nx?'':nx[2]}</small>`:'<small>topo</small>'}</button>`}
+function verPrest(id){const c=cl(id),p=presPts(c),i=presNvI(c),nx=PNV[i+1],h=(c.presH||[]).slice(-6);
+ openModal(`<h2>🏅 Prestígio do ${esc(c.nome)}</h2><p>O prestígio mostra o <b>tamanho e a fama</b> do clube no futebol. Ele sobe com títulos, boas campanhas, acessos e copas, e cai com rebaixamentos e anos ruins. Sem conquistas, ele volta aos poucos pro tamanho histórico do clube.</p>
+ <div class="presNv">${PNV.map((n,k)=>`<div class="${k===i?'on':k<i?'ja':''}"><span>${n[1]}</span><b>${n[2]}</b><small>${n[0]}+ pts</small></div>`).join('')}</div>
+ <p style="margin:12px 0 4px"><b>${Math.round(p)} pontos</b>${nx?` · faltam <b>${Math.ceil(nx[0]-p)}</b> pra virar <b>${nx[2]}</b>`:' · nível máximo!'}</p>
+ <p class="sm mut">O que muda com o prestígio: <b>patrocínio, TV, bilheteria e valor do clube</b>, e quais <b>jogadores e técnicos</b> aceitam vir.</p>
+ <p class="sm mut">Quanto vale: Champions +15 · Libertadores ou Mundial +12 · Brasileirão ou liga europeia +8 · Copa do Brasil +5 · Série B +4 · acesso +3 · estadual +1,5 · rebaixamento −5. Sem conquistas, o prestígio volta aos poucos pro tamanho histórico do clube.</p>
+ ${h.length?`<p class="sm">Histórico: ${h.map(x=>`${x[0]}: <b>${x[1]}</b>`).join(' · ')}</p>`:''}<button type="button" class="btn sec" style="width:100%" onclick="voltarModal()">Voltar</button>`)}
+function interesse(p,de,b,extra){const nv=clamp((b.f-p.over)*5,-60,20),lg=(prest(b)-prest(de))*.5+clamp((presPts(b)-presPts(de))*.15,-15,15),id=p.idade>=31?15:p.idade<=23?-5:0;
  const v=clamp(Math.round(60+nv+lg+id+(extra||0)),0,100);
  const motivo=nv<=lg-10?`acha o ${b.nome} fraco demais pra ele (over ${b.f.toFixed(1)})`:`não quer jogar ${nomeLiga(b)}`;return{v,motivo}}
 /* luvas (bônus pro jogador): interesse alto = nada; médio = 10% a 50%; baixo = caminhão de dinheiro (até ~200% do valor) */
@@ -2213,7 +2246,7 @@ function render(){aplicaAcento();const app=document.getElementById('app');docume
 const MARCAS=['Banco Áureo','Velox Telecom','Nexa Energia','Fly Brasil','Mercado Sol','Atlas Seguros','Tropical Bebidas','Orbit Tech','Rota Logística','Prisma Saúde','Vértice Motors','Azul Petróleo'];
 const MASTER_REAL={'Flamengo':268e6,'Corinthians':150e6,'Palmeiras':100e6,'Fluminense':86e6,'Vasco':70e6,'Bahia':19e6,'Fortaleza':17.5e6,'Vitória':10e6};
 const DIVM={A:1,B:.35,C:.12,D:.05,E:.02};
-function valorMaster(c){return Math.round(valorMaster0(c)*(c.rjAte&&s.ano<=c.rjAte?.8:1)/1e5)*1e5}
+function valorMaster(c){return Math.round(valorMaster0(c)*presMult(c)*(c.rjAte&&s.ano<=c.rjAte?.8:1)/1e5)*1e5}
 function valorMaster0(c){const F=c.f-tempB(c);const div=c.liga==='BR'?DIVM[c.div]:.5;
  if(MASTER_REAL[c.nome])return Math.round((perf().patro||1)*MASTER_REAL[c.nome]*Math.exp((F-c.base)*.08)*(c.liga==='BR'?DIVM[c.div]/DIVM[c.divIni]:1)/1e5)*1e5;
  const marca=clamp(Math.sqrt(c.vb/2e9),.2,1.8);
@@ -2382,6 +2415,7 @@ function resenhaSync(){s.feedLogN=s.feedLogN==null?s.log.length:s.feedLogN;const
   if((m=t.match(/^🏆 (.+?) é campeão (?:do|da) (.+?) (\d{4})!/))){const c=clPorNome(m[1]);if(c&&c.id)postTitulo(c,m[2],+m[3])}
   else if((m=t.match(/^🏆 (.+?) \(\d+% seu\) foi campeão: (.+?)!$/))){const c=clPorNome(m[1]);if(c&&c.id)postTitulo(c,m[2],x.ano||s.ano)}
   else if((m=t.match(/^🏆 Bola de Ouro (\d{4}): (.+?) \((.+?)\) · (\d+) gols/)))postar('num','DG',`🌟 ${m[2]} (${m[3]}) é o vencedor da Bola de Ouro ${m[1]}! Foram ${m[4]} gols na temporada.`,null,{peso:2})
+  else if((m=t.match(/^🏅 (.+?) (sobe|cai) de prestígio: agora é um clube (\S+)/))){const c=clPorNome(m[1]);if(c&&c.id)postar(m[2]==='sobe'?'clube':'imp',m[2]==='sobe'?'c:'+c.id:'PN',m[2]==='sobe'?`🎉 O ${c.nome} agora é um clube ${m[3]}! O tamanho do clube cresceu junto com as conquistas. 🏅`:`📉 Fase ruim derruba o prestígio: o ${c.nome} agora é um clube ${m[3]}.`,null,{cm:coms(m[2]==='sobe'?'tit':'der',2),peso:2})}
   else if((m=t.match(/^⬆️ (.+?) subiu para a (.+?)!/))){const c=clPorNome(m[1]);if(c&&c.id)postar('clube','c:'+c.id,`⬆️ ACESSO CONFIRMADO! O ${c.nome} está na ${m[2]}! 💥`,null,{cm:coms('tit',2),peso:1.6})}})}
 const artComp=n=>/^(Copa|Liga|Champions|Libertadores|Sul-Americana|Supercopa|Recopa|Série|Serie|Premier|La Liga|Bundesliga|Ligue|Saudi|Eredivisie)/i.test(n)?'a':'o';
 function postTitulo(c,comp,ano){comp=comp.replace(/\s*\(.*?\)\s*/g,' ').trim();const tits=(s.titulos||[]).filter(t=>t.clube===c.nome&&t.nome===comp).map(t=>t.ano);let seq=1;while(tits.includes(ano-seq))seq++;
@@ -2467,7 +2501,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=3,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=4,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -2531,7 +2565,7 @@ function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),v
   const [k1,k2]=CORES[c.nome]||corNome(c.nome);
   return `<div class="card ccard" id="cl_${c.id}" style="${varsAc(c)}scroll-margin-top:110px${dono?';border-color:rgba(var(--acRGB),.33)':''};background:radial-gradient(420px 180px at 0 0,${k1}38,transparent 70%),linear-gradient(165deg,rgba(28,40,52,.96),rgba(14,20,28,.96))">
    <div class="cban" style="background:linear-gradient(125deg,${k1} 0 58%,${k2} 58% 100%)"><i></i><span>${esc(localDe(c))}</span></div>
-   <div class="row" style="align-items:flex-start"><span class="cesc">${escudo(c,58)}</span><div style="flex:1;min-width:0;padding-top:4px"><h3 style="margin:0">${esc(c.nome)}</h3><div style="margin-top:4px"><span class="pill ${dono?'gold':''}">${dono?'👑':'🤝'} ${c.cota}%</span> <span class="pill">${divNome(c)}</span></div></div>${anelOver(c.f)}</div>
+   <div class="row" style="align-items:flex-start"><span class="cesc">${escudo(c,58)}</span><div style="flex:1;min-width:0;padding-top:4px"><h3 style="margin:0">${esc(c.nome)}</h3><div style="margin-top:4px"><span class="pill ${dono?'gold':''}">${dono?'👑':'🤝'} ${c.cota}%</span> <span class="pill">${divNome(c)}</span></div><div style="margin-top:6px">${presBar(c)}</div></div>${anelOver(c.f)}</div>
    <div class="tabs">${abas.map(([k,ic,n,b])=>`<button type="button" class="tab ${ab===k?'on':''}" onclick="cardTab['${c.id}']='${k}';render()"><span>${ic}</span>${n}${b}</button>`).join('')}</div>
    ${corpo}</div>`}
 
@@ -2675,13 +2709,14 @@ const GRUPOS=[['🔵','City Football Group',[['Manchester City',100],['Girona',4
 ['🐔','Galo Holding',[['Atlético-MG',75]]],['🦊','Pedro Lourenço',[['Cruzeiro',90]]]];
 function valorGrupos(){const g=grupos().map(({ic,nome:n,l})=>{const it=l.map(([nm,pc])=>{const c=s.clubes.find(x=>x.nome===nm);if(!c)return null;const ef=pc*(100-c.cota)/100;return ef>0.5?{c,pc:ef,v:liquido(c)*ef/100}:null}).filter(Boolean);return{ic,nome:n,it,v:it.reduce((a,x)=>a+x.v,0)}}).filter(x=>x.it.length);
  const meu=cotas().map(c=>({c,pc:c.cota,v:liquido(c)*c.cota/100}));g.push({ic:'⭐',nome:s.nome,it:meu,v:meu.reduce((a,x)=>a+x.v,0),eu:true});return g.sort((a,b)=>b.v-a.v)}
-function segRank(){const cl=rankF!=='grupos';return `<div class="seg"><button type="button" class="${cl?'on':''}" onclick="rankF='global';render()">🏟️ Clubes</button><button type="button" class="${cl?'':'on'}" onclick="rankF='grupos';render()">💼 Grupos</button></div>${cl?`<div class="chips">${[['global','🌍 Global'],['br','🇧🇷 Só brasileiros']].map(([k,n])=>`<button type="button" class="chip ${rankF===k?'on':''}" onclick="rankF='${k}';rankN=50;render()">${n}</button>`).join('')}</div>`:''}`}
+function segRank(){const cl=rankF!=='grupos';return `<div class="seg"><button type="button" class="${cl?'on':''}" onclick="rankF='global';render()">🏟️ Clubes</button><button type="button" class="${cl?'':'on'}" onclick="rankF='grupos';render()">💼 Grupos</button></div>${cl?`<div class="chips">${[['global','🌍 Global'],['br','🇧🇷 Só brasileiros'],['prest','🏅 Prestígio']].map(([k,n])=>`<button type="button" class="chip ${rankF===k?'on':''}" onclick="rankF='${k}';rankN=50;render()">${n}</button>`).join('')}</div>`:''}`}
 function tGrupos(){const g=valorGrupos(),pos=g.findIndex(x=>x.eu)+1;
  return `<p class="sm mut" style="margin:8px 0">Grupos donos de clubes pelo valor das participações (valor de mercado dos clubes, com desconto da dívida). Participações aproximadas de 2026. Seu caixa não entra na conta.</p>
  <p class="sm" style="margin:0 0 8px">⭐ <b>${esc(s.nome)}</b> está em <b>${pos}º</b>${pos>1?` · faltam ${fmt(g[pos-2].v-g[pos-1].v)} pra passar ${esc(g[pos-2].nome)}`:' · o maior grupo do futebol! 👑'}</p>
  ${g.map((x,i)=>`<details class="card grp ${x.eu?'eu':''}" style="margin-top:8px;padding:10px 12px"><summary class="row" style="list-style:none;cursor:pointer"><b style="font-family:var(--head);font-size:18px;width:24px;color:#c9d4e2">${i+1}</b><span style="font-size:22px">${x.ic}</span><span style="flex:1;min-width:0"><b>${esc(x.nome)}</b><br><span class="sm mut">${x.it.length} clube${x.it.length===1?'':'s'}</span></span><b style="font-family:var(--head);font-size:18px" class="${x.eu?'':'pos'}">${fmt(x.v)}</b></summary>
   <div style="margin-top:8px">${x.it.length?x.it.map(y=>`<div class="row" style="padding:5px 0;border-top:1px solid var(--line)" onclick="abrirClube('${y.c.id}')">${escudo(y.c,20)}<span class="sm" style="flex:1">${esc(y.c.nome)} · ${Math.round(y.pc)}%</span><span class="sm">${fmt(y.v)}</span></div>`).join(''):'<p class="sm mut">Nenhum clube ainda.</p>'}</div></details>`).join('')}`}
-function tRank(){if(rankF==='grupos')return `<div class="card">${segRank()}</div>${tGrupos()}`;const l=s.clubes.filter(c=>rankF==='global'||c.liga==='BR').sort((a,b)=>valor(b)-valor(a)),tot=l.length;
+function tRank(){if(rankF==='grupos')return `<div class="card">${segRank()}</div>${tGrupos()}`;
+ if(rankF==='prest'){const l=s.clubes.filter(c=>!c.fake).sort((a,b)=>presPts(b)-presPts(a)).slice(0,rankN);return `<div class="card">${segRank()}<p class="sm mut" style="margin:8px 0">Clubes de maior prestígio: sobe com títulos e boas campanhas. Toque no selo pra entender.</p><table class="tabela">${l.map((c,i)=>`<tr class="lin ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,22)}<span><b>${esc(c.nome)}</b><br><span class="sm mut">${c.liga==='BR'?divNome(c):esc(LIGAS[c.liga]||'')}</span></span></div></td><td class="r"><b>${PNV[presNvI(c)][1]} ${PNV[presNvI(c)][2]}</b><br><span class="sm mut">${Math.round(presPts(c))} pts</span></td></tr>`).join('')}</table>${rankN<s.clubes.length?`<div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="rankN+=50;render()">Ver mais</button></div>`:''}</div>`}const l=s.clubes.filter(c=>rankF==='global'||c.liga==='BR').sort((a,b)=>valor(b)-valor(a)),tot=l.length;
  const lin=l.slice(0,rankN).map((c,i)=>{const v=valor(c),v0=vIni(c),dv=v0?(v/v0-1)*100:0;
   return `<tr class="lin ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,22)}<span><b>${esc(c.nome)}</b><br><span class="sm mut">${c.liga==='BR'?divNome(c):esc(LIGAS[c.liga])}</span></span></div></td><td class="r"><b>${fmt(v)}</b><br><span class="sm ${dv>=0.5?'pos':dv<=-0.5?'neg':'mut'}">${Math.abs(dv)<0.5?'=':(dv>0?'▲ ':'▼ ')+Math.abs(dv).toFixed(0)+'%'}</span></td></tr>`}).join('');
  const meusR=l.map((c,i)=>[c,i+1]).filter(([c])=>c.cota>0);
