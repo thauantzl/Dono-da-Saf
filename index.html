@@ -1180,7 +1180,8 @@ const mkFiltrado=()=>Object.keys(MK0).some(k=>mk[k]!==MK0[k]);
 function limparFiltros(){Object.assign(mk,MK0,{lim:30});render();toast('🧹 Filtros limpos')}
 const ONDE=[['todos','Todo o mundo'],['BR','Só Brasil'],['A','Série A'],['B','Série B'],['C','Série C'],['D','Série D'],['E','Sem divisão'],['EXT','Só exterior'],...Object.keys(LIGAS).map(k=>['L:'+k,LIGAS[k]]),['LIVRE','Livres (empresários)']];
 const mkBuy=()=>{const l=meus();if(!l.length)return null;return l.find(c=>c.id===mk.buy)||l[0]};
-const precoEst=(p,c)=>p.pedido&&p.pedidoAno===s.ano?p.pedido:Math.round(vj(p)*(c&&p.over>=c.f?1.25:1.05)*(fimContrato(p)?.4:1)/1e5)*1e5;
+const pedidoDe=(p,c)=>{if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(c&&p.over>=c.f?1.25:1)*(perf().pede||1)*(fimContrato(p)?.4:1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}return p.pedido};
+const precoEst=(p,c)=>c?pedidoDe(p,c):Math.round(vj(p)*1.05/1e5)*1e5;
 function mkLista(){const b=mkBuy(),q=mk.q.trim().toLowerCase(),obs=new Set(s.obs||[]),out=[];
  const ok=(p)=>(!q||p.nome.toLowerCase().includes(q))&&(!mk.pos||p.pos===mk.pos)&&(!mk.idade||p.idade<=mk.idade)&&p.over>=mk.omin&&(!mk.pot||potDe(p)>=mk.pot)&&(!mk.obs||obs.has(p.id));
  if(mk.onde==='todos'||mk.onde==='LIVRE'){if(b)listaEmp(b).forEach(p=>{if(ok(p)&&(!mk.preco||p.preco<=mk.preco))out.push({p,c:null,preco:p.preco,livre:1})})}
@@ -1199,7 +1200,7 @@ function mkResHtml(){const b=mkBuy(),{l,tot}=mkLista(),obs=new Set(s.obs||[]);if
  return `<p class="sm mut" style="margin:8px 0">${tot} jogador${tot===1?'':'es'} encontrado${tot===1?'':'s'}${tot>mk.lim?` · mostrando ${Math.min(mk.lim,l.length)}`:''}</p>`+l.slice(0,mk.lim).map(x=>{const p=x.p,c=x.c,t=p.st&&p.st.ano===s.ano?p.st:null;
   const g=x.g!=null?x.g:(b?dF(b,()=>{b.elenco.push(p)}):0),I=b?interesse(p,c||b,b,x.livre?15:0):null;
   return `<div class="item"><div class="tx" style="cursor:pointer" onclick="${c?`verJog('${c.id}','${p.id}')`:''}"><b>${esc(p.nome)}${p.base?' 🌱':''} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">${c?`${escudo(c,16)} ${esc(c.nome)}`:`🕴️ livre · ${esc(p.emp)}`} · ${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span> · pot. ${estrelas(p)}${t&&t.j?`<br>📊 ${t.j} J · ${t.g} G · ${t.a} A · nota ${fmtN(t.n/t.j)}`:''}
-   <br>💰 <b style="color:#fff">${fmt(x.preco)}</b>${b?` · <b class="${g>0.05?'pos':g<-0.05?'neg':''}">${g>=0?'+':''}${g.toFixed(1)} over</b>${I?` · ${I.v>=60?'<span class="pos">topa vir</span>':I.v>=35?'topa com luvas':'<span class="neg">🤔 não convencido</span>'}`:''}`:''}</span></div>
+   <br>💰 <b style="color:#fff">${fmt(x.preco)}</b>${c&&fimContrato(p)?` <span class="pos">📄 último ano (vale ${fmt(vj(p))})</span>`:''}${b?` · <b class="${g>0.05?'pos':g<-0.05?'neg':''}">${g>=0?'+':''}${g.toFixed(1)} over</b>${I?` · ${I.v>=60?'<span class="pos">topa vir</span>':I.v>=35?'topa com luvas':'<span class="neg">🤔 não convencido</span>'}`:''}`:''}</span></div>
    <div style="display:flex;flex-direction:column;gap:6px"><button type="button" class="btn mini" ${b?'':'disabled'} onclick="${c?`proposta('${c.id}','${p.id}')`:`contratarEmp('${b?b.id:''}','${p.id}')`}">${c?'Proposta':'Contratar'}</button><button type="button" class="btn sec mini" onclick="togObs('${p.id}')">${obs.has(p.id)?'★ Seguindo':'☆ Seguir'}</button></div></div>`}).join('')
   +(l.length>mk.lim?`<div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="mk.lim+=30;mkRes()">Mostrar mais</button></div>`:'')}
 function tMercado(){const b=mkBuy(),sel=(k,ops)=>`<select style="width:100%;background:#0f1822;color:#fff;border:1px solid #2a3b4d;border-radius:10px;padding:9px;font:inherit;font-weight:600" onchange="mkSet('${k}',${typeof mk[k]==='number'?'+this.value':'this.value'})">${ops.map(([v,n])=>`<option value="${v}" ${String(mk[k])===String(v)?'selected':''}>${n}</option>`).join('')}</select>`;
@@ -2199,16 +2200,16 @@ const luvasPct=i=>i>=60?0:i>=35?clamp((60-i)/25*.4+.1,.1,.5):.5+(35-i)*.045;
 function intTxt(p,de,b,extra){const I=interesse(p,de,b,extra);const cor=I.v>=60?'pos':I.v>=35?'':'neg';
  return `Interesse em ir pro ${esc(b.nome)}: <b class="${cor}">${I.v}/100</b> · ${I.v>=60?'topa vir':I.v>=35?`topa, mas cobra luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`:`🤔 não está convencido (${esc(I.motivo)}). Só vem com um caminhão de dinheiro: luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`}`}
 function proposta(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;if(p.empDe)return toast('Esse jogador está emprestado: o clube dono dele não negocia agora.');
- if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(p.over>=c.f?1.25:1)*(perf().pede||1)*(fimContrato(p)?.4:1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}
+ pedidoDe(p,c);
  if(!negJ||negJ.jid!==jid)negJ={cid,jid,tent:0,msg:''};renderProposta()}
 function renderProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.jid),v=vj(p),compr=meus().filter(x=>x.id!==c.id);
  openModal(`<p class="sm mut">Proposta ao ${esc(c.nome)} · tentativa ${negJ.tent+1} de 3</p><h2>${esc(p.nome)}</h2><p class="sm mut" style="margin:2px 0 0">${posNome(p)} · ${p.idade} anos · over ${p.over}</p>${meus().map(avisoCheio).join('')}
- <p class="sm">Valor de mercado: <b>${fmt(v)}</b></p>${negJ.msg?`<div class="card">${esc(negJ.msg)}</div>`:''}
+ <p class="sm">Valor de mercado: <b>${fmt(v)}</b>${p.pedido&&p.pedidoAno===s.ano?` · o ${esc(c.nome)} pede <b>${fmt(p.pedido)}</b>`:''}</p>${fimContrato(p)?`<div class="alerta sm" style="margin:6px 0">📄 <b>Último ano de contrato.</b> Ele vale ${fmt(v)}, mas como o contrato acaba no fim de ${s.ano}, o ${esc(c.nome)} aceita vender por bem menos: pede ${fmt(p.pedido)}.</div>`:''}${negJ.msg?`<div class="card">${esc(negJ.msg)}</div>`:''}
  <label class="f"><span>Vai jogar em qual clube seu?</span><select id="pBuy" onchange="document.getElementById('pInt').innerHTML=intTxt(elenco(cl(negJ.cid)).find(x=>x.id===negJ.jid),cl(negJ.cid),cl(this.value),negJ.extra)">${compr.map(x=>`<option value="${x.id}">${esc(x.nome)} (over ${x.f.toFixed(1)})</option>`).join('')}</select></label>
  <p class="sm" id="pInt" style="margin:6px 0">${compr[0]?intTxt(p,c,compr[0],negJ.extra):''}</p>
- <label class="f"><span>Sua oferta ao clube (R$)</span><input id="pVal" inputmode="numeric" value="${negJ.sug||v}"></label>
+ <label class="f"><span>Sua oferta ao clube (R$)</span><input id="pVal" inputmode="numeric" value="${negJ.sug||(p.pedido&&p.pedidoAno===s.ano?p.pedido:v)}"></label>
  <label class="f"><span>Quem paga?</span><select id="pPag"><option value="clube">O clube que contrata · à vista (despesa)</option>${[2,3,4].map(n=>`<option value="clube${n}">O clube que contrata · em ${n}x (+${(n-1)*5}%), 1 por temporada</option>`).join('')}<option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>
- <div class="btns">${[.8,1,1.2,1.5].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('pVal').value=${Math.round(v*m)}">${fmt(v*m)}</button>`).join('')}</div>
+ <div class="btns">${(()=>{const bs=p.pedido&&p.pedidoAno===s.ano?p.pedido:v;return [.8,.9,1,1.2].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('pVal').value=${Math.round(bs*m)}">${fmt(bs*m)}</button>`).join('')})()}</div>
 
  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="enviarProposta()">Enviar proposta</button><button type="button" class="btn sec" onclick="abrirClube('${c.id}')">Voltar</button></div>`)}
 function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.jid);if(!p)return;
@@ -2811,7 +2812,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=32,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=33,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
