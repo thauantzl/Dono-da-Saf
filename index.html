@@ -1381,7 +1381,8 @@ function jornal(ini,fim,res,logAntes){const n=[],A=s.clubes.filter(c=>c.liga==='
   else if(humor(c)<30)n.push(`Torcida do ${c.nome} protesta na porta do estádio`)});
  const art=jogLiga('A').sort((x,y)=>y.p.st.gl-x.p.st.gl)[0];if(art&&art.p.st.gl>=5)n.push(`${art.p.nome} (${art.c.nome}) lidera a artilharia com ${art.p.st.gl} gols`);
  const tr=(window._tr||[]).slice().sort((a,b)=>b.v-a.v)[0];if(tr)n.push(`${tr.nome} troca o ${tr.de} pelo ${tr.para} por ${fmt(tr.v)}`);window._tr=[];
- const novos=(s.log||[]).slice(-Math.max(0,(s.log||[]).length-logAntes)).map(x=>x.t||x).filter(t=>/💸|✍️|🏆|⬆️|💀/.test(t)).slice(0,2).map(t=>t.replace(/^[^\wÀ-ú]+/,'').split('. ')[0]);
+ /* só o que entrou no registro neste mês (slice(-0) pegava o registro inteiro e repetia títulos antigos) */
+ const novos=(s.log||[]).slice(Math.min(logAntes,(s.log||[]).length)).map(x=>x.t||x).filter(t=>/💸|✍️|🏆|⬆️|💀/.test(t)).slice(0,2).map(t=>t.replace(/^[^\wÀ-ú]+/,'').split('. ')[0]);
  n.push(...novos);const sel=n.slice(0,4);{const ja=new Set((s.jornal||[]).filter(x=>x.ano===s.ano).map(x=>x.t));s.jornal=(s.jornal||[]).concat(sel.filter(t=>!ja.has(t)&&(ja.add(t),true)).map(t=>({ano:s.ano,mes:mesDe(fim)[0],t}))).slice(-40)}return sel}
 const quadroJornal=l=>l&&l.length?`<div class="card jornal"><h3>📰 Jornal do mês</h3>${l.map(t=>`<p class="sm" style="margin:4px 0">• ${esc(t)}</p>`).join('')}</div>`:'';
 function jornalHist(){const j=(s.jornal||[]).slice(-12).reverse();if(!j.length)return '';return `<div class="card jornal"><h3>📰 Últimas manchetes</h3>${j.map(x=>`<p class="sm" style="margin:4px 0"><span class="mut">${x.mes} ${x.ano}</span> · ${esc(x.t)}</p>`).join('')}</div>`}
