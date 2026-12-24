@@ -2730,11 +2730,13 @@ const MOM={bom:['sonho','tecbom','artfica','objetivo'],normal:['objetivo','refor
 function artDe(c){return (c.elenco||[]).filter(p=>p.st&&p.st.ano===s.ano&&(p.st.gl||0)>=3).sort((a,b)=>b.st.gl-a.st.gl)[0]||null}
 function zonaCai(c){if(!c.tb||!c.posUlt)return false;const n=c.liga==='BR'?s.clubes.filter(x=>x.liga==='BR'&&x.divUlt===c.divUlt&&x.tb).length:s.clubes.filter(x=>x.liga===c.liga&&x.tb).length;return c.divUlt!=='D'&&c.posUlt>n-4&&n>8}
 function momento(c){const st=metaStatus(c),h=humor(c);if(h<35||st==='nao'||zonaCai(c))return 'ruim';if(h>=60&&(st==='ok'||st==='meio'))return 'bom';return 'normal'}
-function addEntrev(c,k,forca){s.entrev=s.entrev||[];if(s.entrev.some(e=>e.c===c.id&&e.k===k))return;if(!forca&&(s.entrev.length>=3||s.entrev.some(e=>e.c===c.id)))return;
- const P=PERG[k];if(!P||(P.c&&!P.c(c)))return;const j=pick(['EA','PN','BN']);s.entrev.push({id:'e'+(s.feedQ||0)+ri(1,999),c:c.id,k,j,bl:s.feedBl||0,ano:s.ano,mom:k==='campeao'?'bom':k==='goleada'?'ruim':momento(c)});if(s.entrev.length>4)s.entrev.shift()}
+/* a mesma pergunta não se repete pro mesmo clube na mesma temporada (goleada e título podem) */
+const jaPerg=(c,k)=>(s.entHist||{})[c.id+'|'+k]===s.ano;
+function addEntrev(c,k,forca){s.entrev=s.entrev||[];if(s.entrev.some(e=>e.c===c.id&&e.k===k))return;if(!forca&&jaPerg(c,k))return;if(!forca&&(s.entrev.length>=3||s.entrev.some(e=>e.c===c.id)))return;
+ const P=PERG[k];if(!P||(P.c&&!P.c(c)))return;const j=pick(['EA','PN','BN']);s.entHist=s.entHist||{};s.entHist[c.id+'|'+k]=s.ano;s.entrev.push({id:'e'+(s.feedQ||0)+ri(1,999),c:c.id,k,j,bl:s.feedBl||0,ano:s.ano,mom:k==='campeao'?'bom':k==='goleada'?'ruim':momento(c)});if(s.entrev.length>4)s.entrev.shift()}
 function gerarEntrev(){s.entrev=(s.entrev||[]).filter(e=>{const c=cl(e.c);if(!c||!(c.cota>=51))return false;if((s.feedBl||0)-e.bl>=2){mudaHumor(c,-2,'dono fugiu da imprensa');postar('imp',e.j,`🙊 Dono do ${c.nome} não atende a imprensa e foge das perguntas.`,null,{ref:c,cm:coms('der',1)});return false}return true});
  if(s.goleada){const c=cl(s.goleada);s.goleada=null;if(c)addEntrev(c,'goleada',1)}
- cotas().filter(c=>c.cota>=51).forEach(c=>{if(R()<.38){const l=MOM[momento(c)].filter(k=>!PERG[k].c||PERG[k].c(c));if(l.length)addEntrev(c,pick(l))}})}
+ cotas().filter(c=>c.cota>=51).forEach(c=>{if(R()<.38){const l=MOM[momento(c)].filter(k=>(!PERG[k].c||PERG[k].c(c))&&!jaPerg(c,k));if(l.length)addEntrev(c,pick(l))}})}
 function txtPerg(t,c){const a=artDe(c),m=metaDe(c);return t.replace(/\{c\}/g,c.nome).replace(/\{tec\}/g,c.tec?c.tec.nome:'o técnico').replace(/\{art\}/g,a?a.nome:'O artilheiro').replace(/\{meta\}/g,m?m.desc.toLowerCase():'fazer uma boa temporada')}
 function abrirEntrev(id){const e=(s.entrev||[]).find(x=>x.id===id),c=e&&cl(e.c);if(!c)return;const P=PERG[e.k],J=REDE[e.j],cor={bom:'#22c55e',normal:'#eab308',ruim:'#ef4444'}[e.mom];
  openModal(`<div class="colet"><div class="coBg">${escudo(c,120)}</div><div class="coTop"><span class="rsAv" style="background:${J[2]}">${J[3]}</span><div><b>${J[0]}</b><small>Coletiva · ${esc(c.nome)}</small></div><span class="coMom" style="color:${cor};border-color:${cor}">${{bom:'clima leve',normal:'clima neutro',ruim:'clima pesado'}[e.mom]}</span></div>
@@ -2794,7 +2796,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=28,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=29,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
