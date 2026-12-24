@@ -313,6 +313,28 @@ body{background:#050506!important}
 .dOrig{opacity:.35}
 .dFant{transform:scale(1.15);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
 .dAlvo{outline:2px dashed var(--ac);outline-offset:3px;border-radius:12px;background:rgba(var(--acRGB),.12)!important}
+
+/* abertura de jogo grande */
+.ijogo{position:fixed;inset:0;z-index:9000;overflow:hidden;background:#050506;display:grid;place-items:center;cursor:pointer;animation:ijIn .25s ease both}
+.ijogo.sai{animation:ijOut .38s ease both}
+.ij-l,.ij-r{position:absolute;top:-20%;bottom:-20%;width:75%;opacity:.55}
+.ij-l{left:-25%;background:linear-gradient(90deg,var(--c1),transparent);transform:skewX(-12deg) translateX(-100%);animation:ijL .5s cubic-bezier(.2,.9,.3,1) .05s both}
+.ij-r{right:-25%;background:linear-gradient(270deg,var(--c2),transparent);transform:skewX(-12deg) translateX(100%);animation:ijR .5s cubic-bezier(.2,.9,.3,1) .05s both}
+.ij-ct{position:relative;text-align:center;width:100%;padding:0 16px}
+.ij-tag{display:inline-block;font:900 30px/1 var(--head);letter-spacing:.08em;color:#fff;padding:10px 22px;border:2px solid var(--ac);border-radius:14px;box-shadow:0 0 24px rgba(var(--acRGB),.55),inset 0 0 18px rgba(var(--acRGB),.25);text-shadow:0 0 14px rgba(var(--acRGB),.8);animation:ijTag .6s cubic-bezier(.2,1.4,.4,1) .35s both,ijPulso 1.1s ease-in-out 1s infinite}
+.ij-vs{display:flex;align-items:center;justify-content:center;gap:10px;margin:34px 0 22px}
+.ij-t{display:flex;flex-direction:column;align-items:center;gap:10px;width:38%}
+.ij-t b{font:800 17px/1.15 var(--head);color:#fff;text-shadow:0 2px 6px #000}
+.ij-th{animation:ijTh .55s cubic-bezier(.2,1.2,.4,1) .55s both}.ij-ta{animation:ijTa .55s cubic-bezier(.2,1.2,.4,1) .55s both}
+.ij-x{font:900 34px/1 var(--head);color:var(--ac);text-shadow:0 0 18px rgba(var(--acRGB),.8);animation:ijX .45s cubic-bezier(.2,1.6,.4,1) .9s both}
+.ij-sub{font-size:13px;color:#c9d1d9;letter-spacing:.04em;animation:ijIn .4s ease 1.1s both}
+.ij-dica{margin-top:26px;font-size:11px;color:#6b7280;animation:ijIn .4s ease 1.6s both}
+@keyframes ijIn{from{opacity:0}to{opacity:1}}@keyframes ijOut{to{opacity:0;transform:scale(1.06)}}
+@keyframes ijL{to{transform:skewX(-12deg) translateX(0)}}@keyframes ijR{to{transform:skewX(-12deg) translateX(0)}}
+@keyframes ijTag{from{opacity:0;transform:scale(2.2)}to{opacity:1;transform:scale(1)}}
+@keyframes ijPulso{50%{box-shadow:0 0 38px rgba(var(--acRGB),.85),inset 0 0 22px rgba(var(--acRGB),.4)}}
+@keyframes ijTh{from{opacity:0;transform:translateX(-120px)}to{opacity:1;transform:none}}@keyframes ijTa{from{opacity:0;transform:translateX(120px)}to{opacity:1;transform:none}}
+@keyframes ijX{from{opacity:0;transform:scale(3)}to{opacity:1;transform:scale(1)}}
 </style>
 
 </head>
@@ -454,7 +476,8 @@ if(!s.masterFix){s.clubes.forEach(c=>{if(c.master&&c.master.fim>s.ano+2)c.master
 if(!s.fatFix){s.clubes.forEach(c=>{if(!c.socios)return;const fs=c.socios.filter(x=>x.tipo!=='assoc'&&x.pct>0).sort((a,b)=>b.pct-a.pct);if(fs.length>1){const big=fs[0];fs.slice(1).forEach(x=>{big.pct+=x.pct;x.pct=0});c.socios=c.socios.filter(x=>x.tipo==='assoc'||x.pct>0)}});s.fatFix=1}
 if(!s.estrFix){s.clubes.forEach(c=>{if(typeof c.est==='boolean'){c.estim=c.est;c.est=0}});s.clubes.forEach(estrIni);s.estrFix=1}if(!s.rjFix){s.clubes.forEach(c=>{if(c.rjFeita){c.bonus=(c.bonus||0)+3;if((c.jurosAte||0)-3>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:c.jurosAte-3,m:'rj'},{v:-1.5,ate:c.jurosAte-2,m:'rj'}]);else if((c.jurosAte||0)-2>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:s.ano,m:'rj'}]);if(c.elenco)syncF(c)}});s.rjFix=1}if(!s.rjFix2){s.clubes.forEach(c=>{if(c.rjFeita&&!c.rjAte&&c.jurosAte)c.rjAte=c.jurosAte});s.rjFix2=1}
 if(!s.divFix){s.clubes.forEach(c=>{if(c.liga==='BR'&&c.nome in DIVIDA_REAL&&!c.cota)c.divida=Math.round(DIVIDA_REAL[c.nome])});s.divFix=1}
-if(!s.ovFix){s.clubes.forEach(c=>{if(c.liga!=='BR')return;c.f=ajBR(c.f);if(c.base)c.base=ajBR(c.base);(c.elenco||[]).concat(c.baseJ||[]).forEach(p=>{p.over=Math.round(ajBR(p.over));if(p.pot!=null)p.pot=Math.max(p.over,Math.round(ajBR(p.pot)))});if(c.cota>=51&&c.elenco)syncF(c)});s.ovFix=1}
+if(!s.ovFix){s.clubes.forEach(c=>{if(c.liga!=='BR')return;c.f=ajBR(c.f);if(c.base)c.base=ajBR(c.base);(c.elenco||[]).concat(c.baseJ||[]).forEach(p=>{p.over=Math.round(ajBR(p.over));p.ob=OBR;if(p.pot!=null)p.pot=Math.max(p.over,Math.round(ajBR(p.pot)))});if(c.cota>=51&&c.elenco)syncF(c)});s.ovFix=1;s.obFix=1}
+ if(!s.obFix){s.clubes.forEach(c=>{if(c.liga!=='BR')return;c.f=clamp(c.f+OBR,45,97);if(c.base)c.base+=OBR;(c.elenco||[]).concat(c.baseJ||[]).forEach(p=>{if(p.ob)return;p.over=clamp(p.over+OBR,40,97);p.ob=OBR;if(p.pot!=null)p.pot=clamp(p.pot+OBR,p.over,97)});if(c.cota>=51&&c.elenco)syncF(c)});s.obFix=1}
 if(!s.eOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='E'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='e'+i+Math.random().toString(36).slice(2,6);s.clubes.push(n)});s.eOk=1}
 if(!s.dOk){const nomes=new Set(s.clubes.map(c=>c.nome));buildClubes().filter(n=>n.div==='D'&&!nomes.has(n.nome)).forEach((n,i)=>{n.id='d'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});s.dOk=1;save()}
 if(!s.finFix){s.clubes.forEach(c=>{c.rbase=rbIni(c);const lim=vIni(c)*3.5;if(c.vb>lim)c.vb=lim});s.finFix=1;save()}
@@ -475,7 +498,7 @@ function feito(msg){if(msg){addLog(msg);toast(msg)}s.clubes.forEach(c=>c.f=clamp
 function vIni(c){if(!Object.keys(VINI).length){BR_A.concat(BR_B,BR_C,BR_D).forEach(x=>VINI[x[0]]=x[2]*1e6);BR_E.forEach(x=>VINI[x[0]]=x[3]*1e6);INT.forEach(x=>VINI[x[0]]=x[3]*1e9*USD)}return VINI[c.nome]||c.vb}
 const rbIni=c=>vIni(c)*(c.liga==='BR'?.25:.16);
 /* over do Brasil comprimido pra ficar parecido com o nível real (Flamengo ~78, Série D ~55) */
-const ajBR=o=>o>55?Math.round((55+(o-55)*.8)*10)/10:o;
+const ajBR=o=>(o>55?Math.round((55+(o-55)*.8)*10)/10:o)+OBR;
 /* estrutura inicial dos clubes reais (estimativa): [estádio, CT, base], de 0 a 3 */
 const ESTR={'Palmeiras':[3,3,3],'Flamengo':[2,3,3],'São Paulo':[2,3,3],'Corinthians':[3,2,2],'Atlético-MG':[3,3,2],'Athletico-PR':[3,3,2],'Grêmio':[3,2,2],'Internacional':[3,2,2],
  'Bragantino':[1,3,2],'Cruzeiro':[2,2,2],'Fluminense':[2,2,3],'Botafogo':[2,2,1],'Santos':[1,2,2],'Vasco':[1,2,2],'Bahia':[2,2,2],'Fortaleza':[2,2,1],'Ceará':[2,1,1],
@@ -496,7 +519,7 @@ const PERFIS=[{id:'local',ic:'🏘️',nome:'Empresário local',cap:80e6,vant:'t
 let perfilSel='nacional',nomeSel='';
 const perf=()=>PERFIS.find(x=>x.id===(s&&s.perfil))||{};
 function novoJogo(){tela='jogo';const P=PERFIS.find(x=>x.id===perfilSel)||PERFIS[1],nome=(document.getElementById('cNome').value.trim()||'Meu Grupo').slice(0,30),cap=P.id==='livre'?lerCap():P.cap;if(!(cap>0))return toast('Digite um valor de dinheiro inicial.');nomeSel='';
- s={nome,perfil:P.id,livre:P.id==='livre',ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
+ s={obFix:1,ovFix:1,nome,perfil:P.id,livre:P.id==='livre',ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
  addLog(`🏦 ${nome} (${P.ic} ${P.nome}) chegou ao futebol com ${fmt(cap)} pra investir.`);tab='brasil';save();render()}
 
 /* ---------- temporada ---------- */
@@ -525,7 +548,7 @@ function gerarOfertas(c,log){c.ofertas=[];const n=R()<.2?0:R()<.65?1:R()<.85?2:3
    v:0,perda:Math.round(rnd(.8,2)*10)/10})}
  {const top=elenco(c).slice().sort((a,b)=>b.over-a.over).slice(0,10);c.ofertas.forEach(o=>{if(!top.length)return;const p=top.splice(Math.floor(R()*top.length),1)[0];Object.assign(o,{nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,lim:null})})}
  c.ofertas=c.ofertas.filter(o=>{if(!o.jid)return true;const pj=elenco(c).find(x=>x.id===o.jid),pool=compradores(pj,vj(pj),c.id).slice(0,12);if(!pool.length)return false;const comp=pick(pool);o.comp=comp.nome;o.pais=comp.liga==='BR'?'':comp.liga;return true});
- c.ofertas.forEach(o=>{const fora=c.liga==='BR'&&!['',null].includes(o.pais)&&o.pais!=='Arábia'?rnd(1,1.3):o.pais==='Arábia'?rnd(1.1,1.5):rnd(.8,1.05),pj=o.jid&&elenco(c).find(x=>x.id===o.jid);o.v=Math.round((o.lim!=null?o.lim:(pj?vj(pj):valorJogador(o.over,o.idade))*fora)/1e5)*1e5});
+ c.ofertas.forEach(o=>{const fora=c.liga==='BR'&&!['',null].includes(o.pais)&&o.pais!=='Arábia'?rnd(1,1.3):o.pais==='Arábia'?rnd(1.1,1.5):rnd(.8,1.05),pj=o.jid&&elenco(c).find(x=>x.id===o.jid);o.v=Math.round((o.lim!=null?o.lim:(pj?vj(pj):valorJogador(o.over-(o.ob||0),o.idade)*(POSV[o.pos]||1))*fora)/1e5)*1e5});
  {const n2=c.ofertas.length;if(n2)log(`📩 ${c.nome}: ${n2===1?'chegou 1 proposta':`chegaram ${n2} propostas`} por jogadores.`)}}
 
 function simularAno(evMsg){
@@ -754,7 +777,7 @@ const BASE_MAX=15;
 const PEN=[['local','🔎','Peneira local',.002,3,[5,13],.02],['regional','🗺️','Peneira regional',.006,4,[7,16],.05],['nacional','🇧🇷','Peneira nacional',.015,5,[9,19],.09],['inter','🌍','Olheiros internacionais',.04,5,[11,23],.16]];
 const custoPen=(c,f)=>Math.max(5e4,Math.round(receitaBase(c)*f/5e4)*5e4);
 function novoJovem(c,faixa,joiaP){const B=c.cfb||0,o=clamp(Math.round(Math.min(64+B,c.f-rnd(10,18)+B)),38,66+B),joia=R()<joiaP+.01*(c.ct||0)+.015*B;
- const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade:ri(15,18),over:o,base:true};
+ const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade:ri(15,18),over:o,base:true,ob:obDe(c)};
  p.pot=clamp(o+ri(faixa[0],faixa[1])+Math.round(.5*(c.ct||0))+B+(joia?ri(8,12):0),o,joia?94:87);return p}
 function revelarBase(c,log){c.baseJ=c.baseJ||[];const n=ri(1,3)+((c.cfb||0)>=3?1:0),nov=[];for(let k=0;k<n&&c.baseJ.length<BASE_MAX;k++){const p=novoJovem(c,[6,16],.05);c.baseJ.push(p);nov.push(p)}
  c.penAno=null;if(nov.length)log(`🌱 Base do ${c.nome}: ${nov.length} garoto${nov.length>1?'s':''} novo${nov.length>1?'s':''} no sub-20 (${nov.map(p=>`${p.nome}, ${p.idade} anos${p.pot>=86?' ⭐ joia':''}`).join('; ')}). Veja na aba Base.`)}
@@ -1263,6 +1286,24 @@ function blocoVivo(res){window._vivos=window._rapido?[]:res.filter(x=>x.vivo).ma
 function clPorNome(n){return s.clubes.find(c=>c.nome===n)||{nome:n}}
 let mesaAtual=null;
 function pararVivo(){if(mesaAtual)mesaAtual.para();mesaAtual=null}
+
+/* ===== abertura de jogo grande: clássico, final, semifinal, decisão ===== */
+function tipoJogo(f){const t=f.x.titulo||'',h=clPorNome(f.j.h),a=clPorNome(f.j.a),lg=f.j.lg||'';
+ if(lg==='volta')return null;
+ if(/Semifinal/i.test(t))return{tag:'SEMIFINAL',ic:'⚔️'};
+ if(/Final/i.test(t)&&!/Quartas|Oitavas/i.test(t))return{tag:'GRANDE FINAL',ic:'🏆'};
+ if(/Supercopa|Mundial|Recopa/i.test(t))return{tag:'DECISÃO',ic:'🏆'};
+ if(/Clássico/.test(t)||(h&&a&&h.id&&a.id&&typeof classico==='function'&&classico(h,a)))return{tag:'CLÁSSICO',ic:'🔥'};
+ if(/pb|Playoff|Acesso/i.test(t))return{tag:'JOGO DO ACESSO',ic:'⬆️'};
+ return null}
+function introJogo(tp,j,titulo,feito){document.querySelectorAll('.ijogo').forEach(x=>x.remove());const h=clPorNome(j.h),a=clPorNome(j.a),esc2=([x,y])=>{const m=String(x).match(/^#?([0-9a-f]{6})$/i);if(!m)return x;const n=parseInt(m[1],16),l=((n>>16)&255)*.3+((n>>8)&255)*.59+(n&255)*.11;return l<45?y:x},h1=esc2(CORES[j.h]||corNome(j.h)),a1=esc2(CORES[j.a]||corNome(j.a));
+ const d=document.createElement('div');d.className='ijogo';d.style.setProperty('--c1',h1);d.style.setProperty('--c2',a1);
+ d.innerHTML=`<div class="ij-l"></div><div class="ij-r"></div><div class="ij-ct"><div class="ij-tag">${tp.ic} ${tp.tag}</div>
+  <div class="ij-vs"><div class="ij-t ij-th">${escudo(h,84)}<b>${esc(j.h)}</b></div><div class="ij-x">VS</div><div class="ij-t ij-ta">${escudo(a,84)}<b>${esc(j.a)}</b></div></div>
+  <div class="ij-sub">${esc(titulo.replace(/^🔥 /,''))}</div><div class="ij-dica">toque pra começar</div></div>`;
+ document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+ let ok=0;const sai=()=>{if(ok)return;ok=1;d.classList.add('sai');setTimeout(()=>{d.remove();feito()},380)};
+ d.addEventListener('click',sai);setTimeout(sai,3200)}
 function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#sheet .vivo[data-vivo]')];if(!cards.length)return;
  const sh=document.getElementById('sheet'),kids=[...sh.children],resto=kids.slice(kids.indexOf(cards[cards.length-1])+1),fila=[];
  resto.forEach(e=>e.style.display='none');
@@ -1274,7 +1315,8 @@ function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#s
  const fecha=f=>{pararVivo();const q=c=>f.el.querySelector(c);q('.g1').textContent=f.j.gh;q('.g2').textContent=f.j.gx;q('.min').textContent='FIM';q('.placar').classList.add('acabou');q('.mesa').remove();q('.evs').innerHTML=f.j.ev.map(e=>`<p class="sm ev">${esc(e.replace(/ \(\d+x\d+\)$/,''))}</p>`).join('');f.card.style.display=f.el.style.display='';
   if(f.ult){const v=f.card.querySelector('.vfim');v.style.display='block';v.className='vfim '+(f.x.ganhou?'pos':f.x.empate?'mut':'neg');v.textContent=f.x.fim;if(f.x.ganhou&&/CAMPEÃO|SOBE/.test(f.x.fim))confete(f.card)}};
  const acaba=()=>{resto.forEach(e=>{e.style.display='';e.style.animation='fadeUp .35s ease both'})};
- const roda=i=>{const f=fila[i];if(!f)return acaba();f.card.style.display=f.el.style.display='';const q=c=>f.el.querySelector(c),n=fila.length-i,prox=()=>{fecha(f);roda(i+1)};
+ const roda=i=>{const f=fila[i];if(!f)return acaba();
+  {const tp=f.introOk?null:tipoJogo(f);if(tp){f.introOk=1;f.card.style.display=f.el.style.display='';introJogo(tp,f.j,f.x.titulo,()=>{if(document.body.contains(f.el))roda(i)});return}}f.card.style.display=f.el.style.display='';const q=c=>f.el.querySelector(c),n=fila.length-i,prox=()=>{fecha(f);roda(i+1)};
   const meu=[(clPorNome(f.j.h).cota||0)>0,(clPorNome(f.j.a).cota||0)>0],pl=q('.placar'),gols=[0,0],U=uniformes(f.j);
   q('.mesa').innerHTML=`<canvas role="img" aria-label="Campo: ${esc(f.j.h)} contra ${esc(f.j.a)}"></canvas><div class="vpos"><div class="vpl"><b class="p1">50%</b><span>Posse</span><b class="p2">50%</b></div><div class="vpb" style="background:${css(U[1][0])}"><i style="background:${css(U[0][0])}"></i></div></div><div class="mctl"><button type="button" class="btn sec mini vel">Velocidade ${velBotao()}x</button><button type="button" class="btn sec mini pj">⏩ Pular jogo</button>${n>1?`<button type="button" class="btn sec mini pt">Pular os ${n}</button>`:''}</div>`;
   q('.vel').onclick=e=>{const v=VELS[(VELS.indexOf(velBotao())+1)%VELS.length];try{localStorage.setItem('donoSAF_vel',v)}catch(_){}e.currentTarget.textContent=`Velocidade ${velBotao()}x`};
@@ -1330,6 +1372,9 @@ function quadroNaming(c){const n=namingAtivo(c);if(n)return `<p class="sm" style
  return `<div style="margin-top:12px"><b class="sm">🏟️ Naming rights do estádio</b><p class="sm mut" style="margin:2px 0 4px">Uma empresa paga pra dar nome ao estádio. Rende bem (mais com estádio melhor${c.arenaNova?'; arena nova vale 50% a mais':''}), mas a torcida não gosta muito.</p>${propNaming(c).map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)} Arena</b><span class="sm mut">${o.anos} anos · <span class="pos" style="font-weight:700">${fmt(o.v)}</span>/ano</span></div><button type="button" class="btn mini" onclick="assinarNaming('${c.id}',${i})">Assinar</button></div>`).join('')}</div>`}
 /* ============ JORNAL ============ */
 function jornal(ini,fim,res,logAntes){const n=[],A=s.clubes.filter(c=>c.liga==='BR'&&c.divUlt==='A'&&c.tb).sort((a,b)=>(a.posUlt||99)-(b.posUlt||99));
+ {const T=s.temp;T.campAnt=T.campAnt||{};const ligas={A};s.clubes.forEach(c=>{if(c.liga!=='BR'&&c.tb)(ligas[c.liga]=ligas[c.liga]||[]).push(c)});
+  Object.entries(ligas).forEach(([k,l])=>{const x=campAnt(l);if(!x||T.campAnt[k])return;T.campAnt[k]=x.c.id;const tx=k==='A'?'campeão brasileiro':'campeão '+(LIGAS[k]?'da liga ('+LIGAS[k]+')':'nacional'),fr=x.falta>0?` com ${x.falta} rodada${x.falta>1?'s':''} de antecedência`:'';
+   if(k==='A'||x.c.cota)n.unshift(`🏆 ${x.c.nome} é ${tx}${fr}!`);})}
  if(A[0]&&A[1])n.push(A[0].tb.p-A[1].tb.p>=6?`${A[0].nome} dispara na liderança do Brasileirão (${A[0].tb.p} pts, ${A[0].tb.p-A[1].tb.p} à frente)`:`Briga boa no topo: ${A[0].nome} lidera com ${A[0].tb.p} pts, ${A[1].nome} logo atrás`);
  cotas().filter(c=>c.cota>=51).forEach(c=>{const r=res.filter(x=>x.c===c.nome&&['✅','❌','➖'].includes(x.r)),v=r.filter(x=>x.r==='✅').length,d=r.filter(x=>x.r==='❌').length;
   if(r.length>=3&&v===r.length)n.push(`${c.nome} vence todas no mês e a torcida já sonha alto`);else if(r.length>=3&&d>=r.length-0)n.push(`Crise no ${c.nome}: ${d} derrotas no mês`);
@@ -1354,7 +1399,7 @@ function escolherDesafio(id){const d=DESAFIOS.find(x=>x.id===id);if(!d)return;if
  <div class="chips" style="margin-top:8px">${nomes.map(n=>`<button type="button" class="chip" onclick="comecarDesafio('${id}','${n.replace(/'/g,"\\'")}')">${esc(n)}</button>`).join('')}</div>
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
 function comecarDesafio(id,nomeClube){const d=DESAFIOS.find(x=>x.id===id);if(!d)return;fecharModal();(s?salvarSlot(true):Promise.resolve()).then(()=>{
- s={nome:d.nome,ano:2027,dinheiro:d.cap,inicial:d.cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null,desafio:{id:d.id,ate:2027+d.anos-1,clube:nomeClube||null}};
+ s={obFix:1,ovFix:1,nome:d.nome,ano:2027,dinheiro:d.cap,inicial:d.cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null,desafio:{id:d.id,ate:2027+d.anos-1,clube:nomeClube||null}};
  if(nomeClube){const c=s.clubes.find(x=>x.nome===nomeClube);c.cota=100;c.anoCompra=s.ano;c.valorCompra=valor(c);c.divCompra=c.div;if(d.div)c.divida=Math.round(c.divida*d.div);socios(c);elenco(c);syncF(c)}
  const txt=d.txt+(nomeClube?` Seu clube: ${nomeClube}.`:'');addLog(`🎯 Desafio "${d.nome}": ${txt} Prazo: até o fim de ${s.desafio.ate}.`);tela='jogo';tab='meus';save();render();
  openModal(`<h2>${d.ic} ${esc(d.nome)}</h2><p>${esc(txt)}</p><p class="sm">🎯 ${esc(d.meta(nomeClube))}<br>⏳ Prazo: até o fim da temporada <b>${s.desafio.ate}</b> (${d.anos} temporadas).</p><div class="btns"><button type="button" class="btn" style="flex:1" onclick="fecharModal()">Bora!</button></div>`)})}
@@ -1544,7 +1589,7 @@ function quadroCampo(c){const dono=c.cota>=51,f=formDe(c),[k1,k2]=CORES[c.nome]|
  const linhas=lin.reverse().concat([by('GOL')]).filter(l=>l.length);
  const sob=p=>{const w=p.nome.split(' ');return w.length>1?w[w.length-1]:p.nome};
  const dot=v=>{const p=v.p,fp=p.pos!==v.pos,lt=!fp&&ladoErr(p,v.papel);return `<div ${dono?`data-dk="${v.k}"`:''} onclick="${dono?`trocaTit('${c.id}',${v.k})`:`verJog('${c.id}','${p.id}')`}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;width:64px"><div style="width:38px;height:38px;border-radius:50%;background:${v.pos==='GOL'?'#f1a51c':k1};border:2px solid ${fp?'#ff5a5a':lt?'#ffb347':v.pos==='GOL'?'#7a4a00':k2};display:grid;place-items:center;font:800 14px/1 var(--head);color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 3px 8px rgba(0,0,0,.5)">${fp?p.over-5:lt?p.over-2:p.over}</div><div style="margin-top:3px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis">${fp?'⚠️':lt?'↔️':''}${p.base?'🌱':''}${esc(sob(p))}</div><div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:${fp?'#ffb3b3':lt?'#ffd59a':'rgba(255,255,255,.75)'};background:rgba(0,0,0,.35);border-radius:6px;padding:1px 5px;margin-top:1px">${v.rot||v.pos}</div></div>`};
- const L='rgba(255,255,255,.28)',banco=elenco(c).filter(p=>!t.set.has(p)).sort((a,b)=>b.over-a.over);
+ const L='rgba(255,255,255,.28)',ORD_B=['GOL','ZAG','LE','LD','VOL','MEI','PE','CA','PD'],banco=elenco(c).filter(p=>!t.set.has(p)).sort((a,b)=>ORD_B.indexOf(posTxt(a))-ORD_B.indexOf(posTxt(b))||b.over-a.over);
  return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">📋 Time titular</h3><span class="pill">${dono&&c.escal&&c.escal.f===f?'📌 escalação do dono':'escalado pelo técnico'}</span></div>
  ${dono?`<div class="chips" style="margin:0 0 8px">${Object.keys(FORM).map(x=>`<button type="button" class="chip ${x===f?'on':''}" onclick="mudarEsquema('${c.id}','${x}')">${x}${c.tec&&formTec(c.tec)===x?' 👔':''}</button>`).join('')}</div>`:`<p class="sm mut" style="margin:0 0 8px">Esquema ${f}</p>`}
  <div class="arrasta" data-cid="${dono?c.id:''}"><div style="position:relative;border-radius:16px;overflow:hidden;padding:12px 4px 10px;background:repeating-linear-gradient(180deg,#1f7a3c 0 34px,#1b6e36 34px 68px);border:2px solid rgba(255,255,255,.25)">
@@ -1775,9 +1820,11 @@ const REAIS={
 const POS_EL=['GOL','ZAG','ZAG','LAT','LAT','VOL','VOL','MEI','MEI','ATA','ATA','GOL','ZAG','LAT','VOL','MEI','ATA','ATA'];
 const ORD_POS=['GOL','ZAG','LAT','VOL','MEI','ATA'];
 function nomeJog(c){const k=c.liga==='BR'||R()<.2?'BR':c.liga,[a,b]=NOMES[k]||NOMES.BR;return pick(a)+' '+pick(b)}
-function novoJog(c,pos,over,idade){const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos,idade,over:clamp(Math.round(over),40,97)};potDe(p);return p}
+/* bônus de over dos clubes brasileiros: sobe o over, mas o valor de mercado é calculado sem ele */
+const OBR=4,obDe=c=>c&&c.liga==='BR'?OBR:0;
+function novoJog(c,pos,over,idade){const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos,idade,over:clamp(Math.round(over),40,97),ob:obDe(c)};potDe(p);return p}
 function elenco(c){if(!c.elenco){
-  if(REAIS[c.nome]){c.elenco=REAIS[c.nome].split(';').map(x=>{const [nome,pos,o,i]=x.split('|');return{id:'j'+Math.random().toString(36).slice(2,9),nome,pos,idade:+i,over:c.liga==='BR'?Math.round(ajBR(+o)):+o,real:true}});
+  if(REAIS[c.nome]){c.elenco=REAIS[c.nome].split(';').map(x=>{const [nome,pos,o,i]=x.split('|');return{id:'j'+Math.random().toString(36).slice(2,9),nome,pos,idade:+i,over:c.liga==='BR'?Math.round(ajBR(+o)):+o,real:true,ob:obDe(c)}});
    const falta={};POS_EL.forEach(p=>falta[p]=(falta[p]||0)+1);c.elenco.forEach(p=>falta[p.pos]--);
    Object.entries(falta).forEach(([pos,n])=>{for(let k=0;k<n;k++)c.elenco.push(novoJog(c,pos,c.f-rnd(4,9),ri(18,30)))});}
   else c.elenco=POS_EL.map((pos,i)=>novoJog(c,pos,c.f+(i<11?rnd(-3,4):rnd(-9,-3)),ri(18,34)));
@@ -1797,13 +1844,15 @@ function titulares(c,fx,semEsc){const el=elenco(c),us=new Set(),imp=new Set(),la
  if(dono&&!semEsc&&c.escal&&c.escal.f===F){const fal=[];sl.forEach((pos,k)=>{const p=el.find(x=>x.id===c.escal.ids[k]);if(p&&disp(p)&&!us.has(p)){us.add(p);vag[k]=p;if(p.pos!==pos)imp.add(p);else if(ladoErr(p,pa[k]))lado.add(p)}else fal.push(k)});
   fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&disp(p)&&p.pos===pos).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
  /* primeiro as vagas de quem tem função certa, depois o resto; com prioridade pra ordem do dono */
- const ef=(p,k)=>p.over-(ladoErr(p,pa[k])?2:0);
+ /* na escolha, lado trocado pesa mais (6) pra preferir lateral/ponta do lado certo; no rendimento continua −2 */
+ const ef=(p,k)=>p.over-(ladoErr(p,pa[k])?6:0);
  for(const pos of ['GOL','ZAG','VOL','MEI','LAT','ATA']){const ks=sl.map((x,k)=>x===pos?k:-1).filter(k=>k>=0);if(!ks.length)continue;
-  const cand=el.filter(p=>p.pos===pos&&!us.has(p)&&livre(p)).sort((a,b)=>pri(b)-pri(a)||b.over-a.over).slice(0,ks.length+2);
+  const tod=el.filter(p=>p.pos===pos&&!us.has(p)&&livre(p)).sort((a,b)=>pri(b)-pri(a)||b.over-a.over),cand=tod.slice(0,ks.length+2);
+  if(pos==='LAT'||pos==='ATA')[...new Set(ks.map(k=>pa[k]))].forEach(fn=>{const x=tod.find(p=>fnDe(p)===fn);if(x&&!cand.includes(x))cand.push(x)});
   /* melhor combinação simples: tenta todas as ordens quando são poucas vagas */
   let best=null,bv=-1e9;const perm=(rest,used,acc,val)=>{if(acc.length===ks.length||!rest.length){const v=val+acc.filter(Boolean).reduce((a,p)=>a+pri(p)*100,0);if(v>bv){bv=v;best=acc.slice()}return}
    const k=ks[acc.length];let any=false;rest.forEach((p,i)=>{any=true;acc.push(p);perm(rest.filter((_,j)=>j!==i),used,acc,val+ef(p,k));acc.pop()});if(!any){acc.push(null);perm(rest,used,acc,val);acc.pop()}};
-  if(cand.length<=7&&ks.length<=4)perm(cand,null,[],0);else best=cand.slice(0,ks.length);
+  if(cand.length<=8&&ks.length<=4)perm(cand,null,[],0);else best=cand.slice(0,ks.length);
   ks.forEach((k,i)=>{const p=best&&best[i];if(p){us.add(p);vag[k]=p;if(ladoErr(p,pa[k]))lado.add(p)}})}
  sl.forEach((pos,k)=>{if(vag[k])return;const r=el.filter(p=>!us.has(p)&&livre(p)).sort((a,b)=>b.over-a.over)[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r)}});
  return{set:us,imp,lado,vag}}
@@ -1821,7 +1870,9 @@ function cortar(c){if(c.cota>=51)return;const t=titulares(c).set,lim=limElenco(c
 function ajustarSave(){meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
  if(gap>3){const t=titulares(c).set,add=Math.round((gap-3)*11/t.size);t.forEach(p=>p.over=clamp(p.over+add,40,97))}
  c.bonus=clamp(c.f-xi(c),-3,3);syncF(c)})}
-const vj=p=>Math.round(valorJogador(p.over,p.idade,potDe(p))*(p.forma||1)/1e5)*1e5;
+/* valor por posição: atacante e meia valem mais, goleiro e zagueiro menos (como no mercado real) */
+const POSV={GOL:.7,ZAG:.85,LAT:.9,VOL:.95,MEI:1.15,ATA:1.3};
+const vj=p=>Math.round(valorJogador(p.over-(p.ob||0),p.idade,potDe(p)-(p.ob||0))*(POSV[p.pos]||1)*(p.forma||1)/1e5)*1e5;
 const vVenda=p=>Math.round(vj(p)/1e5)*1e5;
 function abrirClube(id){const c=cl(id),el=elenco(c).slice().sort((a,b)=>ORD_POS.indexOf(a.pos)-ORD_POS.indexOf(b.pos)||b.over-a.over),V=valor(c),meu=c.cota>=51,temClube=meus().some(x=>x.id!==id),tit0=titulares(c),tset=tit0.set,timp=tit0.imp;
  openModal(`<div class="row">${escudo(c,44)}<h2 style="flex:1">${esc(c.nome)}</h2><span class="ovr">OVER <b>${c.f.toFixed(1)}</b></span></div>
@@ -2290,10 +2341,15 @@ function cardClube(c){const V=valor(c),parte=Math.round(liquido(c)*c.cota/100),v
    <div class="tabs">${abas.map(([k,ic,n,b])=>`<button type="button" class="tab ${ab===k?'on':''}" onclick="cardTab['${c.id}']='${k}';render()"><span>${ic}</span>${n}${b}</button>`).join('')}</div>
    ${corpo}</div>`}
 
-function tabela(l,zona,nota){const jogou=l.some(c=>c.tb);
+/* campeão matemático: líder que nenhum outro alcança mais (pontos corridos, turno e returno) */
+function campAnt(l){if(!s.temp||s.temp.ano!==s.ano)return null;const t=l.filter(c=>c.tb);if(t.length<4||t.length!==l.length)return null;
+ const br=t[0].liga==='BR';if(!t.every(c=>c.liga===t[0].liga&&(!br||c.divUlt==='A')))return null;
+ const tot=(t.length-1)*2,o=t.slice().sort((a,b)=>b.tb.p-a.tb.p),L=o[0];if(!(L.tb.j>0))return null;
+ return o.slice(1).every(c=>c.tb.p+3*Math.max(0,tot-c.tb.j)<L.tb.p)?{c:L,falta:tot-L.tb.j}:null}
+function tabela(l,zona,nota){const jogou=l.some(c=>c.tb),ca=jogou&&campAnt(l);
  const ord=l.slice().sort((a,b)=>jogou?(a.posUlt||99)-(b.posUlt||99):b.f-a.f);
  return `<table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">V</th><th class="r">E</th><th class="r">D</th><th class="r">SG</th></tr>
- ${ord.map((c,i)=>{const t=c.tb,z=jogou?zona(i,ord.length):'';return `<tr class="lin ${z} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${jogou?i+1:'–'}${jogou&&s.temp&&s.temp.ano===s.ano&&c.posAnt&&c.posAnt!==i+1?`<span class="mov ${c.posAnt>i+1?'up':'dn'}">${c.posAnt>i+1?'▲':'▼'}</span>`:''}</td><td><div class="tcl">${escudo(c,24)}<div><b>${c.cota>=51?'👑 ':c.cota?'🤝 ':''}${esc(c.nome)}</b>${c.cota?` <span class="pill">${c.cota}%</span>`:''}${c.liga==='BR'&&c.divUlt&&c.divUlt!==c.div?` <span class="pill">${c.div<c.divUlt?'⬆️':'⬇️'} ${divNome(c)}</span>`:''}<br><span class="sm mut">over ${c.f.toFixed(0)} · ${fmt(valor(c))}${c.estim?'*':''}</span></div></div></td>
+ ${ord.map((c,i)=>{const t=c.tb,z=jogou?zona(i,ord.length):'';return `<tr class="lin ${z} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${jogou?i+1:'–'}${jogou&&s.temp&&s.temp.ano===s.ano&&c.posAnt&&c.posAnt!==i+1?`<span class="mov ${c.posAnt>i+1?'up':'dn'}">${c.posAnt>i+1?'▲':'▼'}</span>`:''}</td><td><div class="tcl">${escudo(c,24)}<div><b>${c.cota>=51?'👑 ':c.cota?'🤝 ':''}${esc(c.nome)}${ca&&ca.c===c?' 🏆':''}</b>${c.cota?` <span class="pill">${c.cota}%</span>`:''}${c.liga==='BR'&&c.divUlt&&c.divUlt!==c.div?` <span class="pill">${c.div<c.divUlt?'⬆️':'⬇️'} ${divNome(c)}</span>`:''}<br><span class="sm mut">over ${c.f.toFixed(0)} · ${fmt(valor(c))}${c.estim?'*':''}</span></div></div></td>
  <td class="r"><b>${t?t.p:'–'}</b></td><td class="r">${t?t.j:'–'}</td><td class="r">${t?t.v:'–'}</td><td class="r">${t?t.e:'–'}</td><td class="r">${t?t.d:'–'}</td><td class="r">${t?(t.gp-t.gc>0?'+':'')+(t.gp-t.gc):'–'}</td></tr>`}).join('')}</table>
  <p class="sm mut" style="margin:8px 0 0">${!jogou?'Ainda não teve temporada: ordenado pelo over. ':s.temp&&s.temp.ano===s.ano?`Temporada ${s.ano} · rodada ${s.temp.rodada} de ${s.temp.total}. `:`Classificação final de ${s.ano-1}. `}Toque num clube pra ver o elenco, fazer proposta por jogador ou comprar cotas. ${nota}</p>`}
 function tabQuad(){const q=quadOrdenado();const atual=s.temp&&s.temp.ano===s.ano;if(!q||!((atual&&s.quad.ano===s.ano)||(!atual&&s.quad.ano===s.ano-1)))return '';const fim=!atual;
@@ -2394,7 +2450,7 @@ function quadroEmpTime(c){let l;try{l=listaEmp(c)}catch(e){c.emp=null;try{l=list
  <button type="button" class="btn sec" style="width:100%;margin-top:6px" onclick="abrirEmpresarios('${c.id}')">Ver todos (${l.length})</button>`}
 function avisoEmp(res){if(!janelaAberta())return;meus().forEach(c=>{try{const l=listaEmp(c),b=l.slice().sort((x,y)=>y.over-x.over)[0];if(b&&R()<.6)res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:`🕴️ ${b.emp} oferece ${b.nome} (${b.pos}, ${b.idade} anos, over ${b.over}) por ${fmt(b.preco)}. Veja na aba Time.`,r:'🕴️'})}catch(e){}})}
 function listaEmp(c){const k=s.ano+'-'+(s.temp&&s.temp.ano===s.ano?s.temp.rodada:0);if(c.emp&&c.emp.k===k)return c.emp.l;
- const mk=(idade,over,pot)=>{const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade,over:clamp(Math.round(over),45,93),emp:pick(EMPRES)};p.pot=clamp(Math.round(pot!=null?pot:p.over),p.over,95);potDe(p);return p};
+ const mk=(idade,over,pot)=>{const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade,over:clamp(Math.round(over),45,93),ob:obDe(c),emp:pick(EMPRES)};p.pot=clamp(Math.round(pot!=null?pot:p.over),p.over,95);potDe(p);return p};
  const l=Array.from({length:ri(4,6)},()=>{const idade=ri(20,32),o=c.f+ri(-2,5);return mk(idade,o,idade<=23?o+ri(1,7):null)});
  /* 1 ou 2 promessas: garotos com potencial alto, ainda baratos */
  for(let n=ri(1,2);n>0;n--){const o=c.f+ri(-9,-3);l.push(mk(ri(17,19),o,Math.min(o+ri(6,14),R()<.1?93:88)))}
