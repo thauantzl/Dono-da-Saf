@@ -1027,7 +1027,7 @@ function artilheiro(c){if(!c.fake)elenco(c);if(c.fake||!c.elenco)return pick(['o
  const w={ATA:6,MEI:3,VOL:1,LAT:1,ZAG:.8,GOL:0},l=c.elenco.filter(p=>w[p.pos]),tot=l.reduce((a,p)=>a+w[p.pos]*Math.exp((p.over-70)/8),0);let r=R()*tot;
  for(const p of l){r-=w[p.pos]*Math.exp((p.over-70)/8);if(r<=0)return p.nome}return l[0]?l[0].nome:'um jogador'}
 function narrar(h,a,gh,ga){const ev=[],sc=(window._sc||{})[h.nome+'|'+a.nome];const add=(c,n,l,mm)=>{for(let k=0;k<n;k++)ev.push({m:mm&&mm[k]||ri(1,90),k:c===h,t:`⚽ GOL do ${c.nome}! ${l&&l[k]?l[k]:artilheiro(c)}`})};add(h,gh,sc&&sc.h,sc&&sc.hm);add(a,ga,sc&&sc.a,sc&&sc.am);
- if(sc)[[h,sc.hs],[a,sc.as]].forEach(([c,l])=>{if((c.cota||0)>0&&l)l.forEach(([m,x,y])=>ev.push({m,sub:1,t:`🔄 ${c.nome}: sai ${x}, entra ${y}`}))});
+ if(sc)[[h,sc.hs],[a,sc.as]].forEach(([c,l])=>{if(l)l.forEach(([m,x,y])=>ev.push({m,sub:1,t:`🔄 ${c.nome}: sai ${x}, entra ${y}`}))});
  for(let k=ri(1,3);k>0;k--){const c=R()<.5?h:a;ev.push({m:ri(5,88),t:pick([`🟨 Cartão amarelo pro ${c.nome}`,`🧤 Defesaça do goleiro do ${c.nome}!`,`😱 Bola na trave do ${c.nome}!`,`🚩 Gol anulado do ${c.nome}, impedimento`])})}
  ev.sort((x,y)=>x.m-y.m||(x.sub?1:0)-(y.sub?1:0));let sh=0,sa=0;return ev.map(e=>{if(e.t.startsWith('⚽')){if(e.k)sh++;else sa++;return `${e.m}' ${e.t} (${sh}x${sa})`}return `${e.m}' ${e.t}`})}
 function golsCopa(h,a){return[pois(lamb(h,a,1.2*fatorCasa(h))),pois(lamb(a,h,1.15*fatorViagem(h,a)))]}
@@ -2501,7 +2501,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=4,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=5,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
