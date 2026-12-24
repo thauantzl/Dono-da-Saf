@@ -2811,7 +2811,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=31,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=32,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -2976,7 +2976,7 @@ const parcelasFalta=c=>(c.parcelas||[]).reduce((a,p)=>a+p.v*p.falta,0);
 function cobrarParcelas(c){(c.parcelas||[]).forEach(p=>{if(p.falta>0){if(p.obra)c.obrasPend=(c.obrasPend||0)+p.v;else c.comprasAno=(c.comprasAno||0)+p.v;p.falta--}});c.parcelas=(c.parcelas||[]).filter(p=>p.falta>0)}
 function quitarParcelaJog(c,jid){const p=(c.parcelas||[]).find(x=>x.jid===jid&&x.falta>0);if(!p)return 0;const r=p.v*p.falta;c.comprasAno=(c.comprasAno||0)+r;c.parcelas=c.parcelas.filter(x=>x!==p);return r}
 function quadroParcelas(c){const l=(c.parcelas||[]).filter(p=>p.falta>0);if(!l.length)return '';
- return `<h3 style="margin:16px 0 4px">📅 Parcelas a pagar</h3><p class="sm mut" style="margin:0 0 4px">Entram como despesa do clube, uma por temporada. Total que falta: <b class="neg">${fmt(parcelasFalta(c))}</b></p>${l.map(p=>`<p class="sm" style="margin:3px 0">${esc(p.desc)} · ${p.falta}x de <b>${fmt(p.v)}</b> <span class="mut">(total ${fmt(p.tot)})</span></p>`).join('')}`}
+ return `<h3 style="margin:16px 0 4px">📅 Parcelas a pagar</h3><p class="sm mut" style="margin:0 0 4px">Entram como despesa do clube, uma por temporada. Total que falta: <b class="neg">${fmt(parcelasFalta(c))}</b></p>${l.map(p=>{const n=Math.max(p.falta,Math.round(p.tot/p.v)),pg=n-p.falta;return `<div style="margin:7px 0;padding:7px 9px;border:1px solid #1f2124;border-radius:10px"><div class="sm" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.desc)}</b><b class="neg" style="white-space:nowrap">falta ${fmt(p.v*p.falta)}</b></div><div class="sm mut" style="margin-top:2px">${n} parcelas de ${fmt(p.v)} · ${pg} paga${pg===1?'':'s'}, falta${p.falta>1?'m':''} <b style="color:#e5e7eb">${p.falta}</b> · custo total ${fmt(p.tot)}</div><div style="height:5px;border-radius:5px;background:#26282c;margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(pg/n*100)}%;background:var(--ac)"></i></div></div>`}).join('')}`}
 function pagar(c,x,modo,desc,jid){if(/^clube\d$/.test(modo)){const n=+modo.slice(5);parcelar(c,x,n,desc||'Contratação',jid);return true}if(modo==='clube'){if(x>orcLivre(c)){toast(`O ${c.nome} só pode gastar mais ${fmt(orcLivre(c))} nesta temporada. Pague com seu caixa.`);return false}c.comprasAno=(c.comprasAno||0)+x;return true}
  if(s.dinheiro<x){toast('Dinheiro insuficiente no seu caixa.');return false}s.dinheiro-=x;c.investido+=x;c.inv=true;return true}
 /* empresários: oferecem jogadores livres no mercado, renovam a cada bloco de rodadas */
