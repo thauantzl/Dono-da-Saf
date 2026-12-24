@@ -392,6 +392,12 @@ body{background:#050506!important}
 .penC i.ok{background:rgba(34,197,94,.2);border:1px solid #22c55e}.penC i.no{background:rgba(239,68,68,.2);border:1px solid #ef4444;color:#ef4444}
 .penL em{font-style:normal;font:900 18px var(--head);min-width:18px;text-align:right}.penL.venc b,.penL.venc em{color:var(--ac)}
 @keyframes penIn{from{transform:scale(0)}to{transform:scale(1)}}
+
+.numC{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 4px;border-radius:6px;background:rgba(var(--acRGB),.15);color:var(--ac);font:800 11px/1 Arial Black,sans-serif;vertical-align:1px}
+.pkWrap{position:relative;margin-top:8px}.pkSv{display:block;width:100%;height:auto;border-radius:14px}
+.pkMsg{position:absolute;left:0;right:0;top:26%;text-align:center;font:900 40px var(--head);letter-spacing:.04em;opacity:0;transform:scale(2);transition:all .3s;pointer-events:none}
+.pkMsg.on{opacity:1;transform:scale(1)}.pkMsg.ok{text-shadow:0 0 22px #22c55e,0 3px 10px #000}.pkMsg.no{color:#fecaca;text-shadow:0 0 22px #ef4444,0 3px 10px #000}
+.pkCap{margin:8px 0 4px;font-size:13px;color:#c9d1d9}.pkBt{display:flex;gap:8px;justify-content:center}
 </style>
 
 </head>
@@ -1371,17 +1377,79 @@ function disputaPen(t,wi){for(let k=0;k<200;k++){const seq=[],g=[0,0];let r=0,fi
    r++;if(!fim&&r>=5&&g[0]!==g[1])fim=true;if(r>15)break}
   if(fim&&g[wi]>g[1-wi])return{t,seq,g,w:wi}}
  return{t,seq:[[0,true],[1,false]],g:[wi?0:1,wi?1:0],w:wi}}
-function penAnim(card,P,done,rapido){const v=card.querySelector('.vfim'),box=document.createElement('div');box.className='penBox';
+/* ===== número de camisa: cada jogador ganha um número fixo no clube (melhores escolhem primeiro) ===== */
+const NUMPREF={GOL:[1,12,23],ZAG:[3,4,13,14,15],LE:[6,16,26],LD:[2,22,21],LAT:[6,2,16,22],VOL:[5,8,15,18],MEI:[10,8,7,20,18],PE:[11,7,17],PD:[7,11,27],CA:[9,19,99],ATA:[9,11,7,19]};
+function numerar(c){if(!c||!c.elenco)return;const el=c.elenco,us=new Set(el.filter(p=>p.num&&p.numC===c.id).map(p=>p.num));
+ el.filter(p=>!(p.num&&p.numC===c.id)).sort((a,b)=>b.over-a.over).forEach(p=>{const pref=(NUMPREF[posTxt(p)]||[]).concat(NUMPREF[p.pos]||[]);let n=pref.find(x=>!us.has(x));if(!n){n=13;while(us.has(n))n++}p.num=n;p.numC=c.id;us.add(n)})}
+function numDe(c,p){if(!(p.num&&p.numC===c.id))numerar(c);return p.num||''}
+/* ===== disputa de pênaltis com o batedor de costas ===== */
+function batedores(c){if(!c||c.fake||!c.elenco)return null;const t=[...titulares(c).set],O={ATA:0,MEI:1,VOL:2,LAT:3,ZAG:4,GOL:5};
+ return t.sort((a,b)=>O[a.pos]-O[b.pos]||b.over-a.over).map(p=>({n:p.nome.split(' ').filter(Boolean).slice(-1)[0],num:numDe(c,p)}))}
+const GKCOR=[[22,163,74],[245,158,11],[30,30,30],[56,189,248]];
+function corGK(a,b){const d=(x,y)=>Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]);return GKCOR.find(k=>d(k,a[0])>120&&d(k,b[0])>120)||GKCOR[0]}
+function cenaPen(){return `<svg class="pkSv" viewBox="0 0 390 420"><defs><linearGradient id="pkCeu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1530"/><stop offset="1" stop-color="#16243a"/></linearGradient>
+ <pattern id="pkRede" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0L10 10M10 0L0 10" stroke="#fff" stroke-opacity=".25" stroke-width=".8"/></pattern>
+ <radialGradient id="pkLuz" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="pkPele" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b27449"/><stop offset=".5" stop-color="#d39a6d"/><stop offset="1" stop-color="#a8683f"/></linearGradient></defs>
+ <rect width="390" height="420" fill="url(#pkCeu)"/><g class="pkTorc"></g>
+ <rect y="150" width="390" height="270" fill="#3f9a55"/><rect y="150" width="390" height="40" fill="#46a65c"/><rect y="230" width="390" height="60" fill="#46a65c"/><rect y="340" width="390" height="60" fill="#46a65c"/>
+ <rect width="390" height="420" fill="url(#pkLuz)"/>
+ <rect x="85" y="80" width="220" height="95" fill="url(#pkRede)" class="pkNet"/><path d="M85 175V80H305V175" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M40 185H350" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+ <ellipse cx="195" cy="318" rx="5" ry="2" fill="#fff" opacity=".7"/>
+ <g class="pkGk" transform="translate(195 175)"><g class="gkC"><rect x="-13" y="-62" width="26" height="34" rx="8"/><rect x="-28" y="-60" width="15" height="9" rx="4"/><rect x="13" y="-60" width="15" height="9" rx="4"/></g>
+  <rect x="-11" y="-30" width="22" height="16" rx="4" fill="#111"/><rect x="-10" y="-14" width="7" height="16" rx="3" fill="#d39a6d"/><rect x="3" y="-14" width="7" height="16" rx="3" fill="#d39a6d"/>
+  <circle cx="-30" cy="-56" r="6" fill="#facc15"/><circle cx="30" cy="-56" r="6" fill="#facc15"/><circle cx="0" cy="-74" r="11" fill="#c98b5c"/><path d="M-11 -78a11 11 0 0 1 22 0" fill="#2b1a10"/></g>
+ <g class="pkBola" transform="translate(195 314)"><circle r="10" fill="#fff" stroke="#111" stroke-width="1.5"/><path d="M0 -5l5 3-2 6h-6l-2-6z" fill="#111"/></g>
+ <g class="pkK" transform="translate(150 412)"><ellipse cx="0" cy="2" rx="34" ry="8" fill="#000" opacity=".28"/>
+  <g class="kPe" transform="translate(-9 -64)"><rect x="-7" y="0" width="15" height="30" rx="7" fill="url(#pkPele)"/><g class="kPe2" transform="translate(0 28)"><rect x="-6" y="0" width="13" height="30" rx="6" class="kMeia"/><rect x="-6" y="0" width="13" height="5" class="kFx"/><path d="M-7 28h15l3 6h-20z" fill="#111"/></g></g>
+  <g class="kPd" transform="translate(10 -64)"><rect x="-8" y="0" width="15" height="30" rx="7" fill="url(#pkPele)"/><g class="kPd2" transform="translate(0 28)"><rect x="-7" y="0" width="13" height="30" rx="6" class="kMeia"/><rect x="-7" y="0" width="13" height="5" class="kFx"/><path d="M-8 28h15l3 6h-20z" fill="#111"/></g></g>
+  <path d="M-24 -88h48l4 28q-12 4-24 0l-2-10-2 10q-12 4-24 0z" class="kCal"/>
+  <g class="kBe" transform="translate(-27 -146)"><rect x="-7" y="0" width="14" height="22" rx="7" class="kCam"/><g transform="translate(0 20)"><rect x="-6" y="0" width="12" height="24" rx="6" fill="url(#pkPele)"/><circle cx="0" cy="26" r="6.5" fill="#b27449"/></g></g>
+  <g class="kBd" transform="translate(27 -146)"><rect x="-7" y="0" width="14" height="22" rx="7" class="kCam"/><g transform="translate(0 20)"><rect x="-6" y="0" width="12" height="24" rx="6" fill="url(#pkPele)"/><circle cx="0" cy="26" r="6.5" fill="#b27449"/></g></g>
+  <path d="M-26 -150q26-8 52 0l4 62q-30 6-60 0z" class="kCam"/><path d="M-26 -150q26-8 52 0l4 62q-30 6-60 0z" fill="url(#pkSomb)" opacity=".0"/>
+  <path d="M-25 -150q25-7 50 0l1 9q-26-6-52 0z" class="kGola"/>
+  <text x="0" y="-127" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="8.5" letter-spacing="1.2" class="kNome"></text>
+  <text x="0" y="-97" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="28" class="kNum"></text>
+  <rect x="-6" y="-160" width="12" height="12" rx="4" fill="#a8683f"/><ellipse cx="-14" cy="-170" rx="3.2" ry="5.5" fill="#a8683f"/><ellipse cx="14" cy="-170" rx="3.2" ry="5.5" fill="#a8683f"/>
+  <ellipse cx="0" cy="-172" rx="14.5" ry="16" fill="#1d120b"/><path d="M-12 -163q12 8 24 0q-2 7-12 9q-10-2-12-9z" fill="#a8683f"/></g></svg>`}
+function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=document.createElement('div');box.className='penBox';
  const lin=i=>`<div class="penL" data-l="${i}"><b>${esc(P.t[i])}</b><span class="penC"></span><em>0</em></div>`;
  box.innerHTML=`<p class="penT">🥅 Disputa de pênaltis</p>${lin(0)}${lin(1)}`;v.parentNode.insertBefore(box,v);
- const g=[0,0],meu=P.t.map(n=>(clPorNome(n).cota||0)>0);
- const chuta=k=>{const[l,ok]=P.seq[k],L=box.querySelector(`[data-l="${l}"]`),c=document.createElement('i');c.className=ok?'ok':'no';c.textContent=ok?'⚽':'✖';L.querySelector('.penC').appendChild(c);if(ok){g[l]++;L.querySelector('em').textContent=g[l]}
-  if(!rapido){if(meu[l]&&ok)tocar('ok');try{navigator.vibrate&&navigator.vibrate(ok?30:[20,40,20])}catch(e){}}};
+ const g=[0,0],cls=P.t.map(n=>clPorNome(n)),meu=cls.map(c=>(c.cota||0)>0);
+ const marca=k=>{const[l,ok]=P.seq[k],L=box.querySelector(`[data-l="${l}"]`),c=document.createElement('i');c.className=ok?'ok':'no';c.textContent=ok?'⚽':'✖';L.querySelector('.penC').appendChild(c);if(ok){g[l]++;L.querySelector('em').textContent=g[l]}};
  const fimP=()=>{box.querySelector(`[data-l="${P.w}"]`).classList.add('venc');done()};
- if(rapido){P.seq.forEach((_,k)=>chuta(k));return fimP()}
- let k=0;const pula=document.createElement('button');pula.type='button';pula.className='btn sec mini';pula.textContent='Pular';pula.style.marginTop='6px';box.appendChild(pula);
- let tm=null;const passo=()=>{if(!document.body.contains(box))return;if(k>=P.seq.length){pula.remove();return fimP()}chuta(k++);tm=setTimeout(passo,850)};
- pula.onclick=()=>{clearTimeout(tm);while(k<P.seq.length)chuta(k++);pula.remove();fimP()};tm=setTimeout(passo,700)}
+ if(rapido){P.seq.forEach((_,k)=>marca(k));return fimP()}
+ /* cena */
+ const U=j?uniformes(j):[[[120,40,190],[255,255,255]],[[30,30,30],[255,255,255]]],B=cls.map(c=>batedores(c)),cont=[0,0];
+ const sc=document.createElement('div');sc.className='pkWrap';sc.innerHTML=cenaPen()+`<div class="pkMsg"></div><p class="pkCap"></p><div class="pkBt"><button type="button" class="btn sec mini pkAc">⏩ Acelerar</button><button type="button" class="btn sec mini pkPu">Pular</button></div>`;box.appendChild(sc);
+ const S=sc.querySelector('svg'),$=q=>S.querySelector(q),$$=q=>[...S.querySelectorAll(q)];let h='';for(let i=0;i<60;i++){const x=(i%30)*13+4+(i>29?6:0),y=48+(i>29?14:0);h+=`<circle cx="${x}" cy="${y}" r="5" fill="${css([U[0][0],[255,255,255],U[1][0],U[0][1]][i%4])}" opacity=".55"/>`}$('.pkTorc').innerHTML=h;
+ let vel=1,tm=null,raf=null,k=0,parou=false;const msg=sc.querySelector('.pkMsg'),cap=sc.querySelector('.pkCap');
+ const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,T=(el,v)=>el&&el.setAttribute('transform',v);
+ const vestir=l=>{const[c1,c2]=U[l],lum=c=>c[0]*.3+c[1]*.59+c[2]*.11,cam=css(c1),tri=css(c2),txt=lum(c1)>150?'#111':'#fff';
+  $$('.kCam').forEach(e=>e.setAttribute('fill',cam));$('.kGola').setAttribute('fill',tri);$$('.kFx').forEach(e=>e.setAttribute('fill',cam));$$('.kMeia').forEach(e=>e.setAttribute('fill',lum(c2)>150?'#f4f4f6':tri));$('.kCal').setAttribute('fill',lum(c2)>150?'#f4f4f6':tri);
+  const b=B[l],x=b&&b.length?b[cont[l]%b.length]:{n:'',num:[9,10,11,7,8][cont[l]%5]};cont[l]++;const nm=String(x.n).toUpperCase();$('.kNome').textContent=nm;$('.kNome').setAttribute('font-size',nm.length>9?7:8.5);$('.kNome').setAttribute('fill',txt);$('.kNum').textContent=x.num;$('.kNum').setAttribute('fill',txt);
+  $$('.gkC rect').forEach(e=>e.setAttribute('fill',css(corGK(U[1-l],U[l]))));return x};
+ const chute=()=>{if(parou||!document.body.contains(box))return;if(k>=P.seq.length){sc.querySelector('.pkBt').remove();return fimP()}
+  const[l,ok]=P.seq[k],x=vestir(l),lado=pick([-1,1]),alto=R()<.35,erro=ok?null:(R()<.65?'def':'fora'),gkLado=ok?(R()<.75?-lado:lado):(erro==='def'?lado:pick([-1,1]));
+  cap.textContent=`${x.num?x.num+' · ':''}${x.n||P.t[l]} cobra pelo ${P.t[l]}…`;msg.className='pkMsg';
+  T($('.pkK'),'translate(150 412)');T($('.pkGk'),'translate(195 175)');T($('.pkBola'),'translate(195 314)');
+  const dur=2.4/vel;let t0=null;
+  const fr=ts=>{if(parou)return;if(t0==null)t0=ts;const t=(ts-t0)/1000*vel;
+   const r=Math.min(1,t/1.1),e=ease(r),px=150+32*e,py=412-70*e,s=1-.14*e;
+   if(t<1.1){const ph=Math.sin(t*14),bob=Math.abs(Math.cos(t*14))*3;T($('.pkK'),`translate(${px} ${py-bob}) scale(${s})`);T($('.kPe'),`translate(-9 -64) rotate(${ph*22})`);T($('.kPd'),`translate(10 -64) rotate(${-ph*22})`);T($('.kPe2'),`translate(0 28) rotate(${Math.max(0,-ph)*30})`);T($('.kPd2'),`translate(0 28) rotate(${Math.max(0,ph)*30})`);T($('.kBe'),`translate(-27 -146) rotate(${-ph*28})`);T($('.kBd'),`translate(27 -146) rotate(${ph*28})`)}
+   else{const q=Math.min(1,(t-1.1)/.3),e2=ease(q);T($('.pkK'),`translate(${px} ${py}) scale(${s})`);T($('.kPd'),`translate(10 -64) rotate(${-50+90*e2})`);T($('.kPd2'),`translate(0 28) rotate(${60-60*e2})`);T($('.kPe'),'translate(-9 -64) rotate(-6)');T($('.kPe2'),'translate(0 28)');T($('.kBe'),`translate(-27 -146) rotate(${40*e2})`);T($('.kBd'),`translate(27 -146) rotate(${-55*e2})`)}
+   if(t>1.15){const b=Math.min(1,(t-1.15)/.5),eb=ease(b);let tx=195+(erro==='fora'?lado*140:lado*80)*eb,ty=314-(erro==='fora'&&alto?250:alto?200:175)*eb;if(erro==='def'&&b>.75){const d=(b-.75)/.25;tx=195+lado*80*.9-lado*30*d;ty=314-175*.9+60*d}
+    T($('.pkBola'),`translate(${tx} ${ty}) scale(${1-.45*eb}) rotate(${b*540})`)}
+   if(t>1.2){const gq=Math.min(1,(t-1.2)/.45),eg=ease(gq);T($('.pkGk'),`translate(${195+gkLado*60*eg} ${175-(alto?20:10)*Math.sin(gq*Math.PI)}) rotate(${gkLado*70*eg})`)}
+   if(t>1.75&&!msg.classList.contains('on')){msg.textContent=ok?'GOOOL!':erro==='def'?'DEFENDEU!':'PRA FORA!';msg.className='pkMsg on '+(ok?'ok':'no');marca(k);
+    if(ok&&meu[l])tocar('ok');try{navigator.vibrate&&navigator.vibrate(ok?40:[20,40,20])}catch(e){}if(ok){const n=$('.pkNet');n.style.transition='transform .2s';n.style.transformOrigin='195px 128px';n.style.transform='scale(1.04)';setTimeout(()=>n.style.transform='',220)}}
+   if(t<2.4)raf=requestAnimationFrame(fr);else{k++;tm=setTimeout(chute,350/vel)}};
+  raf=requestAnimationFrame(fr)};
+ sc.querySelector('.pkAc').onclick=e=>{vel=vel===1?2.2:1;e.currentTarget.textContent=vel>1?'▶️ Normal':'⏩ Acelerar'};
+ sc.querySelector('.pkPu').onclick=()=>{parou=true;cancelAnimationFrame(raf);clearTimeout(tm);k=P.seq.length;
+  box.querySelectorAll('.penC').forEach(e=>e.innerHTML='');box.querySelectorAll('.penL em').forEach(e=>e.textContent='0');g[0]=g[1]=0;P.seq.forEach((_,i)=>marca(i));sc.remove();fimP()};
+ try{sc.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(chute,700)}
+
 function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#sheet .vivo[data-vivo]')];if(!cards.length)return;
  const sh=document.getElementById('sheet'),kids=[...sh.children],resto=kids.slice(kids.indexOf(cards[cards.length-1])+1),fila=[];
  resto.forEach(e=>e.style.display='none');
@@ -1392,7 +1460,7 @@ function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#s
  const linha=(f,e,lado,meu)=>{const p=document.createElement('p');p.className='sm ev '+(e.t.startsWith('⚽')?(meu[lado]?'golmeu':'golrival'):'');p.textContent=`${e.m}' ${e.t.replace(/ \(\d+x\d+\)$/,'')}`;f.el.querySelector('.evs').prepend(p)};
  const fecha=f=>{pararVivo();const q=c=>f.el.querySelector(c);q('.g1').textContent=f.j.gh;q('.g2').textContent=f.j.gx;q('.min').textContent='FIM';q('.placar').classList.add('acabou');q('.mesa').remove();q('.evs').innerHTML=f.j.ev.map(e=>`<p class="sm ev">${esc(e.replace(/ \(\d+x\d+\)$/,''))}</p>`).join('');f.card.style.display=f.el.style.display='';
   if(f.ult){const fin=()=>{const v=f.card.querySelector('.vfim');v.style.display='block';v.className='vfim '+(f.x.ganhou?'pos':f.x.empate?'mut':'neg');v.textContent=f.x.fim;if(f.x.ganhou&&/CAMPEÃO|SOBE/.test(f.x.fim))confete(f.card)};
-   if(f.x.pen&&!f.penOk){f.penOk=1;penAnim(f.card,f.x.pen,fin,!!window._pulaTudo)}else fin()}};
+   if(f.x.pen&&!f.penOk){f.penOk=1;penAnim(f.card,f.x.pen,fin,!!window._pulaTudo,f.j)}else fin()}};
  const acaba=()=>{resto.forEach(e=>{e.style.display='';e.style.animation='fadeUp .35s ease both'})};
  const roda=i=>{const f=fila[i];if(!f)return acaba();
   {const tp=f.introOk?null:tipoJogo(f);if(tp){f.introOk=1;f.card.style.display=f.el.style.display='';introJogo(tp,f.j,f.x.titulo,()=>{if(document.body.contains(f.el))roda(i)});return}}f.card.style.display=f.el.style.display='';const q=c=>f.el.querySelector(c),n=fila.length-i,prox=()=>{fecha(f);roda(i+1)};
@@ -1959,7 +2027,7 @@ function abrirClube(id){const c=cl(id),el=elenco(c).slice().sort((a,b)=>ORD_POS.
  <p class="sm mut" style="margin:2px 0 0">${divNome(c)}${c.posUlt&&c.tb?` · ${c.posUlt}º (${c.tb.p} pts)`:''} · clube vale ${fmt(V)}${c.cota?` · você tem ${c.cota}%`:''}</p><div style="margin-top:8px">${presBar(c)}</div>
  <div class="btns">${c.cota<100?`<button type="button" class="btn mini" onclick="abrirCotas('${c.id}')">${c.cota?'Comprar mais cotas':'Comprar cotas'}</button>`:''}<button type="button" class="btn sec mini" onclick="fecharModal()">Fechar</button></div>
  ${!meu&&!temClube?`<div class="card sm">Pra fazer proposta por jogadores você precisa mandar (51% ou mais) em algum clube.</div>`:''}
- ${meu?(()=>{syncF(c);return `<div class="card sm">Over do time <b>${c.f.toFixed(1)}</b> = média dos titulares no ${formDe(c)} <b>${xi(c).toFixed(1)}</b> ${c.bonus>=0?'+':'−'} técnico e entrosamento <b>${Math.abs(c.bonus).toFixed(1)}</b>.${tempB(c)?` <span class="neg">${fmtN(tempB(c))} temporário (${[...new Set(c.temps.map(x=>x.m==='rj'?'recuperação judicial':'jogador insatisfeito'))].join(', ')})</span>.`:''} ⭐ = titular.</div>`})():''}${quadroTitulosClube(c)}${quadroCampo(c)}<div class="card"><h3>Elenco (${el.length}${c.cota>=51?'/'+limElenco(c):''})</h3>${avisoCheio(c)}${REAIS[c.nome]?'':''}${el.map(p=>{const bloq=p.fechado===s.ano;return `<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${meu&&tset.has(p)?'⭐ ':''}${meu&&p.ordem==='banco'?'🪑 ':''}${esc(p.nome)}${meu&&p.ordem==='joga'?' 👔':''}${convocado(p)?' ✈️':''}${meu&&p.emp?' 🔁':''}${meu&&!p.emp&&contratoDe(p)<=s.ano?' 📄':''}${meu&&timp.has(p)?' <span class="sm neg">(improvisado)</span>':''}${p.base?' 🌱':''} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${stTxt(p)}${convocado(p)?`<br><span style="color:#5aa9ff">✈️ convocado pela seleção · volta na rodada ${p.fora}</span>`:''}<br>vale ${fmt(vj(p))}${meu&&p.custo?` · pago ${fmt(p.custo)} <span class="${vj(p)>=p.custo?'pos':'neg'}">(${vj(p)>=p.custo?'+':''}${fmt(vj(p)-p.custo)})</span>`:''}</span></div>
+ ${meu?(()=>{syncF(c);return `<div class="card sm">Over do time <b>${c.f.toFixed(1)}</b> = média dos titulares no ${formDe(c)} <b>${xi(c).toFixed(1)}</b> ${c.bonus>=0?'+':'−'} técnico e entrosamento <b>${Math.abs(c.bonus).toFixed(1)}</b>.${tempB(c)?` <span class="neg">${fmtN(tempB(c))} temporário (${[...new Set(c.temps.map(x=>x.m==='rj'?'recuperação judicial':'jogador insatisfeito'))].join(', ')})</span>.`:''} ⭐ = titular.</div>`})():''}${quadroTitulosClube(c)}${quadroCampo(c)}<div class="card"><h3>Elenco (${el.length}${c.cota>=51?'/'+limElenco(c):''})</h3>${avisoCheio(c)}${REAIS[c.nome]?'':''}${el.map(p=>{const bloq=p.fechado===s.ano;return `<div class="item"><div class="tx" style="cursor:pointer" onclick="verJog('${c.id}','${p.id}')"><b>${meu&&tset.has(p)?'⭐ ':''}${meu&&p.ordem==='banco'?'🪑 ':''}${esc(p.nome)}${meu&&p.ordem==='joga'?' 👔':''}${convocado(p)?' ✈️':''}${meu&&p.emp?' 🔁':''}${meu&&!p.emp&&contratoDe(p)<=s.ano?' 📄':''}${meu&&timp.has(p)?' <span class="sm neg">(improvisado)</span>':''}${p.base?' 🌱':''} <span class="pill">${posTxt(p)}</span> <span class="numC">${numDe(c,p)}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${stTxt(p)}${convocado(p)?`<br><span style="color:#5aa9ff">✈️ convocado pela seleção · volta na rodada ${p.fora}</span>`:''}<br>vale ${fmt(vj(p))}${meu&&p.custo?` · pago ${fmt(p.custo)} <span class="${vj(p)>=p.custo?'pos':'neg'}">(${vj(p)>=p.custo?'+':''}${fmt(vj(p)-p.custo)})</span>`:''}</span></div>
  ${meu?`<button type="button" class="btn sec mini" onclick="venderMeu('${c.id}','${p.id}')">${p.anuncio&&p.anuncio.ano===s.ano&&p.anuncio.ofertas.length?`Ofertas (${p.anuncio.ofertas.length})`:'Vender'}</button>`:''}${!meu&&temClube?`<button type="button" class="btn mini" onclick="proposta('${c.id}','${p.id}')" ${bloq?'disabled':''}>${bloq?'Fechado':'Proposta'}</button>`:''}</div>`}).join('')}</div>`);try{acSheet(c)}catch(e){}}
 function verJog(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;const meu=c.cota>=51,tit=titulares(c).set.has(p),t=p.st&&p.st.ano===s.ano?p.st:null,car=p.car||{j:0,g:0,a:0};
  const box=(v,l)=>`<div style="flex:1;min-width:64px;text-align:center;background:#0f1822;border:1px solid #22324a;border-radius:12px;padding:10px 4px"><div style="font-size:22px;font-weight:800">${v}</div><div class="sm mut">${l}</div></div>`;
@@ -2560,7 +2628,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=13,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=14,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
