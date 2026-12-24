@@ -357,6 +357,7 @@ body{background:#050506!important}
 .rsF{display:flex;gap:8px;overflow:auto;margin:4px 0 10px;padding-bottom:2px}.rsF button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid #2a2c30;background:none;color:#c9d1d9;font-size:13px;cursor:pointer}.rsF .on{background:var(--ac);color:var(--acTx);border-color:var(--ac);font-weight:800}
 .rsP{background:#0f1011;border:1px solid #1f2124;border-radius:16px;padding:12px;margin-bottom:10px}
 .rsH{display:flex;align-items:center;gap:10px;font-size:14px}.rsH b{font-size:14.5px}.rsU{color:#7d8590;font-size:12.5px}
+.rsS{color:#7d8590;font-size:12px;margin-top:1px}.rsS:before{content:'👥 ';font-size:11px}
 .rsV{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#1d9bf0;color:#fff;font-size:9px;vertical-align:1px}
 .rsAv{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;flex:none}
 .rsT{margin:8px 0 8px 50px;font-size:14.5px;line-height:1.42;color:#e6e6e6}.rsA{display:flex;gap:22px;margin-left:50px;color:#7d8590;font-size:12.5px}
@@ -2720,6 +2721,10 @@ function resenhaFimAno(log){(s.promessas||[]).filter(p=>p.ano===s.ano&&p.ok==nul
 /* ===================== TELA DA RESENHA ===================== */
 let resF='tudo';
 function resNovos(){if(!s)return 0;const e=(s.entrev||[]).length,n=(s.feed||[]).filter(p=>p.q>(s.feedVisto||0)).length;return e+Math.min(n,9)}
+/* seguidores: clubes crescem com o prestígio; portais são fixos; páginas de notícia têm uma fatia da torcida */
+const SEG_REDE={EA:8.2e6,PN:5.1e6,BN:2.3e6,MF:1.8e6,DG:9.5e5};
+function segClube(c){const p=presPts(c)||10;return Math.round(clamp(2e4*Math.pow(10,(p-14)/24)*(.85+(hashN(c.nome)%30)/100),3e3,6e7))}
+function seguidores(au){if(au.startsWith('c:')){const c=cl(au.slice(2));return c?segClube(c):0}if(au.startsWith('i:')){const c=cl(au.slice(2));return c?Math.round(segClube(c)*(.03+(hashN(c.nome+'i')%3)/100)):0}if(SEG_REDE[au])return SEG_REDE[au];return 0}
 function autorDe(au){if(au.startsWith('i:')){const c=cl(au.slice(2));if(!c)return{f:'',n:'?',u:''};const I=infoP(c),[k1,k2]=CORES[c.nome]||corNome(c.nome);return{f:`<span class="rsAv" style="background:linear-gradient(135deg,${k1},${k2});font-size:18px">📰</span>`,n:I.n,u:I.u,v:0}}
  if(au.startsWith('c:')){const c=cl(au.slice(2));return c?{f:escudo(c,40),n:c.nome,u:userClube(c),v:1}:{f:'',n:'?',u:''}}
  if(REDE[au]){const P=REDE[au];return{f:`<span class="rsAv" style="background:${P[2]}">${P[3]}</span>`,n:P[0],u:P[1],v:1}}
@@ -2737,7 +2742,7 @@ function tRes(){const c0=clubePrincipal(),fil={tudo:'Tudo',info:'📰 Seu clube'
  ${E.map(e=>{const c=cl(e.c),J=REDE[e.j];return c?`<div class="rsEnt"><span style="font-size:26px">🎙️</span><div><b>${esc(J[0])} quer falar com você</b><small>${esc(c.nome)} · ${{bom:'clima leve',normal:'clima neutro',ruim:'⚠️ clima pesado'}[e.mom]}</small></div><button type="button" class="go" onclick="abrirEntrev('${e.id}')">Responder</button></div>`:''}).join('')}
  <div class="rsF">${Object.entries(fil).map(([k,n])=>`<button type="button" class="${resF===k?'on':''}" onclick="resF='${k}';render()">${n}</button>`).join('')}</div>
  ${prom.length&&resF==='tudo'?`<details class="card sm"><summary><b>📌 Suas promessas</b></summary>${prom.map(p=>`<div style="margin:6px 0">${p.ok===1?'✅':p.ok===0?'❌':'⏳'} <b>${esc((cl(p.c)||{}).nome||'')}</b>: "${esc(p.txt)}" <span class="mut">(${p.ano})</span></div>`).join('')}</details>`:''}
- ${F.length?F.map(p=>{const A=autorDe(p.au);return `<div class="rsP"><div class="rsH">${A.f}<div style="flex:1;min-width:0"><b>${esc(A.n)}</b>${A.v?' <span class="rsV">✔</span>':''}<span class="rsU"> ${esc(A.u)} · ${esc(p.m)} ${p.a}</span></div></div><div class="rsT">${fmtTx(p.tx)}</div>${cardPost(p.cd)}<div class="rsA"><span>💬 ${numK(p.c)}</span><span>🔁 ${numK(p.r)}</span><span>❤️ ${numK(p.l)}</span></div>${comsHtml(p)}</div>`}).join('')
+ ${F.length?F.map(p=>{const A=autorDe(p.au);return `<div class="rsP"><div class="rsH">${A.f}<div style="flex:1;min-width:0"><b>${esc(A.n)}</b>${A.v?' <span class="rsV">✔</span>':''}<span class="rsU"> ${esc(A.u)} · ${esc(p.m)} ${p.a}</span>${(()=>{const sg=seguidores(p.au);return sg?`<div class="rsS">${numK(sg)} seguidores</div>`:''})()}</div></div><div class="rsT">${fmtTx(p.tx)}</div>${cardPost(p.cd)}<div class="rsA"><span>💬 ${numK(p.c)}</span><span>🔁 ${numK(p.r)}</span><span>❤️ ${numK(p.l)}</span></div>${comsHtml(p)}</div>`}).join('')
   :`<div class="card" style="text-align:center;padding:24px"><div style="font-size:40px">📱</div><p class="mut">A resenha começa quando a bola rolar: resultados, títulos, mercado e as suas entrevistas aparecem aqui.</p></div>`}`}
 /* comentários no estilo Instagram: avatar, nome em negrito, texto e curtidas */
 const COR_AV=['#2563eb','#16a34a','#9333ea','#ea580c','#0891b2','#db2777','#65a30d','#ca8a04'];
@@ -2753,7 +2758,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=26,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=27,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
