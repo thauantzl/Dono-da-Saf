@@ -905,7 +905,7 @@ function jogar(h,a,res,rod,k){k=k||'tb';const gh=pois(lamb(h,a,1.25*fatorCasa(h)
  const H=h[k],A=a[k];H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;
  if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}
  const sc=statsJogo(h,a,gh,ga,true);
- const cls=classico(h,a);[[h,gh,ga,sc.h],[a,ga,gh,sc.a]].forEach(([c,m,s2,l])=>{if(c.cota)res.push({rod,c:c.nome,txt:`${cls?'🔥 Clássico · ':''}${k==='tq'?'Quadrangular · ':''}${h.nome} ${gh} x ${ga} ${a.nome}`,gols:l,r:m>s2?'✅':m<s2?'❌':'➖'})});
+ const cls=classico(h,a);(window._blk=window._blk||[]).push([h.id,a.id,gh,ga,cls?1:0]);[[h,gh,ga,sc.h],[a,ga,gh,sc.a]].forEach(([c,m,s2,l])=>{if(c.cota)res.push({rod,c:c.nome,txt:`${cls?'🔥 Clássico · ':''}${k==='tq'?'Quadrangular · ':''}${h.nome} ${gh} x ${ga} ${a.nome}`,gols:l,r:m>s2?'✅':m<s2?'❌':'➖'})});
  if(cls&&(h.cota>=51||a.cota>=51)){window._sc=window._sc||{};window._sc[h.nome+'|'+a.nome]=sc;res.push({vivo:{titulo:`🔥 Clássico · Rodada ${rod}`,jogos:[jv(h,a,gh,ga)],fim:gh===ga?'Empate no clássico.':`${(gh>ga?h:a).nome} venceu o clássico!`,ganhou:(gh>ga?h:a).cota>=51&&gh!==ga,empate:gh===ga}});efeitoClassico(h,a,gh,ga,res,rod)}
  else if(porJogo&&(h.cota||a.cota)){(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;vivoComum(res,`${k==='tq'?'Quadrangular da Série C':h.liga==='BR'?'Série '+h.divUlt:LIGAS[h.liga]} · Rodada ${rod}`,h,a,gh,ga)}}
 /* modo partida por partida: todo jogo de clube seu vai pra mesa de botão */
@@ -1121,7 +1121,7 @@ function jogarBloco(umJogo){const T=s.temp;if(estAtual(T).length){jogarEst(umJog
  T.rodada=fim;['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(mensal&&fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
  if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep);setTimeout(()=>salvarSlot(true),300)}
- else{window._jn=[];if(mensal){try{ofertasEuropa(res);ofertasBanco(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{resenhaMesPre()}catch(e){}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}try{resenhaMes(window._jn)}catch(e){console.error(e)}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}try{resenhaRes(res);resenhaSync()}catch(e){console.error(e)}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
+ else{window._jn=[];if(mensal){try{ofertasEuropa(res);ofertasBanco(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{resenhaMesPre()}catch(e){}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}try{resenhaMes(window._jn)}catch(e){console.error(e)}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}try{resenhaRes(res);resenhaOutros();resenhaSync()}catch(e){console.error(e)}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
 function showBloco(a,b,res){const T=s.temp,meusBR=cotas().filter(c=>c.tb);res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
  const lid=['A','B','C','D'].map(d=>{const l=ordenar(d)[0];return l?`Série ${d}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''}).concat([...new Set(cotas().filter(c=>c.liga!=='BR').map(c=>c.liga))].map(k=>{const l=ordLiga(k)[0];return l?`${LIGAS[k]}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''})).filter(Boolean).join('<br>');
  openModal(`<h2>${mesDe(b)[0]} · ${a===b?`rodada ${a}`:`rodadas ${a}–${b}`}</h2><p class="sm mut">Temporada ${s.ano} · faltam ${T.total-b} rodadas${b===18?' · 🔓 a janela de transferências abriu (até agosto)!':b===26||b===7?' · 🔒 a janela de transferências fechou':''}</p>${blocoVivo(res)}${quadroJornal(window._jn)}${T.jogos.QA&&b>=T.jogos.C.length&&meuNaC()?tabQuad():''}
@@ -2395,7 +2395,13 @@ const CMT={vit:['VAMOOOO 🔥','Esse time tá voando!','Que fase, meu Deus 😍'
  rival:['Chora não kkkkk','Freguês 🐔','Sonhar é de graça kkk','Respeita o maior!','Tá rindo de quê?'],
  entb:['Isso aí, dono! 👏','Agora sim, falou bonito','Palavra de dono 👑','Gostei da postura','Quero ver cumprir hein 👀'],entr:['Que resposta fraca…','Dono fujão 🙄','Ninguém aguenta mais papo','Fala menos e contrata mais','Vai deixar o clube afundar?'],entn:['Hmm, vamos ver','Resposta de político kkk','Nem sim nem não 😂'],
  tit:['CAMPEÃÃÃO 🏆🏆','Chora, rival!','Que orgulho desse clube 😭','Valeu cada centavo, dono!','O dono é o cara 👑']};
-const coms=(tp,n)=>{const u=TORC.slice().sort(()=>R()-.5);return CMT[tp].slice().sort(()=>R()-.5).slice(0,n||2).map((t,i)=>[u[i],t])};
+const NOMU=['joao','pedro','lucas','mari','bia','gabi','rafa','duda','thiago','carlos','ana','julia','vitinho','leo','caio','nanda','paulo','rodrigo','larissa','bruno','fe','gui','matheus','jessica','renan','tio','vo','dona','seu','zeca','marcos','camila','igor','luana','neto','zé','binho','tati','dudu','lipe'],
+ SUFU=['fc','10','raiz','oficial','_br','007','sofredor','99','1994','2002','_tricolor','_rubronegro','_alvinegro','_verdao','zl','nordestino','do_interior','_resenha','_bola','_jogador'];
+/* usuário inventado e variado, às vezes torcedor de um clube citado */
+function userFake(c){const n=pick(NOMU).normalize('NFD').replace(/[\u0300-\u036f]/g,''),k=R(),cn=c&&c.nome?semAc(c.nome).toLowerCase().slice(0,10):'';
+ if(cn&&k<.3)return '@'+pick([n+'_'+cn,cn+'_'+pick(['raiz','ate_morrer','fanatico','sofredor','12']),'torcida'+cn+ri(1,99)]);
+ if(k<.65)return '@'+n+pick(SUFU);if(k<.85)return '@'+n+'.'+pick(NOMU).normalize('NFD').replace(/[\u0300-\u036f]/g,'')+ri(1,99);return pick(TORC)}
+const coms=(tp,n,c)=>{const us=new Set();return CMT[tp].slice().sort(()=>R()-.5).slice(0,n||2).map(t=>{let u;do u=userFake(c);while(us.has(u));us.add(u);return [u,t]})};
 function placarDe(txt){const t=txt.replace(/^.*·\s*/,'').replace(/\s*\(.*\)\s*$/,''),m=t.match(/^(.+?) (\d+) x (\d+) (.+)$/);return m?{h:m[1],gh:+m[2],ga:+m[3],a:m[4]}:null}
 /* resultados dos seus clubes: um post por clube (o último jogo) e todos os clássicos */
 function resenhaRes(res){const meus=new Map();res.forEach(r=>{if(!r.c||!r.txt||r.r==='🏆')return;const pl=placarDe(r.txt);if(!pl)return;const c=clPorNome(r.c);if(!c||!c.id||!(c.cota>=51))return;
@@ -2405,10 +2411,21 @@ function postRes(c,pl,r,cls){const casa=pl.h===c.nome,eu=casa?pl.gh:pl.ga,ele=ca
  const tx=res==='vit'?pick([`FIM DE JOGO! Vitória do ${c.nome}! 💪`,`É DO ${c.nome.toUpperCase()}! Três pontos na conta! ⚽`,`Que vitória, torcida! ${pz} 🔥`])
   :res==='emp'?pick([`Fim de jogo: ${pz}. Seguimos!`,`Empate fora de casa, seguimos trabalhando.`,`Fim de jogo. Um ponto e cabeça no próximo.`]).replace('fora de casa',casa?'em casa':'fora de casa')
   :pick([`Fim de jogo. ${pz}. Vamos dar a volta por cima.`,`Não foi o resultado que queríamos. Cabeça erguida.`,`Fim de jogo. Seguimos juntos, torcida.`]);
- postar('clube','c:'+c.id,(cls?'🔥 CLÁSSICO! ':'')+tx,{t:'placar',h:pl.h,a:pl.a,gh:pl.gh,ga:pl.ga},{cm:coms(res,res==='emp'?1:2),peso:cls?1.8:1});
+ postar('clube','c:'+c.id,(cls?'🔥 CLÁSSICO! ':'')+tx,{t:'placar',h:pl.h,a:pl.a,gh:pl.gh,ga:pl.ga},{cm:coms(res,res==='emp'?1:2,c),peso:cls?1.8:1});
  if(res==='der'&&eu-ele>=3)s.goleada=c.id;
  if(cls&&adv&&adv.id&&res!=='emp'){const w=res==='vit'?c:adv,l=res==='vit'?adv:c;
   postar('clube','c:'+w.id,pick(['Bom dia só pra quem ganhou o clássico ☀️','O clássico é nosso. De novo. 😎','Quem manda na cidade? 🏆',`Obrigado pela visita, ${l.nome} 👋`]),null,{cm:coms('rival',2),peso:2.2})}}
+
+/* outros clubes também postam: clássicos, goleadas, jogos dos grandes e contratações */
+function resenhaOutros(){const L=(window._blk||[]);window._blk=[];if(!L.length)return;const meus=new Set(cotas().map(c=>c.id)),pm=paisMeu();
+ const nota=([h,a,gh,ga,cls])=>{const H=cl(h),A=cl(a);if(!H||!A||meus.has(h)&&meus.has(a))return -1;let v=(cls?6:0)+(Math.abs(gh-ga)>=3?4:0)+(presPts(H)+presPts(A))/40+R()*2;
+  const liga=x=>pm==='BR'?x.liga==='BR'&&x.div===((clubePrincipal()||{}).div||'A'):x.liga===pm;if(liga(H)||liga(A))v+=2;return v};
+ L.map(x=>[x,nota(x)]).filter(x=>x[1]>3).sort((a,b)=>b[1]-a[1]).slice(0,4).forEach(([[h,a,gh,ga,cls]])=>{if(gh===ga&&!cls&&R()<.6)return;
+  const H=cl(h),A=cl(a),w=gh>ga?H:ga>gh?A:H,l=w===H?A:H,pz=`${H.nome} ${gh}x${ga} ${A.nome}`,dif=Math.abs(gh-ga);if(meus.has(w.id))return;
+  const tx=gh===ga?pick([`Fim de jogo: ${pz}. Seguimos! 💪`,`Empate no ${cls?'clássico':'jogo'}: ${pz}.`])
+   :cls?pick([`O CLÁSSICO É NOSSO! 🔥 ${pz}`,`Clássico tem dono! ${pz} 😎`]):dif>=3?pick([`GOLEADA! ${pz} ⚽⚽⚽`,`Que atuação! ${pz} 🔥`]):pick([`FIM DE JOGO! Vitória do ${w.nome}! ${pz}`,`Mais três pontos! ${pz} 💪`,`Vitória importante! ${pz}`]);
+  postar('clube','c:'+w.id,tx,{t:'placar',h:H.nome,a:A.nome,gh,ga},{cm:coms(gh===ga?'emp':'vit',2,w),peso:cls?1.6:1});
+  if(cls&&gh!==ga&&R()<.6)postar('tor',userFake(l),pick([`Perder clássico pro ${w.nome} dói demais 😭`,`Vergonha perder pro ${w.nome}…`,`Semana que vem tem revanche, ${w.nome}`]),null,{ref:l})})}
 /* lê o registro do jogo: títulos, acessos, Bola de Ouro */
 function resenhaSync(){s.feedLogN=s.feedLogN==null?s.log.length:s.feedLogN;const nov=s.log.slice(s.feedLogN);s.feedLogN=s.log.length;
  nov.forEach(x=>{const t=x.t||x;let m;
@@ -2422,13 +2439,14 @@ function postTitulo(c,comp,ano){comp=comp.replace(/\s*\(.*?\)\s*/g,' ').trim();c
  const nome=comp.replace(/^Campeonato /,'');postar('clube','c:'+c.id,`🏆 É CAMPEÃO! O ${c.nome} conquista ${artComp(comp)} ${comp} ${ano}!`,{t:'titulo',n:comp,ano,seq,tot:Math.max(tits.length,1)},{cm:coms('tit',2),peso:3});
  if(c.cota>=51){postar('imp',pick(['EA','PN','BN']),`🏆 ${c.nome} é campeão: ${comp} ${ano}. Título na conta do dono ${s.nome}.`,null,{ref:c,peso:1.5});addEntrev(c,'campeao',1)}}
 /* fim do mês: mercado, números, imprensa e entrevistas */
-function resenhaMesPre(){(window._tr||[]).slice(0,2).forEach(t=>postar('merc','MF',`🚨 FECHADO: ${t.nome} troca o ${t.de} pelo ${t.para} por ${fmt(t.v)}.`,null,{ref:clPorNome(t.para),peso:1.3}))}
+function resenhaMesPre(){(window._tr||[]).slice(0,4).forEach((t,i)=>{const P=clPorNome(t.para);if(i<2)postar('merc','MF',`🚨 FECHADO: ${t.nome} troca o ${t.de} pelo ${t.para} por ${fmt(t.v)}.`,null,{ref:P,peso:1.3,cm:coms('entn',1,P)});
+  if(P&&P.id&&R()<.8)postar('clube','c:'+P.id,pick([`📝 OFICIAL: ${t.nome} é do ${P.nome}! Seja bem-vindo! ✍️`,`Chegou! ${t.nome} assina com o ${P.nome}. 🤝`,`É NOSSO! ${t.nome} vem pro ${P.nome}! 🔥`]),null,{cm:coms('vit',2,P),peso:1.2})})}
 function resenhaMes(jn){s.feedBl=(s.feedBl||0)+1;const pm=paisMeu(),k=pm==='BR'?'A':pm,lig=pm==='BR'?ordenar('A'):ordLiga(pm),T=s.temp;
  (jn||[]).filter(t=>!/troca o .* pelo/.test(t)).slice(0,2).forEach(t=>postar('imp',pick(['EA','PN','BN']),t,null,{peso:1.2}));
  const art=jogLiga(k).sort((x,y)=>y.p.st.gl-x.p.st.gl)[0];if(art&&art.p.st.gl>=4&&R()<.7)postar('num','DG',`⚽ ${art.p.nome} (${art.c.nome}) chegou a ${art.p.st.gl} gols e lidera a artilharia ${pm==='BR'?'do Brasileirão':'da '+LIGAS[pm]}.`,null,{ref:art.c});
  if(lig.length&&T&&T.rodada>=10){const tot=(lig.length-1)*2,rest=Math.max(0,tot-(lig[0].tb.j||0));if(rest>0){const top=lig.slice(0,6),sd=2+rest*.55,w=top.map(c=>Math.exp((c.tb.p-lig[0].tb.p)/sd*1.6)),S=w.reduce((a,b)=>a+b,0);
    const l=top.map((c,i)=>[c.nome,Math.round(w[i]/S*100)]).filter(x=>x[1]>=1).slice(0,4);if(l.length>1)postar('num','DG',`📈 Chance de título ${pm==='BR'?'do Brasileirão':'da '+LIGAS[pm]} após a ${T.rodada}ª rodada (estimativa):`,{t:'barras',l},{peso:1.4})}}
- cotas().filter(c=>c.cota>=51).forEach(c=>{const h=humor(c);if(R()<.55)postar('tor',pick(TORC),h>=70?pick([`Que fase do ${c.nome}! O dono acertou em cheio 👑`,`${c.nome} jogando por música 🎶`]):h>=45?pick([`${c.nome} tá ok, mas dá pra melhorar`,`Falta um camisa 10 nesse ${c.nome}`]):pick([`Esse ${c.nome} tá um vexame 😡`,`Dono, cadê o projeto? #ForaDono`,`Não renovo meu sócio enquanto esse time não reagir`]),null,{ref:c})});
+ cotas().filter(c=>c.cota>=51).forEach(c=>{const h=humor(c);if(R()<.55)postar('tor',userFake(c),h>=70?pick([`Que fase do ${c.nome}! O dono acertou em cheio 👑`,`${c.nome} jogando por música 🎶`]):h>=45?pick([`${c.nome} tá ok, mas dá pra melhorar`,`Falta um camisa 10 nesse ${c.nome}`]):pick([`Esse ${c.nome} tá um vexame 😡`,`Dono, cadê o projeto? #ForaDono`,`Não renovo meu sócio enquanto esse time não reagir`]),null,{ref:c})});
  gerarEntrev()}
 /* ===================== ENTREVISTAS ===================== */
 const PERG={
@@ -2469,7 +2487,7 @@ function resenhaFimAno(log){(s.promessas||[]).filter(p=>p.ano===s.ano&&p.ok==nul
   let ok=false;if(p.t==='meta')ok=metaStatus(c)==='ok';else if(p.t==='fica')ok=!!(c.tec&&c.tec.nome===p.tec);else if(p.t==='naovende')ok=!p.jid||(c.elenco||[]).some(x=>x.id===p.jid);
   else if(p.t==='naocai')ok=!zonaCai(c);else if(p.t==='reforco')ok=(c.elenco||[]).some(x=>!p.ids.includes(x.id)&&!x.base&&x.over>=c.f-2);
   p.ok=ok?1:0;const d=ok?5:-Math.round(8*p.x);mudaHumor(c,d,ok?'promessa cumprida':'promessa não cumprida');
-  postar('tor',pick(TORC),ok?`O dono do ${c.nome} prometeu e cumpriu: "${p.txt}" 👏`:`Lembram quando o dono do ${c.nome} disse "${p.txt}"? 🤡`,null,{ref:c,peso:1.6,cm:coms(ok?'vit':'der',2)})});
+  postar('tor',userFake(c),ok?`O dono do ${c.nome} prometeu e cumpriu: "${p.txt}" 👏`:`Lembram quando o dono do ${c.nome} disse "${p.txt}"? 🤡`,null,{ref:c,peso:1.6,cm:coms(ok?'vit':'der',2)})});
  const pm=paisMeu(),l=pm==='BR'?ordenar('A'):ordLiga(pm),ch=l[0];if(ch&&!(ch.cota>=51))postTitulo(ch,pm==='BR'?'Campeonato Brasileiro':LIGAS[pm],s.ano)}
 /* ===================== TELA DA RESENHA ===================== */
 let resF='tudo';
@@ -2501,7 +2519,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=5,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=6,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
