@@ -300,6 +300,12 @@ body{background:#050506!important}
 .placar .vest{font-size:10.5px;font-weight:600;color:#8a96a3}
 .vpos{margin:10px 2px 4px}.vpl{display:flex;justify-content:space-between;font-size:11px;color:#8a96a3}.vpl b{color:#e5e7eb;font-size:12px}
 .vpb{height:6px;border-radius:9px;overflow:hidden;margin-top:4px}.vpb i{display:block;height:100%;width:50%;transition:width .6s ease}
+
+/* arrastar jogador */
+.arrasta [data-dk],.arrasta [data-dj]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dOrig{opacity:.35}
+.dFant{transform:scale(1.15);filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.dAlvo{outline:2px dashed var(--ac);outline-offset:3px;border-radius:12px;background:rgba(var(--acRGB),.12)!important}
 </style>
 
 </head>
@@ -1530,19 +1536,46 @@ function quadroCampo(c){const dono=c.cota>=51,f=formDe(c),[k1,k2]=CORES[c.nome]|
  const sobra=vag.filter(v=>v.pos!=='GOL'&&!usd.has(v));if(sobra.length)lin[lin.length-1].push(...sobra);
  const linhas=lin.reverse().concat([by('GOL')]).filter(l=>l.length);
  const sob=p=>{const w=p.nome.split(' ');return w.length>1?w[w.length-1]:p.nome};
- const dot=v=>{const p=v.p,fp=p.pos!==v.pos,lt=!fp&&ladoErr(p,v.papel);return `<div onclick="${dono?`trocaTit('${c.id}',${v.k})`:`verJog('${c.id}','${p.id}')`}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;width:64px"><div style="width:38px;height:38px;border-radius:50%;background:${v.pos==='GOL'?'#f1a51c':k1};border:2px solid ${fp?'#ff5a5a':lt?'#ffb347':v.pos==='GOL'?'#7a4a00':k2};display:grid;place-items:center;font:800 14px/1 var(--head);color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 3px 8px rgba(0,0,0,.5)">${fp?p.over-5:lt?p.over-2:p.over}</div><div style="margin-top:3px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis">${fp?'⚠️':lt?'↔️':''}${p.base?'🌱':''}${esc(sob(p))}</div><div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:${fp?'#ffb3b3':lt?'#ffd59a':'rgba(255,255,255,.75)'};background:rgba(0,0,0,.35);border-radius:6px;padding:1px 5px;margin-top:1px">${v.rot||v.pos}</div></div>`};
+ const dot=v=>{const p=v.p,fp=p.pos!==v.pos,lt=!fp&&ladoErr(p,v.papel);return `<div ${dono?`data-dk="${v.k}"`:''} onclick="${dono?`trocaTit('${c.id}',${v.k})`:`verJog('${c.id}','${p.id}')`}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;width:64px"><div style="width:38px;height:38px;border-radius:50%;background:${v.pos==='GOL'?'#f1a51c':k1};border:2px solid ${fp?'#ff5a5a':lt?'#ffb347':v.pos==='GOL'?'#7a4a00':k2};display:grid;place-items:center;font:800 14px/1 var(--head);color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 3px 8px rgba(0,0,0,.5)">${fp?p.over-5:lt?p.over-2:p.over}</div><div style="margin-top:3px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis">${fp?'⚠️':lt?'↔️':''}${p.base?'🌱':''}${esc(sob(p))}</div><div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:${fp?'#ffb3b3':lt?'#ffd59a':'rgba(255,255,255,.75)'};background:rgba(0,0,0,.35);border-radius:6px;padding:1px 5px;margin-top:1px">${v.rot||v.pos}</div></div>`};
  const L='rgba(255,255,255,.28)',banco=elenco(c).filter(p=>!t.set.has(p)).sort((a,b)=>b.over-a.over);
  return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">📋 Time titular</h3><span class="pill">${dono&&c.escal&&c.escal.f===f?'📌 escalação do dono':'escalado pelo técnico'}</span></div>
  ${dono?`<div class="chips" style="margin:0 0 8px">${Object.keys(FORM).map(x=>`<button type="button" class="chip ${x===f?'on':''}" onclick="mudarEsquema('${c.id}','${x}')">${x}${c.tec&&formTec(c.tec)===x?' 👔':''}</button>`).join('')}</div>`:`<p class="sm mut" style="margin:0 0 8px">Esquema ${f}</p>`}
- <div style="position:relative;border-radius:16px;overflow:hidden;padding:12px 4px 10px;background:repeating-linear-gradient(180deg,#1f7a3c 0 34px,#1b6e36 34px 68px);border:2px solid rgba(255,255,255,.25)">
+ <div class="arrasta" data-cid="${dono?c.id:''}"><div style="position:relative;border-radius:16px;overflow:hidden;padding:12px 4px 10px;background:repeating-linear-gradient(180deg,#1f7a3c 0 34px,#1b6e36 34px 68px);border:2px solid rgba(255,255,255,.25)">
  <div style="position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border:2px solid ${L};border-radius:50%"></div><div style="position:absolute;left:0;right:0;top:50%;border-top:2px solid ${L}"></div>
  <div style="position:absolute;left:25%;right:25%;bottom:0;height:46px;border:2px solid ${L};border-bottom:0"></div><div style="position:absolute;left:25%;right:25%;top:0;height:46px;border:2px solid ${L};border-top:0"></div>
  ${linhas.map(l=>`<div style="position:relative;display:flex;justify-content:space-around;margin:10px 0">${l.map(dot).join('')}</div>`).join('')}</div>
- ${banco.length?`<h3 style="margin:14px 0 6px">🪑 Banco</h3><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">${banco.map(p=>`<div onclick="verJog('${c.id}','${p.id}')" style="cursor:pointer;flex:none;text-align:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-width:62px"><span class="pill" style="font-size:10px">${posTxt(p)}</span><div style="font:800 15px/1.4 var(--head)">${p.over}</div><div style="font-size:11px;white-space:nowrap">${convocado(p)?'✈️':''}${p.base?'🌱':''}${esc(sob(p))}</div></div>`).join('')}</div>`:''}
- ${dono?`<div class="btns" style="margin-top:8px"><button type="button" class="btn sec" style="flex:1" onclick="escalarMelhores('${c.id}')">⚡ Escalar os melhores</button></div><p class="sm mut" style="margin:6px 0 0">LE/LD = lateral esquerdo/direito · PE/PD = ponta esquerda/direita · CA = centroavante · ME/MD = meia pela esquerda/direita · ALA = lateral que joga no meio. ↔️ = lado ou função trocada (rende 2 a menos). Toque num titular pra trocar. 👔 = esquema preferido do técnico (outro esquema custa 0,5 de over). ⚠️ = fora de posição (rende 5 a menos). Toque num reserva pra ver a ficha.</p>`:'<p class="sm mut" style="margin:8px 0 0">Toque num jogador pra ver a ficha.</p>'}</div>`}
+ ${banco.length?`<h3 style="margin:14px 0 6px">🪑 Banco</h3><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">${banco.map(p=>`<div ${dono?`data-dj="${p.id}"`:''} onclick="verJog('${c.id}','${p.id}')" style="cursor:pointer;flex:none;text-align:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);min-width:62px"><span class="pill" style="font-size:10px">${posTxt(p)}</span><div style="font:800 15px/1.4 var(--head)">${p.over}</div><div style="font-size:11px;white-space:nowrap">${convocado(p)?'✈️':''}${p.base?'🌱':''}${esc(sob(p))}</div></div>`).join('')}</div>`:''}
+ </div>${dono?`<div class="btns" style="margin-top:8px"><button type="button" class="btn sec" style="flex:1" onclick="escalarMelhores('${c.id}')">⚡ Escalar os melhores</button></div><p class="sm mut" style="margin:6px 0 0">LE/LD = lateral esquerdo/direito · PE/PD = ponta esquerda/direita · CA = centroavante · ME/MD = meia pela esquerda/direita · ALA = lateral que joga no meio. ↔️ = lado ou função trocada (rende 2 a menos). Toque num titular pra trocar, ou segure e arraste um jogador até outra posição ou até o banco. 👔 = esquema preferido do técnico (outro esquema custa 0,5 de over). ⚠️ = fora de posição (rende 5 a menos). Toque num reserva pra ver a ficha.</p>`:'<p class="sm mut" style="margin:8px 0 0">Toque num jogador pra ver a ficha.</p>'}</div>`}
 /* escalação do dono: 11 vagas no esquema, cada uma com um jogador escolhido */
 const VAGAS=f=>{const F=FORM[f]||FORM['4-4-2'],o=[];['GOL','LAT','ZAG','VOL','MEI','ATA'].forEach(k=>{for(let i=0;i<(F[k]||0);i++)o.push(k)});return o};
 function montarEscal(c){const f=formDe(c),t=titulares(c,f,true);return {f,ids:VAGAS(f).map((x,k)=>t.vag[k]?t.vag[k].id:null)}}
+
+/* segurar e arrastar jogador no campo (titular ↔ titular, titular ↔ banco) */
+(()=>{let st=null;const LIM=8,TEMPO=280;
+ const alvo=(x,y)=>{if(!st)return null;st.cl.style.visibility='hidden';const e=document.elementFromPoint(x,y);st.cl.style.visibility='';const a=e&&e.closest('[data-dk],[data-dj]');return a&&a!==st.el&&st.box.contains(a)?a:null};
+ const marca=a=>{if(st.mk&&st.mk!==a)st.mk.classList.remove('dAlvo');st.mk=a;if(a)a.classList.add('dAlvo')};
+ const pega=()=>{const r=st.el.getBoundingClientRect(),cl=st.el.cloneNode(true);cl.removeAttribute('onclick');cl.className='dFant';cl.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;margin:0;pointer-events:none;z-index:9999`;
+  document.body.appendChild(cl);window._arrastando=1;st.cl=cl;st.dx=st.x0-r.left;st.dy=st.y0-r.top;st.on=1;st.el.classList.add('dOrig');try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}};
+ const fim=(ok,x,y)=>{if(!st)return;clearTimeout(st.tm);window._arrastando=0;if(st.on){const a=ok?alvo(x,y):null,cid=st.box.dataset.cid;st.cl.remove();st.el.classList.remove('dOrig');if(st.mk)st.mk.classList.remove('dAlvo');
+   window._semClique=Date.now();
+   if(a){const de=st.el.dataset,pa=a.dataset;
+    if(de.dk!=null&&pa.dk!=null){const c=cl(cid);if(!c.escal||c.escal.f!==formDe(c))c.escal=montarEscal(c);fazTroca(cid,+pa.dk,c.escal.ids[+de.dk])}
+    else if(de.dk!=null&&pa.dj)fazTroca(cid,+de.dk,pa.dj);
+    else if(de.dj&&pa.dk!=null)fazTroca(cid,+pa.dk,de.dj)}}
+  st=null};
+ const ini=(x,y,el)=>{const box=el.closest('.arrasta');if(!box||!box.dataset.cid)return;st={x0:x,y0:y,el,box,on:0};st.tm=setTimeout(()=>{if(st)pega()},TEMPO)};
+ const mov=(x,y,ev)=>{if(!st)return;if(!st.on){if(Math.hypot(x-st.x0,y-st.y0)>LIM){clearTimeout(st.tm);st=null}return}
+  if(ev.cancelable)ev.preventDefault();st.cl.style.left=(x-st.dx)+'px';st.cl.style.top=(y-st.dy)+'px';marca(alvo(x,y))};
+ document.addEventListener('touchstart',e=>{const el=e.target.closest&&e.target.closest('.arrasta [data-dk],.arrasta [data-dj]');if(el&&e.touches.length===1)ini(e.touches[0].clientX,e.touches[0].clientY,el)},{passive:true});
+ document.addEventListener('touchmove',e=>{if(st)mov(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
+ document.addEventListener('touchend',e=>{if(st){const t=e.changedTouches[0];if(st.on&&e.cancelable)e.preventDefault();fim(1,t.clientX,t.clientY)}},{passive:false});
+ document.addEventListener('touchcancel',()=>fim(0));
+ document.addEventListener('mousedown',e=>{const el=e.target.closest&&e.target.closest('.arrasta [data-dk],.arrasta [data-dj]');if(el&&e.button===0)ini(e.clientX,e.clientY,el)});
+ document.addEventListener('mousemove',e=>{if(st)mov(e.clientX,e.clientY,e)});
+ document.addEventListener('mouseup',e=>{if(st)fim(1,e.clientX,e.clientY)});
+ document.addEventListener('contextmenu',e=>{if(st)e.preventDefault()});
+ document.addEventListener('click',e=>{if(window._semClique&&Date.now()-window._semClique<400&&e.target.closest&&e.target.closest('.arrasta')){e.stopPropagation();e.preventDefault()}},true);
+})();
 function trocaTit(cid,k){const c=cl(cid);if(!c||c.cota<51)return;const f=formDe(c);if(!c.escal||c.escal.f!==f)c.escal=montarEscal(c);
  const pos=VAGAS(f)[k],papel=PAPEIS(f)[k],el=elenco(c),T=s.temp&&s.temp.ano===s.ano?s.temp:null,disp=p=>!(p.fora&&T&&T.rodada<p.fora),atual=el.find(p=>p.id===c.escal.ids[k]),base=c.f;
  const sim=p=>{const e=c.escal,ids=e.ids.slice(),j=ids.indexOf(p.id);if(j>=0)ids[j]=ids[k];ids[k]=p.id;c.escal={f,ids};syncF(c);const v=c.f;c.escal=e;syncF(c);return v};
@@ -1924,7 +1957,7 @@ function voltarModal(){const st=window._mStk||[],sh=document.getElementById('she
 (()=>{let y0=null,dy=0,ativo=false;const sh=()=>document.getElementById('sheet');
  document.addEventListener('touchstart',e=>{const s=sh();if(!s||!s.contains(e.target)||!document.getElementById('modal').classList.contains('on'))return;
   if(s.scrollTop>2||e.target.closest('input,select,textarea,.chips,[style*="overflow-x"]')){y0=null;return}y0=e.touches[0].clientY;dy=0;ativo=false},{passive:true});
- document.addEventListener('touchmove',e=>{if(y0==null)return;const s=sh();dy=e.touches[0].clientY-y0;if(dy<=0||s.scrollTop>2){if(ativo){s.style.transform='';ativo=false}return}
+ document.addEventListener('touchmove',e=>{if(y0==null)return;if(window._arrastando){y0=null;return}const s=sh();dy=e.touches[0].clientY-y0;if(dy<=0||s.scrollTop>2){if(ativo){s.style.transform='';ativo=false}return}
   if(dy>8){ativo=true;s.style.transition='none';s.style.transform=`translateY(${Math.round(dy*.9)}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
  document.addEventListener('touchend',()=>{if(y0==null)return;const s=sh();y0=null;if(!ativo)return;ativo=false;
   if(dy>110){s.style.transition='transform .16s ease-in';s.style.transform='translateY(100%)';setTimeout(()=>{s.style.transition='none';s.style.transform='';voltarModal()},160)}
