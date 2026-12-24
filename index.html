@@ -1709,7 +1709,7 @@ function pedirEmp(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
 function fecharEmp(cid,jid,opc){const c=cl(cid),p=elenco(c).find(x=>x.id===jid),b=cl(document.getElementById('eBuy').value);if(!p||!b)return;if(bloqCheio(b))return;const tx=opc?Math.round(taxaEmp(p)*1.3/1e5)*1e5:taxaEmp(p);
  b.obrasAno=(b.obrasAno||0)+tx;c.vendasAno=(c.vendasAno||0)+tx;c.elenco=c.elenco.filter(x=>x!==p);c.elenco.push(novoJog(c,p.pos,clamp(Math.round(c.f-3),45,90),ri(20,30)));
- p.emp={de:c.id,ate:s.ano,opc:opc?opcaoEmp(p):0};const a=b.f;elenco(b).push(p);cortar(b);syncF(b);fecharModal();
+ p.emp={de:c.id,ate:s.ano,opc:opc?opcaoEmp(p):0};const a=b.f;elenco(b).push(p);cortar(b);syncF(b);fecharModal();postContrat(b,p.nome,p.pos,p.over,c.nome,0,'emp');
  feito(`🔁 ${p.nome} chegou emprestado ao ${b.nome} até o fim de ${s.ano} (taxa ${fmt(tx)}).${opc?` Opção de compra: ${fmt(p.emp.opc)}.`:''} Over: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
 function comprarEmp(cid,jid){const b=cl(cid),p=elenco(b).find(x=>x.id===jid);if(!p||!p.emp||!p.emp.opc)return;const o=cl(p.emp.de),v=p.emp.opc;
  confirmar(`Exercer a opção de compra de <b>${esc(p.nome)}</b> por <b>${fmt(v)}</b>?<br><span class="sm">O valor entra como despesa do ${esc(b.nome)} e ele fica em definitivo.</span>`,()=>{b.comprasAno=(b.comprasAno||0)+v;if(o)o.vendasAno=(o.vendasAno||0)+v;delete p.emp;p.custo=v;p.contrato=s.ano+ri(3,5);fecharModal();feito(`✍️ ${b.nome} comprou ${p.nome} em definitivo por ${fmt(v)}.`)})}
@@ -2172,7 +2172,7 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
   const perda=clamp((p.over-c.f+6)*.12,.2,2),ganho=clamp((p.over-b.f)*.15,.1,3),a=b.f;
   c.f=Math.round((c.f-perda)*10)/10;
   elenco(b).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:tot,contrato:s.ano+ri(3,5),st:p.st,car:p.car,hist:p.hist});cortar(b);syncF(b);
-  negJ=null;fecharModal();return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lv?` + ${fmt(lv)} de luvas`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
+  negJ=null;fecharModal();postContrat(b,p.nome,p.pos,p.over,c.nome,of,'');return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lv?` + ${fmt(lv)} de luvas`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
  negJ.tent++;
  if(negJ.tent>=3){p.fechado=s.ano;negJ=null;fecharModal();return feito(`🚫 O ${c.nome} encerrou a conversa por ${p.nome}. Só ano que vem.`)}
  negJ.msg=of>=p.pedido*.85?`Chegou perto! O ${c.nome} aceita por ${fmt(p.pedido)}. Já deixei esse valor na oferta.`:`O ${c.nome} recusou: oferta muito baixa. Eles querem ${fmt(p.pedido)}, já deixei esse valor na oferta.`;
@@ -2570,6 +2570,16 @@ function userFake(c){const n=pick(NOMU).normalize('NFD').replace(/[\u0300-\u036f
  if(cn&&k<.3)return '@'+pick([n+'_'+cn,cn+'_'+pick(['raiz','ate_morrer','fanatico','sofredor','12']),'torcida'+cn+ri(1,99)]);
  if(k<.6)return '@'+n+pick(SUFU);if(k<.78)return '@'+n+'.'+pick(NOMU)+ri(1,99);if(k<.9)return '@'+pick(APEL)+(R()<.5?ri(1,99):'');return '@'+n+'_'+pick(NOMU)+(R()<.4?pick(SUFU):'')}
 const coms=(tp,n,c)=>{const us=new Set();return CMT[tp].slice().sort(()=>R()-.5).slice(0,n||2).map(t=>{let u;do u=userFake(c);while(us.has(u));us.add(u);return [u,t]})};
+/* contratação de um clube seu: post oficial do clube + portais de notícia, com torcida reagindo */
+const CMT_REF={boa:["Que reforço!! 🔥","Agora sim, diretoria!","Bem-vindo, craque! 🙌","Contratação de peso","Esse vai fazer diferença","Dono tá investindo pesado 👑","Já quero ver estreando","Isso que é planejamento","Chegou pra ser titular","Tô sonhando alto 😍","Aí sim, hein!","Foi buscar o melhor"],ok:["Boa peça pro elenco","Vamos ver como vai render","Gostei, dá opção pro técnico","Bem-vindo! Honra a camisa","Contratação pontual","Pode ser útil","Que dê certo!"],ruim:["Esse aí? 🤔","Pagaram isso tudo nele??","Não conheço, mas bem-vindo","Precisava de reforço de verdade","Hmm... sei não","Torcida queria nome maior","Banco de luxo, só isso"]};
+function postContrat(b,nome,pos,over,de,valor,tipo){try{if(!b||!b.id)return;const f=b.f||70,q=over>=f+2?'boa':over>=f-3?'ok':'ruim',pn=POS[pos]||pos;
+ const cm=(n)=>{const us=new Set();return CMT_REF[q].slice().sort(()=>R()-.5).slice(0,n).map(t=>{let u;do u=userFake(b);while(us.has(u));us.add(u);return [u,t]})};
+ const emp=tipo==='emp',val=valor?` por ${fmt(valor)}`:'',dd=de?` do ${de}`:'';
+ postar('clube','c:'+b.id,emp?pick([`🔁 Chegou por empréstimo! ${nome} vem${dd} até o fim da temporada. Bem-vindo! 🤝`,`📝 OFICIAL: ${nome} é reforço do ${b.nome} por empréstimo.`]):pick([`📝 OFICIAL: ${nome} é do ${b.nome}! Seja bem-vindo! ✍️`,`Chegou! ${nome} assina com o ${b.nome}. 🤝`,`É NOSSO! ${nome} é o novo reforço do ${b.nome}! 🔥`,`Bem-vindo, ${nome}! ${pn} chega pra somar. 💪`]),null,{ref:b,peso:q==='boa'?1.6:1.2,cm:cm(3)});
+ const port=pick(['MF','EA','PN']);
+ postar('merc',port,emp?`🔁 ${b.nome} acerta o empréstimo de ${nome} (${pn}, over ${over})${dd}.`:`🚨 FECHADO: ${nome} (${pn}, over ${over}) é o novo reforço do ${b.nome}${dd?`. Ele chega${dd}${val}`:val}.`,null,{ref:b,peso:1.3,cm:cm(2)});
+ if(!emp&&R()<.6){const p2=pick(['EA','PN','BN'].filter(x=>x!==port));postar('imp',p2,q==='boa'?pick([`📈 ${b.nome} ganha um titular: ${nome} chega com over ${over}, acima da média do time (${f.toFixed(1)}).`,`💰 O dono ${s.nome} não economiza: ${nome} é a contratação mais badalada do ${b.nome} na janela.`]):q==='ok'?`📋 ${nome} chega pra brigar por posição no ${b.nome}. Over ${over}, perto da média do elenco (${f.toFixed(1)}).`:`🤔 Contratação de ${nome} divide a torcida do ${b.nome}: over ${over}, abaixo da média do time (${f.toFixed(1)}).`,null,{ref:b,peso:1.1,cm:cm(2)})}
+}catch(e){console.error(e)}}
 function placarDe(txt){const t=txt.replace(/^.*·\s*/,'').replace(/\s*\(.*\)\s*$/,''),m=t.match(/^(.+?) (\d+) x (\d+) (.+)$/);return m?{h:m[1],gh:+m[2],ga:+m[3],a:m[4]}:null}
 /* resultados dos seus clubes: um post por clube (o último jogo) e todos os clássicos */
 function resenhaRes(res){const meus=new Map();res.forEach(r=>{if(!r.c||!r.txt||r.r==='🏆')return;const pl=placarDe(r.txt);if(!pl)return;const c=clPorNome(r.c);if(!c||!c.id||!(c.cota>=51))return;
@@ -2733,7 +2743,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=21,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=22,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -2927,7 +2937,7 @@ function contratarEmp(cid,jid){if(!checaJanela())return;const c=cl(cid),p=listaE
  const modo=eP.value;
  if(!pagar(c,p.preco,modo,`${p.nome} (empresário)`,p.id))return;c.emp.l=c.emp.l.filter(x=>x!==p);const a=c.f;
  elenco(c).push({id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:p.pot,custo:p.preco,contrato:s.ano+ri(3,5)});cortar(c);syncF(c);
- feito(`✍️ ${c.nome} contratou ${p.nome} (${p.pos}, over ${p.over}) por ${fmt(p.preco)}${modo==='clube'?' (despesa do clube)':modo.startsWith('clube')?` em ${modo.slice(5)}x (despesa do clube, uma parcela por temporada)`:' (do seu caixa)'}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
+ postContrat(c,p.nome,p.pos,p.over,'',p.preco,'');feito(`✍️ ${c.nome} contratou ${p.nome} (${p.pos}, over ${p.over}) por ${fmt(p.preco)}${modo==='clube'?' (despesa do clube)':modo.startsWith('clube')?` em ${modo.slice(5)}x (despesa do clube, uma parcela por temporada)`:' (do seu caixa)'}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`)}
 const custoRef=(c,d)=>Math.round(Math.max(0,Math.min(d,97-c.f))*custoOver(c));
 let rankF='global',rankN=50;
 /* grupos donos de clubes (participações aproximadas, 2026). Se você comprar cotas de um clube, a parte deles diminui na mesma proporção */
