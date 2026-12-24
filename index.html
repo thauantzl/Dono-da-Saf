@@ -2405,20 +2405,24 @@ const coms=(tp,n,c)=>{const us=new Set();return CMT[tp].slice().sort(()=>R()-.5)
 function placarDe(txt){const t=txt.replace(/^.*·\s*/,'').replace(/\s*\(.*\)\s*$/,''),m=t.match(/^(.+?) (\d+) x (\d+) (.+)$/);return m?{h:m[1],gh:+m[2],ga:+m[3],a:m[4]}:null}
 /* resultados dos seus clubes: um post por clube (o último jogo) e todos os clássicos */
 function resenhaRes(res){const meus=new Map();res.forEach(r=>{if(!r.c||!r.txt||r.r==='🏆')return;const pl=placarDe(r.txt);if(!pl)return;const c=clPorNome(r.c);if(!c||!c.id||!(c.cota>=51))return;
-  const cls=/Clássico/.test(r.txt);if(cls)postRes(c,pl,r,true);else meus.set(c.id,[c,pl,r])});
+  const adv=clPorNome(pl.h===c.nome?pl.a:pl.h),cls=/Clássico/.test(r.txt)||!!(adv&&adv.id&&classico(c,adv));if(cls)postRes(c,pl,r,true);else meus.set(c.id,[c,pl,r])});
  meus.forEach(([c,pl,r])=>postRes(c,pl,r,false))}
 function postRes(c,pl,r,cls){const casa=pl.h===c.nome,eu=casa?pl.gh:pl.ga,ele=casa?pl.ga:pl.gh,adv=clPorNome(casa?pl.a:pl.h),res=eu>ele?'vit':eu<ele?'der':'emp',pz=`${pl.h} ${pl.gh}x${pl.ga} ${pl.a}`;
+ if(adv&&adv.id&&classico(c,adv))cls=true;const card={t:'placar',h:pl.h,a:pl.a,gh:pl.gh,ga:pl.ga};
+ if(res==='der'&&eu-ele<=-3)s.goleada=c.id;
+ if(cls&&adv&&adv.id&&res!=='emp'){const w=res==='vit'?c:adv,l=res==='vit'?adv:c,g=Math.max(pl.gh,pl.ga),gp=Math.min(pl.gh,pl.ga),M=MASC[l.nome]||'';
+  /* quem ganha o clássico provoca; quem perde só lamenta */
+  const prov=pick([`O CLÁSSICO É NOSSO! 🔥 Bom dia só pra quem ganhou ☀️`,`${g} a ${gp}. Alguém avisa o ${l.nome}? 😂`,`Obrigado pela visita, ${l.nome} 👋 Volte sempre!`,`Freguesia confirmada ✅ ${l.nome}, segue o líder 😎`,`Tá doendo, ${l.nome}? ${M} Chora mais! 😭😂`,`Quem manda nessa rivalidade? A gente! 🏆`,`Pode chamar de freguês? Pode! ${l.nome} ${M} 😏`]);
+  postar('clube','c:'+w.id,prov,card,{cm:coms('vit',1,w).concat(coms('rival',2,w)),peso:2.4});
+  postar('clube','c:'+l.id,pick([`Fim de jogo no clássico. ${pz}. Não foi o nosso dia.`,`Derrota no clássico. ${pz}. Vamos responder em campo.`,`Fim de jogo. ${pz}. Cabeça erguida, a rivalidade continua.`]),null,{cm:coms('der',2,l),peso:1.4});
+  if(R()<.7)postar('tor',userFake(l),pick([`Perder clássico pro ${w.nome} é inaceitável 😡`,`Vou passar a semana escondido do meu cunhado que torce pro ${w.nome} 😭`,`Dono, perder pro ${w.nome} não dá!`]),null,{ref:l});return}
  const tx=res==='vit'?pick([`FIM DE JOGO! Vitória do ${c.nome}! 💪`,`É DO ${c.nome.toUpperCase()}! Três pontos na conta! ⚽`,`Que vitória, torcida! ${pz} 🔥`])
-  :res==='emp'?pick([`Fim de jogo: ${pz}. Seguimos!`,`Empate fora de casa, seguimos trabalhando.`,`Fim de jogo. Um ponto e cabeça no próximo.`]).replace('fora de casa',casa?'em casa':'fora de casa')
+  :res==='emp'?pick([`Fim de jogo: ${pz}. Seguimos!`,`Empate ${casa?'em casa':'fora de casa'}, seguimos trabalhando.`,`Fim de jogo. Um ponto e cabeça no próximo.`])
   :pick([`Fim de jogo. ${pz}. Vamos dar a volta por cima.`,`Não foi o resultado que queríamos. Cabeça erguida.`,`Fim de jogo. Seguimos juntos, torcida.`]);
- postar('clube','c:'+c.id,(cls?'🔥 CLÁSSICO! ':'')+tx,{t:'placar',h:pl.h,a:pl.a,gh:pl.gh,ga:pl.ga},{cm:coms(res,res==='emp'?1:2,c),peso:cls?1.8:1});
- if(res==='der'&&eu-ele>=3)s.goleada=c.id;
- if(cls&&adv&&adv.id&&res!=='emp'){const w=res==='vit'?c:adv,l=res==='vit'?adv:c;
-  postar('clube','c:'+w.id,pick(['Bom dia só pra quem ganhou o clássico ☀️','O clássico é nosso. De novo. 😎','Quem manda na cidade? 🏆',`Obrigado pela visita, ${l.nome} 👋`]),null,{cm:coms('rival',2),peso:2.2})}}
-
+ postar('clube','c:'+c.id,(cls?'🔥 CLÁSSICO! ':'')+tx,card,{cm:coms(res,res==='emp'?1:2,c),peso:cls?1.8:1})}
 /* outros clubes também postam: clássicos, goleadas, jogos dos grandes e contratações */
 function resenhaOutros(){const L=(window._blk||[]);window._blk=[];if(!L.length)return;const meus=new Set(cotas().map(c=>c.id)),pm=paisMeu();
- const nota=([h,a,gh,ga,cls])=>{const H=cl(h),A=cl(a);if(!H||!A||meus.has(h)&&meus.has(a))return -1;let v=(cls?6:0)+(Math.abs(gh-ga)>=3?4:0)+(presPts(H)+presPts(A))/40+R()*2;
+ const nota=([h,a,gh,ga,cls])=>{const H=cl(h),A=cl(a);if(!H||!A||meus.has(h)||meus.has(a))return -1;let v=(cls?6:0)+(Math.abs(gh-ga)>=3?4:0)+(presPts(H)+presPts(A))/40+R()*2;
   const liga=x=>pm==='BR'?x.liga==='BR'&&x.div===((clubePrincipal()||{}).div||'A'):x.liga===pm;if(liga(H)||liga(A))v+=2;return v};
  L.map(x=>[x,nota(x)]).filter(x=>x[1]>3).sort((a,b)=>b[1]-a[1]).slice(0,4).forEach(([[h,a,gh,ga,cls]])=>{if(gh===ga&&!cls&&R()<.6)return;
   const H=cl(h),A=cl(a),w=gh>ga?H:ga>gh?A:H,l=w===H?A:H,pz=`${H.nome} ${gh}x${ga} ${A.nome}`,dif=Math.abs(gh-ga);if(meus.has(w.id))return;
@@ -2519,7 +2523,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=6,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=7,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
