@@ -2247,12 +2247,14 @@ function voltarModal(){const st=window._mStk||[],sh=document.getElementById('she
   if(dy>110){s.style.transition='transform .16s ease-in';s.style.transform='translateY(100%)';setTimeout(()=>{s.style.transition='none';s.style.transform='';voltarModal()},160)}
   else{s.style.transition='transform .18s ease-out';s.style.transform='translateY(0)';setTimeout(()=>{s.style.transition='';s.style.transform=''},200)}});})();
 /* botão voltar do celular (e do navegador): fecha a janela aberta, volta pra aba Meus, e só sai do jogo depois de avisar */
-let _guarda=false;
-function guarda(){if(_guarda)return;try{history.pushState({dsaf:1},'');_guarda=true}catch(e){}}
-addEventListener('popstate',()=>{_guarda=false;const mo=document.getElementById('modal');
- if(mo&&mo.classList.contains('on')){voltarModal();guarda();return}
- if(s&&typeof tab!=='undefined'&&tab!=='meus'){irTab('meus');guarda();return}
- toast('Aperte voltar de novo pra sair do jogo')});
+/* O Chrome/WebView pula entradas do histórico criadas sem toque do usuário, então as "guardas" só são criadas
+   num toque (até 5 de reserva) e nunca dentro do popstate. */
+let _dep=0,_drena=0;
+function guarda(){if(_dep>=5)return;try{history.pushState({dsaf:1},'');_dep++}catch(e){}}
+addEventListener('popstate',()=>{if(_drena){_drena=0;return}_dep=Math.max(0,_dep-1);const mo=document.getElementById('modal');
+ if(mo&&mo.classList.contains('on')){voltarModal();return}
+ if(s&&typeof tab!=='undefined'&&tab!=='meus'){irTab('meus');return}
+ toast('Aperte voltar de novo pra sair do jogo');if(_dep>0){_drena=1;const n=_dep;_dep=0;history.go(-n)}});
 document.addEventListener('click',()=>guarda(),true);
 function showReport(r){const vv=blocoVivo(r.res||[]);const fl=l=>`<tr><td>${esc(l.t)}</td><td class="r ${l.v<0?'neg':'pos'}">${l.v<0?'':'+'}${fmt(l.v)}</td></tr>`;
  openModal(`${vv}<h2>Fim da temporada ${r.ano}</h2>${r.desafio?`<div class="card" style="border-color:${r.desafio.startsWith('🏆')?'#22e39a':'#ff5d73'}"><h3 style="margin:0">${esc(r.desafio)}</h3></div>`:''}${(r.valz||[]).length?`<div class="card"><h3>📈 Valorização na temporada</h3><table>${r.valz.map(v=>`<tr><td><b>${esc(v.c)}</b><br><span class="sm mut">${fmt(v.a)} → ${fmt(v.b)}</span></td><td class="r sm">${varTxt(v.a,v.b)}</td></tr>`).join('')}</table></div>`:''}${(r.res||[]).filter(x=>!x.vivo).length?`<div class="card"><h3>Últimas rodadas</h3>${r.res.filter(x=>!x.vivo).map(x=>`<p class="sm" style="margin:3px 0">${x.r} R${x.rod}: ${esc(x.txt)}</p>`).join('')}</div>`:''}${r.ev?`<div class="card">💭 ${esc(r.ev)}</div>`:''}
@@ -2746,7 +2748,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=23,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=24,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
