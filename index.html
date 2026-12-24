@@ -371,6 +371,11 @@ body{background:#050506!important}
 .coQ{position:relative;margin-top:16px;background:#f4f4f5;color:#111;font-weight:700;font-size:16px;line-height:1.35;padding:14px 16px;border-radius:18px 18px 18px 4px}
 .coOp{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border-radius:14px;background:#0f1011;border:1px solid #2a2c30;color:#fff;cursor:pointer}
 .coOp b{display:block;font-size:14.5px;margin-bottom:3px}.coOp span{font-size:13px;color:#b5bdc6}.coOp:active{border-color:var(--ac)}
+
+.atuBar{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);z-index:8000;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:#101114;border:1px solid var(--ac);box-shadow:0 0 22px rgba(var(--acRGB),.35),0 10px 30px rgba(0,0,0,.6);animation:atuIn .4s ease both}
+.atuBar>span{font-size:22px}.atuBar b{display:block;font-size:14px}.atuBar small{color:#9aa4af;font-size:12px}.atuBar div{flex:1;min-width:0}
+.atuBar button{flex:none;background:var(--ac);color:var(--acTx);border:0;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer}
+@keyframes atuIn{from{opacity:0;transform:translateY(-20px)}to{opacity:1;transform:none}}
 </style>
 
 </head>
@@ -2444,6 +2449,16 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
  const b=(on,click,ic,n,cls,ex)=>`<button type="button" class="${on?'on ':''}${cls||''}" onclick="${click}"><i>${ic}</i>${n}${ex||''}</button>`;
  return b(tab==='meus',"irTab('meus')",'🏟️','Meus')+b(pon,pm==='BR'?"irTab('brasil')":`filtroExt='${pm}';irTab('fora')`,BAND[pm],PAISN[pm])
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
+
+/* ===== aviso de atualização (só no app instalado) ===== */
+const VERSAO=2,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
+ fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
+  const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
+function baixarAtu(){const j=window._novaV;if(!j)return;try{saveNow()}catch(e){}
+ openModal(`<h2>⬇️ Baixando a atualização</h2><p>O download aparece na <b>barra de notificações</b> do celular.</p><p>Quando terminar, toque na notificação <b>"Dono da SAF"</b> e depois em <b>Instalar</b>.</p><p class="sm mut">Na primeira vez, o Android pode pedir pra permitir instalar apps desta fonte: é só permitir. Seus jogos salvos continuam.</p><button type="button" class="btn" style="width:100%" onclick="fecharModal()">Entendi</button>`);
+ const b=document.querySelector('.atuBar');if(b)b.remove();setTimeout(()=>{const f=document.createElement('iframe');f.style.display='none';f.src=j.apk+'?v='+j.v;document.body.appendChild(f);setTimeout(()=>f.remove(),60000)},400)}
+setTimeout(checaVersao,1500);
 function irTab(k){if(k==='brasil'&&tab!=='brasil'){const m=cotas().filter(c=>c.liga==='BR').sort((a,b)=>b.cota-a.cota)[0];if(m)filtro=(s.clubes.some(c=>c.tb&&c.liga==='BR')?m.divUlt:m.div)||m.div}tab=k;render();window.scrollTo(0,0);const ap=document.getElementById('app');ap.classList.remove('troca');void ap.offsetWidth;ap.classList.add('troca');setTimeout(()=>ap.classList.remove('troca'),400)}
 function tMeus(){return quadroDesafio()+quadroEmprestimos()+tMeus0()}
 function tMeus0(){const l=cotas().sort((a,b)=>b.cota-a.cota||valor(b)-valor(a));
