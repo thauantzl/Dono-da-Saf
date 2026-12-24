@@ -1638,7 +1638,7 @@ function quadroCampo(c){const dono=c.cota>=51,f=formDe(c),[k1,k2]=CORES[c.nome]|
  const lin=(LAY[f]||LAY['4-4-2']).map(l=>l.map(x=>{const [pos,rot]=x.split(':'),v=vag.find(y=>y.pos===pos&&!usd.has(y)&&(!rot||!['LE','LD','PE','PD'].includes(rot)||y.papel===rot||pos==='MEI'));if(v){usd.add(v);v.rot=rot||pos}return v}).filter(Boolean));
  const sobra=vag.filter(v=>v.pos!=='GOL'&&!usd.has(v));if(sobra.length)lin[lin.length-1].push(...sobra);
  const linhas=lin.reverse().concat([by('GOL')]).filter(l=>l.length);
- const sob=p=>{const w=p.nome.split(' ');return w.length>1?w[w.length-1]:p.nome};
+ const sob=p=>{const w=p.nome.split(' ').filter(Boolean);return w.length>1?w[0][0]+'. '+w[w.length-1]:p.nome};/* inicial + sobrenome: "T. Souza" */
  const dot=v=>{const p=v.p,fp=p.pos!==v.pos,lt=!fp&&ladoErr(p,v.papel);return `<div ${dono?`data-dk="${v.k}"`:''} onclick="${dono?`trocaTit('${c.id}',${v.k})`:`verJog('${c.id}','${p.id}')`}" style="cursor:pointer;display:flex;flex-direction:column;align-items:center;width:64px"><div style="width:38px;height:38px;border-radius:50%;background:${v.pos==='GOL'?'#f1a51c':k1};border:2px solid ${fp?'#ff5a5a':lt?'#ffb347':v.pos==='GOL'?'#7a4a00':k2};display:grid;place-items:center;font:800 14px/1 var(--head);color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 3px 8px rgba(0,0,0,.5)">${fp?p.over-5:lt?p.over-2:p.over}</div><div style="margin-top:3px;font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:72px;overflow:hidden;text-overflow:ellipsis">${fp?'⚠️':lt?'↔️':''}${p.base?'🌱':''}${esc(sob(p))}</div><div style="font-size:9px;font-weight:800;letter-spacing:.08em;color:${fp?'#ffb3b3':lt?'#ffd59a':'rgba(255,255,255,.75)'};background:rgba(0,0,0,.35);border-radius:6px;padding:1px 5px;margin-top:1px">${v.rot||v.pos}</div></div>`};
  const L='rgba(255,255,255,.28)',ORD_B=['GOL','ZAG','LE','LD','VOL','MEI','PE','CA','PD'],banco=elenco(c).filter(p=>!t.set.has(p)).sort((a,b)=>ORD_B.indexOf(posTxt(a))-ORD_B.indexOf(posTxt(b))||b.over-a.over);
  return `<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h3 style="margin:0">📋 Time titular</h3><span class="pill">${dono&&c.escal&&c.escal.f===f?'📌 escalação do dono':'escalado pelo técnico'}</span></div>
@@ -2526,7 +2526,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=10,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=11,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
