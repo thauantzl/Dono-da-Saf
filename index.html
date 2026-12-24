@@ -1172,6 +1172,9 @@ window.addEventListener('error',e=>{try{toast('⚠️ Erro: '+(e.message||'desco
 
 /* ============ MERCADO: procurar jogadores em todos os clubes ============ */
 const mk={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',buy:null,lim:30,obs:false};
+const MK0={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',obs:false};
+const mkFiltrado=()=>Object.keys(MK0).some(k=>mk[k]!==MK0[k]);
+function limparFiltros(){Object.assign(mk,MK0,{lim:30});render();toast('🧹 Filtros limpos')}
 const ONDE=[['todos','Todo o mundo'],['BR','Só Brasil'],['A','Série A'],['B','Série B'],['C','Série C'],['D','Série D'],['E','Sem divisão'],['EXT','Só exterior'],...Object.keys(LIGAS).map(k=>['L:'+k,LIGAS[k]]),['LIVRE','Livres (empresários)']];
 const mkBuy=()=>{const l=meus();if(!l.length)return null;return l.find(c=>c.id===mk.buy)||l[0]};
 const precoEst=(p,c)=>p.pedido&&p.pedidoAno===s.ano?p.pedido:Math.round(vj(p)*(c&&p.over>=c.f?1.25:1.05)*(fimContrato(p)?.4:1)/1e5)*1e5;
@@ -1210,7 +1213,7 @@ function tMercado(){const b=mkBuy(),sel=(k,ops)=>`<select style="width:100%;back
   ${lab('Onde',sel('onde',ONDE))}
  </div>
  <div style="margin-top:8px">${lab('Ordenar por',sel('ord',[['over','Maior over'],['melhora','Mais melhora meu time'],['pot','Maior potencial'],['novo','Mais novos'],['barato','Mais baratos'],['gols','Mais gols no ano']]))}</div>
- <div class="chips" style="margin-top:8px"><button type="button" class="chip ${mk.obs?'':'on'}" onclick="mk.obs=false;render()">Todos</button><button type="button" class="chip ${mk.obs?'on':''}" onclick="mk.obs=true;render()">★ Seguindo (${(s.obs||[]).length})</button></div>
+ <div class="chips" style="margin-top:8px"><button type="button" class="chip ${mk.obs?'':'on'}" onclick="mk.obs=false;render()">Todos</button><button type="button" class="chip ${mk.obs?'on':''}" onclick="mk.obs=true;render()">★ Seguindo (${(s.obs||[]).length})</button>${mkFiltrado()?`<button type="button" class="chip" style="margin-left:auto" onclick="limparFiltros()">🧹 Limpar filtros</button>`:''}</div>
  <div id="mkRes">${mkResHtml()}</div></div>`}
 /* ============ VISUAL: escudos, ao vivo, figurinha, animações ============ */
 function hashN(n){let h=0;for(const ch of n)h=(h*131+ch.charCodeAt(0))>>>0;return h}
@@ -2743,7 +2746,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=22,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=23,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
