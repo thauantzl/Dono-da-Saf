@@ -1174,8 +1174,8 @@ function concluir(msg){s.evMsg=msg;fecharModal();save();render();if(msg)toast(ms
 window.addEventListener('error',e=>{try{toast('⚠️ Erro: '+(e.message||'desconhecido')+' — manda um print pro suporte')}catch(x){}});
 
 /* ============ MERCADO: procurar jogadores em todos os clubes ============ */
-const mk={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',buy:null,lim:30,obs:false};
-const MK0={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',obs:false};
+const mk={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',buy:null,lim:30,obs:false,ult:false};
+const MK0={q:'',pos:'',idade:0,omin:0,pot:0,preco:0,onde:'todos',ord:'over',obs:false,ult:false};
 const mkFiltrado=()=>Object.keys(MK0).some(k=>mk[k]!==MK0[k]);
 function limparFiltros(){Object.assign(mk,MK0,{lim:30});render();toast('🧹 Filtros limpos')}
 const ONDE=[['todos','Todo o mundo'],['BR','Só Brasil'],['A','Série A'],['B','Série B'],['C','Série C'],['D','Série D'],['E','Sem divisão'],['EXT','Só exterior'],...Object.keys(LIGAS).map(k=>['L:'+k,LIGAS[k]]),['LIVRE','Livres (empresários)']];
@@ -1184,10 +1184,10 @@ const pedidoDe=(p,c)=>{if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj
 const precoEst=(p,c)=>c?pedidoDe(p,c):Math.round(vj(p)*1.05/1e5)*1e5;
 function mkLista(){const b=mkBuy(),q=mk.q.trim().toLowerCase(),obs=new Set(s.obs||[]),out=[];
  const ok=(p)=>(!q||p.nome.toLowerCase().includes(q))&&(!mk.pos||p.pos===mk.pos)&&(!mk.idade||p.idade<=mk.idade)&&p.over>=mk.omin&&(!mk.pot||potDe(p)>=mk.pot)&&(!mk.obs||obs.has(p.id));
- if(mk.onde==='todos'||mk.onde==='LIVRE'){if(b)listaEmp(b).forEach(p=>{if(ok(p)&&(!mk.preco||p.preco<=mk.preco))out.push({p,c:null,preco:p.preco,livre:1})})}
+ if(mk.onde==='todos'||mk.onde==='LIVRE'){if(b)listaEmp(b).forEach(p=>{if(!mk.ult&&ok(p)&&(!mk.preco||p.preco<=mk.preco))out.push({p,c:null,preco:p.preco,livre:1})})}
  if(mk.onde!=='LIVRE')s.clubes.forEach(c=>{if(c.cota>=51)return;if(!c.elenco){if(c.liga==='BR'&&c.div==='E'&&mk.onde!=='E')return;elenco(c)}const BR=c.liga==='BR',d=c.div;
   if(mk.onde==='BR'&&!BR||mk.onde==='EXT'&&BR||'ABCDE'.includes(mk.onde)&&mk.onde.length===1&&!(BR&&d===mk.onde)||mk.onde.startsWith('L:')&&c.liga!==mk.onde.slice(2))return;
-  c.elenco.forEach(p=>{if(!ok(p))return;const pr=precoEst(p,c);if(mk.preco&&pr>mk.preco)return;out.push({p,c,preco:pr})})});
+  c.elenco.forEach(p=>{if(!ok(p)||(mk.ult&&!fimContrato(p)))return;const pr=precoEst(p,c);if(mk.preco&&pr>mk.preco)return;out.push({p,c,preco:pr})})});
  let l=out;const O={over:(x,y)=>y.p.over-x.p.over||potDe(y.p)-potDe(x.p),pot:(x,y)=>potDe(y.p)-potDe(x.p)||x.p.idade-y.p.idade,barato:(x,y)=>x.preco-y.preco,novo:(x,y)=>x.p.idade-y.p.idade||y.p.over-x.p.over,gols:(x,y)=>((y.p.st&&y.p.st.ano===s.ano?y.p.st.g:0)-(x.p.st&&x.p.st.ano===s.ano?x.p.st.g:0))};
  if(mk.ord==='melhora'&&b){l.sort(O.over);l=l.slice(0,150);l.forEach(x=>x.g=dF(b,()=>{b.elenco.push(x.p)}));l.sort((x,y)=>y.g-x.g)}else l.sort(O[mk.ord]||O.over);
  return{l,tot:out.length}}
@@ -1217,7 +1217,7 @@ function tMercado(){const b=mkBuy(),sel=(k,ops)=>`<select style="width:100%;back
   ${lab('Onde',sel('onde',ONDE))}
  </div>
  <div style="margin-top:8px">${lab('Ordenar por',sel('ord',[['over','Maior over'],['melhora','Mais melhora meu time'],['pot','Maior potencial'],['novo','Mais novos'],['barato','Mais baratos'],['gols','Mais gols no ano']]))}</div>
- <div class="chips" style="margin-top:8px"><button type="button" class="chip ${mk.obs?'':'on'}" onclick="mk.obs=false;render()">Todos</button><button type="button" class="chip ${mk.obs?'on':''}" onclick="mk.obs=true;render()">★ Seguindo (${(s.obs||[]).length})</button>${mkFiltrado()?`<button type="button" class="chip" style="margin-left:auto" onclick="limparFiltros()">🧹 Limpar filtros</button>`:''}</div>
+ <div class="chips" style="margin-top:8px"><button type="button" class="chip ${mk.obs?'':'on'}" onclick="mk.obs=false;render()">Todos</button><button type="button" class="chip ${mk.obs?'on':''}" onclick="mk.obs=true;render()">★ Seguindo (${(s.obs||[]).length})</button><button type="button" class="chip ${mk.ult?'on':''}" onclick="mk.ult=!mk.ult;mk.lim=30;render()">📄 Último ano</button>${mkFiltrado()?`<button type="button" class="chip" style="margin-left:auto" onclick="limparFiltros()">🧹 Limpar filtros</button>`:''}</div>
  <div id="mkRes">${mkResHtml()}</div></div>`}
 /* ============ VISUAL: escudos, ao vivo, figurinha, animações ============ */
 function hashN(n){let h=0;for(const ch of n)h=(h*131+ch.charCodeAt(0))>>>0;return h}
@@ -2812,7 +2812,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=33,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=34,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
