@@ -413,6 +413,42 @@ body{background:#050506!important}
 .pkMsg{position:absolute;left:0;right:0;top:26%;text-align:center;font:900 40px var(--head);letter-spacing:.04em;opacity:0;transform:scale(2);transition:all .3s;pointer-events:none}
 .pkMsg.on{opacity:1;transform:scale(1)}.pkMsg.ok{text-shadow:0 0 22px #22c55e,0 3px 10px #000}.pkMsg.no{color:#fecaca;text-shadow:0 0 22px #ef4444,0 3px 10px #000}
 .pkCap{margin:8px 0 4px;font-size:13px;color:#c9d1d9}.pkBt{display:flex;gap:8px;justify-content:center}
+
+#conqCel{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:22px}
+#conqCel .cqBg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(70% 50% at 50% 45%,rgba(245,197,66,.18),rgba(0,0,0,.86) 70%);backdrop-filter:blur(4px);animation:cqFade .3s ease-out}
+#conqCel .cqCard{position:relative;z-index:1;width:100%;max-width:330px;overflow:hidden;text-align:center;padding:30px 20px 18px;border-radius:26px;
+ background:radial-gradient(120% 60% at 50% 0%,#3b2d0c 0%,#17130a 55%,#0c0b08 100%) padding-box,linear-gradient(140deg,#fff3c4,#f5c542 30%,#9a6a12 60%,#ffe08a) border-box;border:2.5px solid transparent;
+ box-shadow:0 0 60px rgba(245,197,66,.32),0 30px 70px rgba(0,0,0,.7);animation:cqPop .55s cubic-bezier(.2,1.5,.4,1)}
+#conqCel .cqRaios{position:absolute;left:50%;top:132px;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(rgba(245,197,66,.10) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:cqGira 18s linear infinite;pointer-events:none}
+#conqCel .cqBrilho{position:absolute;inset:-40% auto -40% -60%;width:45%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);animation:cqVarre 2.6s ease-in-out .5s infinite;pointer-events:none}
+#conqCel .cqFita{position:absolute;left:50%;top:14px;transform:translateX(-50%);white-space:nowrap}
+#conqCel .cqFita span{display:inline-block;padding:5px 18px;font:800 11px/1.2 var(--head);letter-spacing:2.2px;color:#2a1c02;background:linear-gradient(180deg,#ffe48a,#f0b72f);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#conqCel .cqMedalha{position:relative;width:136px;height:150px;margin:18px auto 6px}
+#conqCel .cqTira{position:absolute;top:-6px;width:30px;height:62px;border-radius:3px}
+#conqCel .cqTira.e{left:34px;transform:rotate(18deg);background:linear-gradient(180deg,#c21f2b,#7d0f17)}
+#conqCel .cqTira.d{right:34px;transform:rotate(-18deg);background:linear-gradient(180deg,#1d4ed8,#10307d)}
+#conqCel .cqAro{position:absolute;left:8px;top:28px;width:120px;height:120px;border-radius:50%;padding:7px;background:conic-gradient(from 200deg,#fff2bf,#f5c542,#a26e12,#ffe08a,#c58a1c,#fff2bf);box-shadow:0 0 30px rgba(245,197,66,.55),0 10px 25px rgba(0,0,0,.5);animation:cqBate 1.8s ease-in-out infinite}
+#conqCel .cqDisco{width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;background:radial-gradient(circle at 35% 30%,#4a3a12,#17120a 70%);box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 6px 14px rgba(255,220,120,.18)}
+#conqCel .cqFaisca{position:absolute;color:#ffe9a0;text-shadow:0 0 10px #f5c542;animation:cqPisca 1.6s ease-in-out infinite}
+#conqCel .f1{left:-6px;top:46px;font-size:18px}#conqCel .f2{right:-4px;top:30px;font-size:13px;animation-delay:.5s}#conqCel .f3{right:6px;bottom:4px;font-size:16px;animation-delay:1s}
+#conqCel .cqN{position:relative;font:900 32px/1 var(--head);font-style:italic;text-transform:uppercase;letter-spacing:.5px;background:linear-gradient(180deg,#fff8dc 20%,#f5c542 60%,#c48b1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(0,0,0,.5))}
+#conqCel .cqD{position:relative;margin-top:8px;font-size:14px;color:#e3dbc2}
+#conqCel .cqMais{position:relative;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:12.5px;color:#f5e3a8}
+#conqCel .cqMais b{width:100%;font-weight:600;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#a99a6c}
+#conqCel .cqMais span{padding:4px 10px;border-radius:999px;background:rgba(245,197,66,.12);border:1px solid rgba(245,197,66,.35)}
+#conqCel .cqProg{position:relative;margin-top:14px}
+#conqCel .cqBarra{height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+#conqCel .cqBarra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c48b1c,#ffe08a);animation:cqEnche 1s ease-out .3s both}
+#conqCel .cqProg span{display:block;margin-top:6px;font-size:11.5px;color:#a99a6c}
+#conqCel .cqOk{position:relative;width:100%;margin-top:16px;padding:13px;border:0;border-radius:14px;font:900 17px/1 var(--head);letter-spacing:1px;color:#241802;cursor:pointer;background:linear-gradient(180deg,#ffe48a,#f0b72f 55%,#d49a1e);box-shadow:0 6px 0 #8a5d0e,0 12px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+#conqCel .cqOk:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5d0e,0 6px 12px rgba(0,0,0,.4)}
+@keyframes cqPop{from{transform:scale(.35) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes cqFade{from{opacity:0}to{opacity:1}}
+@keyframes cqGira{to{transform:rotate(360deg)}}
+@keyframes cqBate{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes cqVarre{0%{left:-60%}60%,100%{left:130%}}
+@keyframes cqPisca{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes cqEnche{from{width:0}}
 </style>
 
 <script>if(/vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var _va=document.createElement('script');_va.defer=true;_va.src='/_vercel/insights/script.js';document.head.appendChild(_va)}</script>
@@ -974,9 +1010,24 @@ const CONQ=[['primeiro','🏟️','Primeiro clube','Comprar cotas de um clube',(
  ['artilheiro','⚽','Artilheiro da casa','Ter o artilheiro de um campeonato',()=>(s.premios||[]).some(P=>Object.values(P.art).some(x=>x.meu))],['bola','🏆','Bola de Ouro','Ter o vencedor da Bola de Ouro',()=>(s.premios||[]).some(P=>P.bola&&P.bola.meu)],
  ['estadual','🎖️','Campeão estadual','Ganhar um campeonato estadual',()=>s.titulos.some(t=>t.nome.startsWith('Campeonato ')&&t.nome!=='Campeonato Brasileiro')],['mundial','🌍','Campeão do mundo','Ganhar o Mundial de Clubes',()=>s.titulos.some(t=>t.nome==='Mundial de Clubes')],['classico','🔥','Dono do clássico','Vencer 5 clássicos',()=>(s.stats||{}).classicos>=5],['raiz','🌱','Raiz','Levar um clube sem divisão até a Série D',()=>cotas().some(c=>c.divCompra==='E'&&c.div!=='E')],
  ['pratacasa','🏡','Prata da casa','Escalar um time titular inteiro formado na sua base',()=>meus().some(c=>{const ts=[...titulares(c).set];return ts.length>=11&&ts.every(p=>p.base)})]];
-function checaConq(){if(s.livre)return;s.conq=s.conq||{};s.rec=s.rec||{};const nov=[];CONQ.forEach(([id,ic,n,d,f])=>{if(!s.conq[id]){let ok=false;try{ok=f()}catch(e){}if(ok){s.conq[id]=s.ano;nov.push(ic+' '+n)}}});
+function checaConq(){if(s.livre)return;s.conq=s.conq||{};s.rec=s.rec||{};const nov=[],novC=[];CONQ.forEach(([id,ic,n,d,f])=>{if(!s.conq[id]){let ok=false;try{ok=f()}catch(e){}if(ok){s.conq[id]=s.ano;nov.push(ic+' '+n);novC.push([ic,n,d])}}});
  const pt=patrimonio();if(!s.rec.pat||pt>s.rec.pat.v)s.rec.pat={v:pt,ano:s.ano};
- nov.forEach(x=>{addLog(`🏅 Conquista desbloqueada: ${x}!`);setTimeout(()=>toast(`🏅 Conquista: ${x}!`),400)})}
+ nov.forEach(x=>addLog(`🏅 Conquista desbloqueada: ${x}!`));if(novC.length)celebraConq(novC)}
+/* cartão comemorativo de conquista: camada própria por cima de tudo, em fila (não fecha o modal que estiver aberto) */
+const _conqFila=[];
+function celebraConq(lote){_conqFila.push(lote);if(_conqFila.length===1)setTimeout(mostraConq,450)}
+function mostraConq(){const L=_conqFila[0];if(!L)return;const [ic,n,d]=L[0],mais=L.slice(1),tot=CONQ.length,tem=Object.keys(s.conq||{}).length;
+ const el=document.createElement('div');el.id='conqCel';
+ el.innerHTML=`<div class="cqBg"></div><div class="cqCard"><div class="cqRaios"></div><div class="cqBrilho"></div>
+  <div class="cqFita"><span>CONQUISTA DESBLOQUEADA</span></div>
+  <div class="cqMedalha"><i class="cqTira e"></i><i class="cqTira d"></i><div class="cqAro"><div class="cqDisco">${ic}</div></div><b class="cqFaisca f1">✦</b><b class="cqFaisca f2">✦</b><b class="cqFaisca f3">✦</b></div>
+  <div class="cqN">${esc(n)}</div><div class="cqD">${esc(d)}</div>
+  ${mais.length?`<div class="cqMais"><b>e mais</b>${mais.map(m=>`<span>${m[0]} ${esc(m[1])}</span>`).join('')}</div>`:''}
+  <div class="cqProg"><div class="cqBarra"><i style="width:${Math.round(tem/tot*100)}%"></i></div><span>${tem}/${tot} conquistas · ${s.ano}</span></div>
+  <button type="button" class="cqOk" onclick="fechaConq()">VALEU! 🙌</button></div>`;
+ document.body.appendChild(el);try{sfx('torcida',.5)}catch(e){}try{confete(el.querySelector('.cqBg'))}catch(e){}}
+function fechaConq(){const el=document.getElementById('conqCel');if(el)el.remove();_conqFila.shift();if(_conqFila.length)setTimeout(mostraConq,250)}
+
 function recVenda(nome,clube,v){s.rec=s.rec||{};if(!s.rec.venda||v>s.rec.venda.v)s.rec.venda={nome,clube,v,ano:s.ano}}
 function quadroConq(){s.conq=s.conq||{};const n=Object.keys(s.conq).length,r=s.rec||{};
  return `<div class="card"><h3>🏅 Conquistas · ${n}/${CONQ.length}</h3><div class="conq">${CONQ.map(([id,ic,nm,d])=>`<div class="${s.conq[id]?'on':''}" title="${esc(d)}"><i>${s.conq[id]?ic:'🔒'}</i><b>${esc(nm)}</b><span>${s.conq[id]?s.conq[id]:esc(d)}</span></div>`).join('')}</div></div>
@@ -3514,7 +3565,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=116,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=117,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
