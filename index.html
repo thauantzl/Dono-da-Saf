@@ -2939,7 +2939,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=67,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=68,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -3183,7 +3183,8 @@ function tHist(){let h=graficoPat()+jornalHist()+quadroTransf(15)+quadroPremios(
  h+=`<div class="card feed"><h3>Linha do tempo</h3>${Object.keys(pa).sort((a,b)=>b-a).slice(0,30).map(a=>`<div class="yr">${a}</div>${pa[a].map(t=>`<p>${esc(t)}</p>`).join('')}`).join('')}</div>
  <div class="btns"><button type="button" class="btn sec mini" onclick="s.ultRep&&showReport(s.ultRep)" ${s.ultRep?'':'disabled'}>Ver último ano</button><button type="button" class="btn sec mini" onclick="reiniciar()">Recomeçar</button></div>`;
  return h}
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!evAtual)fecharModal()});
+/* tocar fora da janela volta pra anterior (ex.: ficha do jogador → elenco), igual ao botão voltar */
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!evAtual)voltarModal()});
 load();render();
 </script>
 
