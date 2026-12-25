@@ -450,6 +450,20 @@ body{background:#050506!important}
 @keyframes cqVarre{0%{left:-60%}60%,100%{left:130%}}
 @keyframes cqPisca{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
 @keyframes cqEnche{from{width:0}}
+
+.vpainel .vpLbl{font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--mut,#8a96a8);margin:8px 0 6px;text-transform:uppercase}
+.vpainel .vpChips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.vpainel .vpChips::-webkit-scrollbar{display:none}
+.vpainel .vpChip{flex:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font:600 13px/1 inherit;white-space:nowrap}
+.vpainel .vpChip.on{background:var(--ac);border-color:var(--ac);color:#0b0f0a;box-shadow:0 0 12px color-mix(in srgb,var(--ac) 40%,transparent)}
+.vpainel .vpLin{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border-radius:12px;background:var(--bg2);border:1px solid transparent}
+.vpainel .vpLin.troca{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,var(--bg2))}
+.vpainel .vpPos{flex:none;width:36px;text-align:center;padding:4px 0;border-radius:8px;font-size:12px;background:rgba(255,255,255,.06);color:var(--ac)}
+.vpainel .vpNm{flex:1;min-width:0;font-size:14px;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpainel .vpNm small{display:block;font-size:11.5px;color:var(--mut,#8a96a8)}
+.vpainel .vpNm em{font-style:normal;color:#f5a524}
+.vpainel select.vpS{flex:none;width:46%;-webkit-appearance:none;appearance:none;color-scheme:dark;background:#0b0f15 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a96a8' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 28px 9px 10px;font-size:13px}
+.vpainel .vpLin.troca select.vpS{border-color:var(--ac);color:var(--ac)}
 </style>
 
 <script>if(/vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var _va=document.createElement('script');_va.defer=true;_va.src='/_vercel/insights/script.js';document.head.appendChild(_va)}</script>
@@ -1769,11 +1783,14 @@ function jogoInterativo(f,gols,linhaFn,meu){const M=f.j.meta;if(!M)return null;c
   const resta=5-st.trocas,podeSub=resta>0&&(intv||st.paradas<3);
   const opB=banco().map(p=>`<option value="${p.id}">${esc(p.nome)} · ${posTxt(p)} · ${p.over}</option>`).join('');
   box.innerHTML=`<h3 style="margin:0 0 4px">${intv?'⏸️ Intervalo':'⏸️ Jogo parado · '+m+"'"}</h3><p class="sm mut" style="margin:0 0 8px">${esc(f.j.h)} ${gols[0]} x ${gols[1]} ${esc(f.j.a)} · trocas ${st.trocas}/5${intv?'':` · paradas ${st.paradas}/3`}</p>
-   <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:8px"><label class="sm" style="flex:1;min-width:130px">📋 Esquema<br><select class="vpF" style="width:100%">${Object.keys(FORM).map(x=>`<option ${x===st.form?'selected':''}>${x}</option>`).join('')}</select></label>
-   <label class="sm" style="flex:1;min-width:130px">🎯 Estilo<br><select class="vpE" style="width:100%">${Object.entries(ESTILOS).map(([k,e])=>`<option value="${k}" ${k===st.est?'selected':''}>${e.ic} ${e.nome}</option>`).join('')}</select></label></div><p class="sm vpVs" style="margin:-2px 0 8px"></p>${cansaco(C,M.rod)>=2?'<p class="sm" style="margin:-4px 0 8px">😮‍💨 Seu time jogou há pouco e cansa mais no 2º tempo. Trocas ajudam.</p>':''}
-   ${podeSub?`<p class="sm" style="margin:0 0 4px"><b>🔄 Substituições</b> <span class="mut">(até ${resta} agora)</span></p>${on.map((p,i)=>{const pa=papIni[i]||posTxt(p),nat=posTxt(p),fora=pa!==nat;return `<div class="row sm" style="gap:6px;margin:3px 0;align-items:center"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b style="display:inline-block;min-width:30px;color:var(--ac)">${pa}</b> ${esc(p.nome)} <span class="mut">· ${p.over}</span>${fora?` <span style="color:#f5a524" title="posição de origem">(${nat})</span>`:''}</span><select class="vpS" data-i="${i}" style="max-width:52%"><option value="">— mantém —</option>${opB}</select></div>`}).join('')}`:`<p class="sm mut">${resta<=0?'Você já fez as 5 trocas.':'Já usou as 3 paradas pra substituir (ainda dá no intervalo).'}</p>`}
+   <select class="vpF" hidden>${Object.keys(FORM).map(x=>`<option ${x===st.form?'selected':''}>${x}</option>`).join('')}</select><select class="vpE" hidden>${Object.entries(ESTILOS).map(([k,e])=>`<option value="${k}" ${k===st.est?'selected':''}>${e.ic} ${e.nome}</option>`).join('')}</select>
+   <div class="vpLbl">📋 Esquema</div><div class="vpChips" data-alvo="vpF">${Object.keys(FORM).map(x=>`<button type="button" class="vpChip ${x===st.form?'on':''}" data-v="${x}">${x}</button>`).join('')}</div>
+   <div class="vpLbl">🎯 Estilo</div><div class="vpChips" data-alvo="vpE">${Object.entries(ESTILOS).map(([k,e])=>`<button type="button" class="vpChip ${k===st.est?'on':''}" data-v="${k}">${e.ic} ${e.nome}</button>`).join('')}</div><p class="sm vpVs" style="margin:-2px 0 8px"></p>${cansaco(C,M.rod)>=2?'<p class="sm" style="margin:-4px 0 8px">😮‍💨 Seu time jogou há pouco e cansa mais no 2º tempo. Trocas ajudam.</p>':''}
+   ${podeSub?`<p class="sm" style="margin:0 0 4px"><b>🔄 Substituições</b> <span class="mut">(até ${resta} agora)</span></p>${on.map((p,i)=>{const pa=papIni[i]||posTxt(p),nat=posTxt(p),fora=pa!==nat;return `<div class="vpLin"><b class="vpPos">${pa}</b><span class="vpNm">${esc(p.nome)}<small>${p.over}${fora?` · <em>era ${nat}</em>`:''}</small></span><select class="vpS" data-i="${i}"><option value="">— mantém —</option>${opB}</select></div>`}).join('')}`:`<p class="sm mut">${resta<=0?'Você já fez as 5 trocas.':'Já usou as 3 paradas pra substituir (ainda dá no intervalo).'}</p>`}
    <div class="btns" style="margin-top:8px"><button type="button" class="btn vpOk" style="flex:1">${intv?'▶️ Começar 2º tempo':'▶️ Voltar pro jogo'}</button></div>`;
   const mesa=f.el.querySelector('.mesa');mesa.parentNode.insertBefore(box,mesa);mesa.style.display='none';box.scrollIntoView({behavior:'smooth',block:'start'});
+  box.querySelectorAll('.vpChips').forEach(g=>g.onclick=ev=>{const b=ev.target.closest('.vpChip');if(!b)return;g.querySelectorAll('.vpChip').forEach(x=>x.classList.toggle('on',x===b));const sl=box.querySelector('.'+g.dataset.alvo);sl.value=b.dataset.v;sl.onchange&&sl.onchange()});
+  box.querySelectorAll('.vpS').forEach(x=>x.onchange=()=>x.closest('.vpLin').classList.toggle('troca',!!x.value));
   {const vs=()=>{const e=box.querySelector('.vpE').value,eo=estiloDe(O);box.querySelector('.vpVs').innerHTML=`⚔️ ${ESTILOS[e].ic} ${ESTILOS[e].nome} contra o ${ESTILOS[eo]?ESTILOS[eo].nome.toLowerCase():'equilibrado'} do ${esc(O.nome)}: ${vsTxt(e,eo)}.`};vs();box.querySelector('.vpE').onchange=vs}
   box.querySelector('.vpOk').onclick=()=>{const nf=box.querySelector('.vpF').value,ne=box.querySelector('.vpE').value,trs=[];const usados=new Set();
    box.querySelectorAll('.vpS').forEach(s2=>{if(!s2.value||usados.has(s2.value))return;usados.add(s2.value);const q=el.find(p=>p.id===s2.value);if(q)trs.push([+s2.dataset.i,q])});
@@ -3568,7 +3585,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=120,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=121,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
