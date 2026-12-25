@@ -964,7 +964,11 @@ const fxDe=c=>{if(!c.fx)c.fx={in:(c.vendasAno||0)+(c.premCopa||0)+(c.premEst||0)
 const folhaMes=c=>Math.round((folhaDe(c,receitaBase(c))+(c.tec?c.tec.sal||0:0)+(c.tBase?c.tBase.sal||0:0))/12);
 const reservaCx=c=>folhaMes(c)*2;
 function finMes(res,mes){meus().filter(c=>c.cota>=51).forEach(c=>{try{finMesC(c,res,mes)}catch(e){console.error(e)}})}
-function finMesC(c,res,mes){const f=fxDe(c),RB=receitaBase(c),A=finAtual(c),rec=A.rec.reduce((a,x)=>a+x[1],0)/12,op=(rbCusto(c,RB)*.24+(manutX(c)||0))/12,fm=folhaMes(c);
+
+/* luvas parceladas: o ano tem 10 fechamentos de mês na temporada, então cada um cobra 1,2 parcela (12 por ano) */
+function luvTick(c){if(!c.luvP||!c.luvP.length)return;let tot=0;c.luvP.forEach(l=>{const q=Math.min(l.f,1.2);tot+=l.m*q;l.f-=q});c.luvP=c.luvP.filter(l=>l.f>.01);if(tot)c.obrasAno=(c.obrasAno||0)+Math.round(tot)}
+const luvMesC=c=>(c.luvP||[]).reduce((a,l)=>a+l.m,0);
+function finMesC(c,res,mes){luvTick(c);const f=fxDe(c),RB=receitaBase(c),A=finAtual(c),rec=A.rec.reduce((a,x)=>a+x[1],0)/12,op=(rbCusto(c,RB)*.24+(manutX(c)||0))/12,fm=folhaMes(c);
  const vin=Math.max(0,(c.vendasAno||0)+(c.premCopa||0)+(c.premEst||0)-f.in),vout=Math.max(0,(c.comprasAno||0)+(c.obrasAno||0)-f.out);f.in+=vin;f.out+=vout;
  /* vendas já entram no caixa na hora (addVenda); aqui entram prêmios e o resto */
  c.caixa=(c.caixa||0)+Math.round(rec+vin);
@@ -2202,7 +2206,7 @@ function sacarCaixa(cid,f){const c=cl(cid);const x=Math.round((c.caixa||0)*f/1e5
 function aportarCaixa(cid,v){const c=cl(cid);if(s.dinheiro<v)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=v;c.caixa=(c.caixa||0)+v;c.investido=(c.investido||0)+v;feito(`🏦 Você colocou ${fmt(v)} no caixa do ${c.nome}.`)}
 function quadroCaixa(c){if(!(c.cota>=51))return '';const cx=c.caixa||0,pol=c.divPol==null?1:c.divPol,gasto=(c.comprasAno||0)+(c.obrasAno||0);
  return `<div class="box" style="margin-top:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><b>🏦 Caixa do clube</b><b style="font-size:20px" class="${cx>0?'pos':''}">${fmt(cx)}</b></div>
- ${(()=>{const fm=folhaMes(c),u=c.finUlt,dev=c.salDev||0;return `<p class="sm" style="margin:4px 0 4px">👕 Folha + técnico: <b>${fmt(fm)}/mês</b>${(c.divida||0)>0?` · 🏦 Dívida: <b>${fmt(Math.round(c.divida*jurosDe(c)/12+(parcH(c)+parcN(c))/12))}/mês</b> (juros + parcela)`:''}</p>
+ ${(()=>{const fm=folhaMes(c),u=c.finUlt,dev=c.salDev||0;return `<p class="sm" style="margin:4px 0 4px">👕 Folha + técnico: <b>${fmt(fm)}/mês</b>${luvMesC(c)?` · 🎁 Luvas parceladas: <b>${fmt(luvMesC(c))}/mês</b>`:''}${(c.divida||0)>0?` · 🏦 Dívida: <b>${fmt(Math.round(c.divida*jurosDe(c)/12+(parcH(c)+parcN(c))/12))}/mês</b> (juros + parcela)`:''}</p>
  ${dev>0?`<div class="box" style="border-color:#ff5a5a;background:rgba(255,90,90,.08);margin:6px 0"><b class="neg">💸 Salários atrasados: ${fmt(dev)}</b><span class="sm"> · ${c.atraso||1} ${(c.atraso||1)>1?'meses':'mês'}</span><p class="sm mut" style="margin:4px 0 6px">${(c.atraso||1)>=3?'Jogadores podem sair de graça na Justiça. ':(c.atraso||1)>=2?'O time rende menos (over −'+Math.min(3,(c.atraso||1)-1)+'). ':''}A torcida e o elenco estão na bronca.</p>${s.dinheiro>=dev?`<button type="button" class="btn mini" onclick="pagarAtrasados('${c.id}')">Pagar com dinheiro do grupo</button>`:'<span class="sm neg">O grupo não tem dinheiro pra cobrir.</span>'}</div>`:(c.caixa||0)<fm?`<p class="sm" style="margin:4px 0;color:#f5a524">⚠️ O caixa está abaixo de 1 mês de folha. Se a receita do mês não cobrir, o salário atrasa.</p>`:''}
  ${u?`<p class="sm mut" style="margin:2px 0 6px">${esc(u.mes)}: entrou <b class="pos">${fmt(u.rec)}</b> · salários <b class="neg">−${fmt(u.fm)}</b> · contas <b class="neg">−${fmt(u.op)}</b>${u.div?` · dívida <b class="neg">−${fmt(u.div)}</b>`:''}</p>`:''}
  <p class="sm mut" style="margin:2px 0 6px">Todo mês as receitas entram aqui e saem salários, contas e dívida, nessa ordem. Vendas entram na hora e prêmios no fim do mês. Se não sobrar pra folha, o salário atrasa. No fim do ano, o dividendo sai do lucro, mas o clube sempre guarda 2 meses de folha (${fmt(reservaCx(c))}).</p>`})()}
@@ -2896,11 +2900,12 @@ function renderNegJog(){const n=negP,b=cl(n.bid),p=n.tipo==='contr'?elenco(cl(n.
  <div class="box" style="margin:0 0 10px"><b class="sm">📋 O empresário pede</b><p class="sm" style="margin:4px 0 0">Salário <b>${salMes(n.sp)}</b> · luvas <b>${fmt(n.lp)}</b> · <b>${n.ap} anos</b> de contrato</p></div>
  ${n.msg?`<div class="card sm">${n.msg}</div>`:''}
  <p class="sm" style="margin:8px 0 4px"><b>💰 Salário</b> <span class="mut">(sai todo mês do caixa)</span></p>${ch(fs.map(v=>[v,salMes(v)]),n.sal,'negSal')}
- <p class="sm" style="margin:8px 0 4px"><b>🎁 Luvas</b> <span class="mut">(pago uma vez, pelo clube)</span></p>${ch(fl.map(v=>[v,v?fmt(v):'Sem luvas']),n.lv,'negLv')}
+ <p class="sm" style="margin:8px 0 4px"><b>🎁 Luvas</b> <span class="mut">(pagas pelo clube)</span></p>${ch(fl.map(v=>[v,v?fmt(v):'Sem luvas']),n.lv,'negLv')}
+ ${n.lv?`<div class="chips" style="margin-top:6px"><button type="button" class="chip ${n.parc?'':'on'}" onclick="negParc(0)">À vista</button><button type="button" class="chip ${n.parc?'on':''}" onclick="negParc(1)">Em ${n.anos*12}x: ${fmt(luvMes(n))}/mês</button></div>${n.parc?'<p class="sm mut" style="margin:4px 0 0">Parcelado, ele cobra 10% a mais no total. As parcelas saem todo mês do caixa até o fim do contrato.</p>':''}`:''}
  <p class="sm" style="margin:8px 0 4px"><b>📄 Contrato</b></p>${ch([1,2,3,4,5].map(v=>[v,v+(v>1?' anos':' ano')]),n.anos,'negAnos')}
  <p class="sm ${cor}" style="margin:10px 0 0">${humorTx}</p>
  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="enviarNegJog()">Fazer a proposta</button><button type="button" class="btn sec" onclick="desistirNegJog()">Desistir</button></div>`)}
-function negSal(v){negP.sal=v;renderNegJog()}function negLv(v){negP.lv=v;renderNegJog()}function negAnos(v){negP.anos=v;renderNegJog()}
+const luvMes=n=>Math.round(n.lv*1.1/(n.anos*12)/1e3)*1e3;function negParc(v){negP.parc=v;renderNegJog()}function negSal(v){negP.sal=v;renderNegJog()}function negLv(v){negP.lv=v;renderNegJog()}function negAnos(v){negP.anos=v;renderNegJog()}
 function desistirNegJog(){const n=negP;negP=null;if(n&&n.tipo==='contr'){negJ=null}fecharModal();toast('Negociação encerrada.')}
 function enviarNegJog(){const n=negP;if(!n)return;const nota=negNota(n),b=cl(n.bid);
  if(nota>=n.lim)return fechaNegJog();
@@ -2912,10 +2917,10 @@ function enviarNegJog(){const n=negP;if(!n)return;const nota=negNota(n),b=cl(n.b
  n.msg=nota>=n.lim-.1?`🤏 Chegou perto. O empresário baixou um pouco o pedido: agora quer ${salMes(n.sp)} e ${fmt(n.lp)} de luvas.`:`🙅 Muito abaixo do que ele quer. O empresário ainda pede ${salMes(n.sp)} e ${fmt(n.lp)} de luvas. Mais ${3-n.tent} conversa${3-n.tent>1?'s':''}.`;
  renderNegJog()}
 function fechaNegJog(){const n=negP;negP=null;const b=cl(n.bid);
- if(n.tipo==='contr'){window._negFim={sal:n.sal,lv:n.lv,anos:n.anos};document.body.insertAdjacentHTML('beforeend',`<div id="negTmp" hidden><input id="pVal" value="${n.of}"><select id="pBuy"><option value="${n.bid}" selected></option></select><select id="pPag"><option value="${n.modo}" selected></option></select></div>`);
+ if(n.tipo==='contr'){window._negFim={sal:n.sal,lv:n.parc?0:n.lv,anos:n.anos,luv:n.parc&&n.lv?{m:luvMes(n),f:n.anos*12,nome:n.pNome}:null};document.body.insertAdjacentHTML('beforeend',`<div id="negTmp" hidden><input id="pVal" value="${n.of}"><select id="pBuy"><option value="${n.bid}" selected></option></select><select id="pPag"><option value="${n.modo}" selected></option></select></div>`);
   try{enviarProposta()}finally{const t=document.getElementById('negTmp');if(t)t.remove();window._negFim=null}return}
  const p=elenco(b).find(x=>x.id===n.jid);if(!p)return;c_ren(b,p,n)}
-function c_ren(c,p,n){c.obrasAno=(c.obrasAno||0)+n.lv;p.sal=n.sal;p.salC=c.id;p.contrato=Math.max(contratoDe(p),s.ano)+n.anos;p.insat=0;fecharModal();feito(`✍️ ${p.nome} renovou com o ${c.nome} até ${p.contrato}: ${salMes(n.sal)}${n.lv?` e ${fmt(n.lv)} de luvas`:''}.`)}
+function c_ren(c,p,n){if(n.parc&&n.lv)c.luvP=(c.luvP||[]).concat([{m:luvMes(n),f:n.anos*12,nome:p.nome}]);else c.obrasAno=(c.obrasAno||0)+n.lv;p.sal=n.sal;p.salC=c.id;p.contrato=Math.max(contratoDe(p),s.ano)+n.anos;p.insat=0;fecharModal();feito(`✍️ ${p.nome} renovou com o ${c.nome} até ${p.contrato}: ${salMes(n.sal)}${n.lv?(n.parc?` e luvas em ${n.anos*12}x de ${fmt(luvMes(n))}`:` e ${fmt(n.lv)} de luvas`):''}.`)}
 function proposta(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;if(p.empDe)return toast('Esse jogador está emprestado: o clube dono dele não negocia agora.');
  pedidoDe(p,c);
  if(!negJ||negJ.jid!==jid)negJ={cid,jid,tent:0,msg:''};renderProposta()}
@@ -2938,11 +2943,11 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  if(modo==='eu'&&tot>s.dinheiro)return toast('Dinheiro insuficiente'+(lv?` (oferta + luvas de ${fmt(lv)}).`:'.'));if(false)return toast(`O ${b.nome} só pode gastar mais ${fmt(orcLivre(b))} nesta temporada${lv?` (oferta + luvas de ${fmt(lv)})`:''}.`);
  {const rg=rivalG();if(rg&&!negJ.rv&&!negJ.ok&&of>=p.pedido*.9&&R()<.22){negJ.rv=1;const rc=rg.l.map(([n])=>clPorNome(n)).filter(x=>x&&x.id&&x.id!==c.id)[0];if(rc){p.pedido=Math.round(p.pedido*1.15/1e5)*1e5;negJ.msg=`😈 O ${rc.nome}, do grupo rival (${rg.nome}), entrou na disputa por ${p.nome}! O ${c.nome} agora pede ${fmt(p.pedido)}.`;rivalProvoca('disputa',b,rc,'');save();toast(negJ.msg);return renderProposta()}}}
  if(of>=p.pedido&&b.cota>=51&&!negJ.ok){negJ.ok=1;negJ.of=of;negJ.buy=b.id;negJ.modo=modo;return abrirNegJog({tipo:'contr',cid:c.id,bid:b.id,jid:p.id,of,modo,lv,I:I.v})}
- if(of>=p.pedido){const nc=window._negFim;window._negFim=null;const lvF=nc?nc.lv:lv,totF=of+lvF;pagar(b,totF,modo,`${p.nome} (do ${c.nome})`,p.id);c.elenco=c.elenco.filter(x=>x!==p);
+ if(of>=p.pedido){const nc=window._negFim;window._negFim=null;const lvF=nc?nc.lv:lv,totF=of+lvF;if(nc&&nc.luv)b.luvP=(b.luvP||[]).concat([nc.luv]);pagar(b,totF,modo,`${p.nome} (do ${c.nome})`,p.id);c.elenco=c.elenco.filter(x=>x!==p);
   const perda=clamp((p.over-c.f+6)*.12,.2,2),ganho=clamp((p.over-b.f)*.15,.1,3),a=b.f;
   c.f=Math.round((c.f-perda)*10)/10;
   elenco(b).push(Object.assign({nac:nacDe(p,c),id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:totF,contrato:s.ano+ri(3,5),st:p.st,car:p.car,hist:p.hist,pers:p.pers},nc?{sal:nc.sal,salC:b.id,contrato:s.ano+nc.anos}:{}));cortar(b);syncF(b);
-  negJ=null;fecharModal();postContrat(b,p.nome,p.pos,p.over,c.nome,of,'');return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lvF?` + ${fmt(lvF)} de luvas`:''}${nc?` · salário ${salMes(nc.sal)} até ${s.ano+nc.anos}`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
+  negJ=null;fecharModal();postContrat(b,p.nome,p.pos,p.over,c.nome,of,'');return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lvF?` + ${fmt(lvF)} de luvas`:''}${nc&&nc.luv?` + luvas em ${nc.luv.f}x de ${fmt(nc.luv.m)}`:''}${nc?` · salário ${salMes(nc.sal)} até ${s.ano+nc.anos}`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
  negJ.tent++;
  if(negJ.tent>=3){p.fechado=s.ano;negJ=null;fecharModal();return feito(`🚫 O ${c.nome} encerrou a conversa por ${p.nome}. Só ano que vem.`)}
  negJ.msg=of>=p.pedido*.85?`Chegou perto! O ${c.nome} aceita por ${fmt(p.pedido)}. Já deixei esse valor na oferta.`:`O ${c.nome} recusou: oferta muito baixa. Eles querem ${fmt(p.pedido)}, já deixei esse valor na oferta.`;
@@ -3723,7 +3728,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=124,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=125,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
