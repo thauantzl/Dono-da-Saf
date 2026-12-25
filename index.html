@@ -2897,7 +2897,7 @@ function intTxt(p,de,b,extra){const I=interesse(p,de,b,extra);const cor=I.v>=60?
 let negP=null;
 function abrirNegJog(o){const b=cl(o.bid),p=o.tipo==='contr'?elenco(cl(o.cid)).find(x=>x.id===o.jid):elenco(b).find(x=>x.id===o.jid);if(!p||!b)return;
  const pr=persDe(p),renov=o.tipo==='renov',atual=renov?salDe(b,p):0;
- let sp=renov?Math.max(atual*1.08,salPede(b,p)*1.05):salPede(b,Object.assign({},p,{custo:1}));
+ let sp=renov?Math.max(atual*1.08,salPede(b,p)*1.05):salPede(b,Object.assign({},p,{custo:1,orig:cl(o.cid)}));
  if(pr==='polem'||pr==='balada')sp*=1.08;if(renov&&fimContrato(p))sp*=1.06;sp=Math.round(sp/1e4)*1e4;
  let lp=renov?Math.round(vj(p)*.1/1e5)*1e5:Math.max(o.lv||0,Math.round(vj(p)*.05/1e5)*1e5);
  const ap=p.idade>=31?(renov?2:3):p.idade<=22?5:4;
@@ -2942,7 +2942,7 @@ function renderProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  <p class="sm">Valor de mercado: <b>${fmt(v)}</b>${p.pedido&&p.pedidoAno===s.ano?` · o ${esc(c.nome)} pede <b>${fmt(p.pedido)}</b>`:''}</p>${fimContrato(p)?`<div class="alerta sm" style="margin:6px 0">📄 <b>Último ano de contrato.</b> Ele vale ${fmt(v)}, mas como o contrato acaba no fim de ${s.ano}, o ${esc(c.nome)} aceita vender por bem menos: pede ${fmt(p.pedido)}.</div>`:''}${negJ.msg?`<div class="card">${esc(negJ.msg)}</div>`:''}
  <label class="f"><span>Vai jogar em qual clube seu?</span><select id="pBuy" onchange="document.getElementById('pInt').innerHTML=intTxt(elenco(cl(negJ.cid)).find(x=>x.id===negJ.jid),cl(negJ.cid),cl(this.value),negJ.extra)">${compr.map(x=>`<option value="${x.id}">${esc(x.nome)} (over ${x.f.toFixed(1)})</option>`).join('')}</select></label>
  <p class="sm" id="pInt" style="margin:6px 0">${compr[0]?intTxt(p,c,compr[0],negJ.extra):''}</p>
- <p class="sm" style="margin:4px 0 8px">💰 Salário que ele vai pedir: <b>${(()=>{const bb=meus().filter(x=>x.cota>=51&&x.elenco)[0];return bb?salMes(salPede(bb,Object.assign({},p,{custo:1}))):'—'})()}</b>${meus().filter(x=>x.cota>=51).length>1?' (no seu clube principal)':''}. Entra na folha do clube que contratar.</p>
+ <p class="sm" style="margin:4px 0 8px">💰 Salário que ele vai pedir: <b>${(()=>{const bb=meus().filter(x=>x.cota>=51&&x.elenco)[0];return bb?salMes(salPede(bb,Object.assign({},p,{custo:1,orig:c}))):'—'})()}</b>${meus().filter(x=>x.cota>=51).length>1?' (no seu clube principal)':''}. Entra na folha do clube que contratar.</p>
  <label class="f"><span>Sua oferta ao clube (R$)</span><input id="pVal" inputmode="numeric" value="${negJ.sug||(p.pedido&&p.pedidoAno===s.ano?p.pedido:v)}"></label>
  <label class="f"><span>Quem paga?</span><select id="pPag"><option value="clube">O clube que contrata · à vista (despesa)</option>${[2,3,4].map(n=>`<option value="clube${n}">O clube que contrata · em ${n}x (+${(n-1)*5}%), 1 por temporada</option>`).join('')}<option value="eu">Seu caixa · aporte do dono (${fmt(s.dinheiro)})</option></select></label>
  <div class="btns">${(()=>{const bs=p.pedido&&p.pedidoAno===s.ano?p.pedido:v;return [.8,.9,1,1.2].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('pVal').value=${Math.round(bs*m)}">${fmt(bs*m)}</button>`).join('')})()}</div>
@@ -3352,8 +3352,11 @@ const TVL={A:{tot:3.3e9,eq:.425,pos:.3,aud:.275,cur:1,ex:2.2},                 /
 const salW=p=>Math.exp((p.over-75)/7)*(p.idade>=33?.85:1);
 function salK(c){const el=c.elenco||[],S=el.reduce((a,p)=>a+salW(p),0)||1,RB=receitaBase(c);return rbCusto(c,RB)*.6*.85/S}
 /* salário de mercado (independe do clube): ~R$ 250 mi/ano pra um 92, ~R$ 7 mi pra um 75 */
-const salMerc=p=>2e7*Math.exp((p.over-80)*.21)*(p.idade>=33?.8:p.idade<=20?.7:1);
-function salPede(c,p,K){K=K||salK(c);const int=K*salW(p);return Math.max(6e4,Math.round((p.custo?Math.max(salMerc(p),K*Math.min(salW(p),1.5))*1.1:int)/1e4)*1e4)}
+/* salário de mercado conforme o país: quem paga é o destino (pesa mais), mas quem vem de liga rica pede mais */
+const SAL_PAIS={Inglaterra:3,Espanha:2.2,'Itália':2,Alemanha:2,'França':1.6,'Arábia':3.5,Portugal:.9,Argentina:.55};
+const salPais=c=>!c?1:c.liga&&c.liga!=='BR'?(SAL_PAIS[c.liga]||1):({A:1,B:.5,C:.25,D:.12,E:.07}[c.div]||.5);
+const salMerc=(p,dest,orig)=>2e7*Math.exp((p.over-80)*.21)*(p.idade>=33?.8:p.idade<=20?.7:1)*Math.pow(salPais(dest),.7)*Math.pow(orig?salPais(orig):salPais(dest),.3);
+function salPede(c,p,K){K=K||salK(c);const int=K*salW(p);return Math.max(6e4,Math.round((p.custo?Math.max(salMerc(p,c,p.orig),K*Math.min(salW(p),1.5))*1.1:int)/1e4)*1e4)}
 function salDe(c,p,K){if(!(c&&c.cota>=51))return salPede(c,p,K);if(p.sal&&p.salC===c.id)return p.sal;const n=salPede(c,p,K);p.sal=Math.max(n,p.sal&&p.salC?Math.round(p.sal*1.1/1e4)*1e4:0);p.salC=c.id;return p.sal}
 function folhaDe(c,RB){const base=rbCusto(c,RB)*.6;if(!(c.cota>=51&&c.elenco&&c.elenco.length))return base;const K=salK(c);return base*.15+c.elenco.reduce((a,p)=>a+salDe(c,p,K),0)}
 const salMes=v=>fmt(Math.round(v/12/1e3)*1e3)+'/mês';
@@ -3818,7 +3821,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=134,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=135,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
