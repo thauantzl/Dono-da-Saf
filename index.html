@@ -1362,7 +1362,7 @@ function tMercado(){const b=mkBuy(),sel=(k,ops)=>`<select style="width:100%;back
  <div id="mkRes">${mkResHtml()}</div></div>`}
 /* ============ VISUAL: escudos, ao vivo, figurinha, animações ============ */
 function hashN(n){let h=0;for(const ch of n)h=(h*131+ch.charCodeAt(0))>>>0;return h}
-function padraoEsc(a,b,n){switch(hashN(n)%6){
+function padraoEsc(a,b,n){switch(window._padC&&window._padC[n]!=null?window._padC[n]:hashN(n)%6){
  case 0:return `linear-gradient(135deg,${a} 0 52%,${b} 52% 100%)`;
  case 1:return `repeating-linear-gradient(90deg,${a} 0 18%,${b} 18% 36%)`;
  case 2:return `linear-gradient(180deg,${a} 0 36%,${b} 36% 64%,${a} 64%)`;
@@ -2328,7 +2328,7 @@ const CORES={"River Plate":["#ffffff", "#d61f26"],"Boca Juniors":["#0b3c8c", "#f
  'Coritiba':['#15803d','#fff'],'Náutico':['#c8102e','#fff'],'Remo':['#1e3a8a','#fff'],'Paysandu':['#38bdf8','#fff'],'Goiás':['#15803d','#fff'],'Chapecoense':['#15803d','#fff'],'Santa Cruz':['#111','#c8102e'],'Guarani':['#15803d','#fff'],'Ponte Preta':['#111','#fff'],'América-MG':['#15803d','#111'],'Mirassol':['#facc15','#15803d'],'Cuiabá':['#15803d','#facc15'],'Criciúma':['#facc15','#111'],'Atlético-GO':['#c8102e','#111'],
  'Real Madrid':['#fff','#d4af37'],'Barcelona':['#a50044','#004d98'],'Atlético de Madrid':['#c8102e','#fff'],'Manchester United':['#da291c','#111'],'Liverpool':['#c8102e','#fff'],'Manchester City':['#6cabdd','#fff'],'Arsenal':['#ef0107','#fff'],'Chelsea':['#034694','#fff'],'Bayern de Munique':['#dc052d','#fff'],'Borussia Dortmund':['#fde100','#111'],'PSG':['#004170','#da291c'],'Lyon':['#fff','#1d4ed8'],'Inter de Milão':['#0068a8','#111'],'Juventus':['#111','#fff'],'Milan':['#c8102e','#111'],'Benfica':['#e00000','#fff'],'Porto':['#003da5','#fff'],'Al-Hilal':['#005baa','#fff'],'Al-Nassr':['#facc15','#1e3a8a'],'Al-Ittihad':['#facc15','#111']};
 function corNome(n){let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return[`hsl(${h} 60% 38%)`,'#fff']}
-function sigla(n){const p=n.replace(/-/g,' ').split(' ').filter(Boolean);return(p.length>1?p[0][0]+p[1][0]+(p[2]?p[2][0]:''):n.slice(0,3)).toUpperCase()}
+function sigla(n){if(window._sigC&&window._sigC[n])return window._sigC[n];const p=n.replace(/-/g,' ').split(' ').filter(Boolean);return(p.length>1?p[0][0]+p[1][0]+(p[2]?p[2][0]:''):n.slice(0,3)).toUpperCase()}
 function escudoOld(c,sz=30){const [a,b]=CORES[c.nome]||corNome(c.nome),light=['#fff','#facc15','#fde100','#38bdf8','#6cabdd'].includes(a);
  return `<span class="esc" style="width:${sz}px;height:${Math.round(sz*1.12)}px;font-size:${Math.round(sz*.32)}px;padding-bottom:${Math.round(sz*.12)}px;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,${a} 0 52%,${b} 52% 100%);color:#fff;text-shadow:0 0 3px #000,0 0 6px #000,0 1px 1px #000">${sigla(c.nome)}</span>`}
 /* seções recolhíveis que lembram se estão abertas */
@@ -2566,7 +2566,7 @@ const bloqCheio=c=>{if(!elCheio(c))return false;toast(`⚠️ Elenco do ${c.nome
 const limElenco=c=>c.cota>=51?30:25+Math.min(3,(c.elenco||[]).filter(p=>p.base&&p.idade<=19).length);
 function cortar(c){if(c.cota>=51)return;const t=titulares(c).set,lim=limElenco(c);const fora=[];while(c.elenco.length>lim){const r=c.elenco.filter(p=>!t.has(p)&&!p.empDe&&!(p.base&&p.idade<=19)).sort((a,b)=>a.over-b.over)[0];if(!r)break;c.elenco=c.elenco.filter(p=>p!==r);fora.push(r)}
  if(fora.length&&c.cota>=51){const m=`📋 Elenco do ${c.nome} estava cheio: ${fora.map(p=>`${p.nome} (over ${p.over})`).join(', ')} ${fora.length>1?'foram dispensados':'foi dispensado'}.`;addLog(m);setTimeout(()=>toast(m),900)}}
-function ajustarSave(){meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
+function ajustarSave(){try{s.clubes.forEach(c=>{if(c.custom)aplicaCustom(c)})}catch(e){}meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
  if(gap>3){const t=titulares(c).set,add=Math.round((gap-3)*11/t.size);t.forEach(p=>p.over=clamp(p.over+add,40,97))}
  c.bonus=clamp(c.f-xi(c),-3,3);syncF(c)})}
 /* valor por posição: atacante e meia valem mais, goleiro e zagueiro menos (como no mercado real) */
@@ -3422,7 +3422,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=106,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=107,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -3431,7 +3431,37 @@ function baixarAtu(){const j=window._novaV;if(!j)return;try{saveNow()}catch(e){}
  const b=document.querySelector('.atuBar');if(b)b.remove();setTimeout(()=>{const f=document.createElement('iframe');f.style.display='none';f.src=j.apk+'?v='+j.v;document.body.appendChild(f);setTimeout(()=>f.remove(),60000)},400)}
 setTimeout(checaVersao,1500);
 function irTab(k){if(k==='brasil'&&tab!=='brasil'){const m=cotas().filter(c=>c.liga==='BR').sort((a,b)=>b.cota-a.cota)[0];if(m)filtro=(s.clubes.some(c=>c.tb&&c.liga==='BR')?m.divUlt:m.div)||m.div}tab=k;render();window.scrollTo(0,0);const ap=document.getElementById('app');ap.classList.remove('troca');void ap.offsetWidth;ap.classList.add('troca');setTimeout(()=>ap.classList.remove('troca'),400)}
-function tMeus(){return quadroDesafio()+quadroEmprestimos()+tMeus0()}
+function tMeus(){return quadroDesafio()+quadroEmprestimos()+tMeus0()+quadroFundar()}
+/* ===== fundar um clube do zero: nasce sem divisão, joga o estadual do seu estado e sobe D → C → B → A ===== */
+const CUSTO_FUND=25e6,MASC_OP=['🦁','🐯','🦅','🐺','🐍','🦈','🐂','🐎','⚡','🔥','⭐','🌊','⚓','🛡️','👑','🐊'];
+function quadroFundar(){return `<div class="card" style="text-align:center"><div style="font-size:34px">🏗️</div><h3>Fundar um clube novo</h3><p class="sm mut">Crie seu clube do zero: nome, cores, escudo e estado. Ele começa sem divisão, joga o estadual e sobe pela Série D. Custa ${fmt(CUSTO_FUND)}.</p><div class="btns" style="justify-content:center"><button type="button" class="btn gold" onclick="abrirFundar()">🏗️ Fundar clube</button></div></div>`}
+function abrirFundar(){const uf=Object.keys(UFNOME).sort((a,b)=>UFNOME[a].localeCompare(UFNOME[b])),inp='width:100%;background:#0f1822;color:#fff;border:1px solid #2a3b4d;border-radius:10px;padding:10px;font:inherit';
+ openModal(`<h2>🏗️ Fundar um clube</h2><p class="sm mut">Custa ${fmt(CUSTO_FUND)} do caixa do grupo (você tem ${fmt(s.dinheiro)}). ${s.temp&&s.temp.ano===s.ano?'Como a temporada já começou, ele estreia no estadual do ano que vem.':'Ele já joga o estadual desta temporada.'}</p>
+ <label class="f"><span>Nome do clube</span><input id="fNome" maxlength="24" placeholder="Ex.: Atlético Jacuípe" style="${inp}" oninput="prevFundar()"></label>
+ <label class="f"><span>Sigla (até 3 letras)</span><input id="fSig" maxlength="3" placeholder="ATJ" style="${inp};text-transform:uppercase" oninput="prevFundar()"></label>
+ <div class="row" style="gap:10px"><label class="f" style="flex:1"><span>Cor principal</span><input id="fC1" type="color" value="#1d4ed8" style="width:100%;height:42px" oninput="prevFundar()"></label><label class="f" style="flex:1"><span>Cor secundária</span><input id="fC2" type="color" value="#ffffff" style="width:100%;height:42px" oninput="prevFundar()"></label></div>
+ <label class="f"><span>Desenho do escudo</span><select id="fPad" style="${inp}" onchange="prevFundar()">${['Diagonal','Listras','Faixa no meio','Metade e metade','Faixa diagonal','Topo colorido'].map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select></label>
+ <label class="f"><span>Mascote</span><select id="fMasc" style="${inp}" onchange="prevFundar()">${MASC_OP.map(m=>`<option>${m}</option>`).join('')}</select></label>
+ <label class="f"><span>Estado</span><select id="fUF" style="${inp}">${uf.map(u=>`<option value="${u}">${UFNOME[u]} (${UFN[u]})</option>`).join('')}</select></label>
+ <label class="f"><span>Cidade (opcional)</span><input id="fCid" maxlength="24" style="${inp}"></label>
+ <div id="fPrev" style="display:flex;justify-content:center;margin:12px 0"></div>
+ <div class="btns"><button type="button" class="btn gold" style="flex:1" onclick="fundar()">Fundar</button><button type="button" class="btn sec" onclick="fecharModal()">Voltar</button></div>`);prevFundar()}
+function dadosFundar(){const g=id=>document.getElementById(id);return{nome:(g('fNome').value||'').trim().replace(/\s+/g,' '),sig:(g('fSig').value||'').trim().toUpperCase().replace(/[^A-ZÀ-Ú0-9]/g,'').slice(0,3),c1:g('fC1').value,c2:g('fC2').value,pad:+g('fPad').value,masc:g('fMasc').value,uf:g('fUF')?g('fUF').value:'SP',cid:(g('fCid')?g('fCid').value:'').trim()}}
+function aplicaCustom(c){if(!c||!c.custom)return;const k=c.custom;CORES[c.nome]=[k.c1,k.c2];MASC[c.nome]=k.masc;window._padC=window._padC||{};window._padC[c.nome]=k.pad;window._sigC=window._sigC||{};window._sigC[c.nome]=k.sig;if(c.uf)UF[c.nome]=c.uf}
+function prevFundar(){const d=dadosFundar(),n=d.nome||'Seu Clube';const tmp={nome:'__prev__'};CORES[tmp.nome]=[d.c1,d.c2];MASC[tmp.nome]=d.masc;window._padC=window._padC||{};window._padC[tmp.nome]=d.pad;window._sigC=window._sigC||{};window._sigC[tmp.nome]=d.sig||sigla(n);
+ const el=document.getElementById('fPrev');if(el)el.innerHTML=`<div style="text-align:center">${escudo(tmp,64)}<div class="sm" style="margin-top:6px"><b>${esc(n)}</b></div></div>`}
+function fundar(){const d=dadosFundar();if(d.nome.length<3)return toast('Dê um nome com pelo menos 3 letras.');if(s.clubes.some(c=>semAc(c.nome).toLowerCase()===semAc(d.nome).toLowerCase()))return toast('Já existe um clube com esse nome.');
+ if(s.dinheiro<CUSTO_FUND)return toast('Dinheiro insuficiente pra fundar o clube.');
+ const id='c'+(Math.max(0,...s.clubes.map(c=>+String(c.id).slice(1)||0))+1),f=ajBR(52);
+ const c={id,nome:d.nome,liga:'BR',div:'E',divIni:'E',vb:15e6,estim:true,est:0,f,base:f,divida:0,cota:0,pago:0,investido:0,lucroUlt:null,posUlt:null,inv:false,ofertas:[],uf:d.uf,fundado:s.ano,custom:{c1:d.c1,c2:d.c2,pad:d.pad,masc:d.masc,sig:d.sig||sigla(d.nome),cid:d.cid},estPos:99};
+ s.clubes.push(c);aplicaCustom(c);try{estrIni(c)}catch(e){}
+ const so=socios(c);const a=so.find(x=>x.tipo==='assoc');if(a)a.pct=0;
+ s.dinheiro-=CUSTO_FUND;c.cota=100;c.pago=CUSTO_FUND;c.anoCompra=s.ano;c.divCompra='E';c.dividaCompra=0;elenco(c);syncF(c);c.valorCompra=valor(c);
+ s.compras=(s.compras||[]).concat([{ano:s.ano,nome:c.nome,pct:100}]).slice(-40);
+ fecharModal();addLog(`🏗️ ${s.nome} fundou o ${c.nome}${d.cid?` (${d.cid}, ${c.uf})`:` (${c.uf})`}! Começa sem divisão e vai disputar o ${estNome(c.uf)}.`);
+ try{postar('imp',pick(['EA','PN','BN']),`🏗️ Nasce um clube: ${c.nome}${d.cid?', de '+d.cid:''}, fundado por ${s.nome}. Meta: chegar à Série A.`,null,{ref:c,peso:1.5})}catch(e){}
+ save();render();toast(`🏗️ ${c.nome} fundado! Ele aparece em Meus clubes.`)}
+
 function tMeus0(){const l=cotas().sort((a,b)=>b.cota-a.cota||valor(b)-valor(a));
  const ex=s.clubes.filter(c=>!c.cota&&c.socios&&c.socios.some(h=>h.tipo!=='assoc'&&h.pct>0)&&(c.vendidoEm===s.ano||c.revOf===s.ano));
  const exH=ex.length?`<div class="sec-t">Oportunidade: recomprar</div><div class="card"><p class="sm mut" style="margin:0 0 6px">Os fundos que compraram suas cotas aceitam revender (mais caro). A oferta vale só nesta temporada.</p>${ex.map(c=>`<div class="row">${escudo(c,26)}<b>${esc(c.nome)}</b><span class="pill">${divNome(c)}</span></div>${blocoSocios(c)}`).join('')}</div>`:'';
