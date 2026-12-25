@@ -617,7 +617,7 @@ const PERFIS=[{id:'local',ic:'🏘️',nome:'Empresário local',cap:80e6,vant:'t
  {id:'livre',ic:'🧪',nome:'Modo livre',cap:0,vant:'qualquer valor de dinheiro (sandbox)',desv:'conquistas não contam'}];
 let perfilSel='nacional',nomeSel='';
 const perf=()=>PERFIS.find(x=>x.id===(s&&s.perfil))||{};
-function novoJogo(){tela='jogo';const P=PERFIS.find(x=>x.id===perfilSel)||PERFIS[1],nome=(document.getElementById('cNome').value.trim()||'Meu Grupo').slice(0,30),cap=P.id==='livre'?lerCap():P.cap;if(!(cap>0))return toast('Digite um valor de dinheiro inicial.');nomeSel='';
+function novoJogo(){window._vaNovo=true;tela='jogo';const P=PERFIS.find(x=>x.id===perfilSel)||PERFIS[1],nome=(document.getElementById('cNome').value.trim()||'Meu Grupo').slice(0,30),cap=P.id==='livre'?lerCap():P.cap;if(!(cap>0))return toast('Digite um valor de dinheiro inicial.');nomeSel='';
  s={obFix:1,ovFix:1,argOk:1,nome,perfil:P.id,livre:P.id==='livre',ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
  addLog(`🏦 ${nome} (${P.ic} ${P.nome}) chegou ao futebol com ${fmt(cap)} pra investir.`);tab='brasil';save();render()}
 
@@ -1871,7 +1871,7 @@ function escolherDesafio(id){const d=DESAFIOS.find(x=>x.id===id);if(!d)return;if
  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="comecarDesafio('${id}',${JSON.stringify(nomes).replace(/"/g,'&quot;')}[Math.floor(Math.random()*${nomes.length})])">🎲 Sortear um clube</button></div>
  <div class="chips" style="margin-top:8px">${nomes.map(n=>`<button type="button" class="chip" onclick="comecarDesafio('${id}','${n.replace(/'/g,"\\'")}')">${esc(n)}</button>`).join('')}</div>
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
-function comecarDesafio(id,nomeClube){const d=DESAFIOS.find(x=>x.id===id);if(!d)return;fecharModal();(s?salvarSlot(true):Promise.resolve()).then(()=>{
+function comecarDesafio(id,nomeClube){window._vaNovo=true;const d=DESAFIOS.find(x=>x.id===id);if(!d)return;fecharModal();(s?salvarSlot(true):Promise.resolve()).then(()=>{
  s={obFix:1,ovFix:1,argOk:1,nome:d.nome,ano:2027,dinheiro:d.cap,inicial:d.cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null,desafio:{id:d.id,ate:2027+d.anos-1,clube:nomeClube||null}};
  if(nomeClube){const c=s.clubes.find(x=>x.nome===nomeClube);c.cota=100;c.anoCompra=s.ano;c.valorCompra=valor(c);c.divCompra=c.div;c.dividaCompra=Math.max(0,c.divida||0);if(d.div)c.divida=Math.round(c.divida*d.div);socios(c);elenco(c);syncF(c)}
  const txt=d.txt+(nomeClube?` Seu clube: ${nomeClube}.`:'');addLog(`🎯 Desafio "${d.nome}": ${txt} Prazo: até o fim de ${s.desafio.ate}.`);tela='jogo';tab='meus';save();render();
@@ -2919,7 +2919,17 @@ function entrarJogo(){if(document.getElementById('ldV'))return;
   if(t>=T)acaba();else requestAnimationFrame(quadro)};
  requestAnimationFrame(quadro)}
 const esc_=x=>esc(x);
-function render(){aplicaAcento();const app=document.getElementById('app');document.getElementById('bottom').style.display=s?'block':'none';{const r=document.getElementById('rodape'),vr=tela==='menu'&&!noApp();if(r)r.style.display=vr?'':'none';app.style.paddingBottom=vr?'16px':''}
+/* etapas pro Vercel Analytics (só no site da Vercel): conta como "página" sem mudar o endereço nem o histórico */
+const VA_ON=/vercel\.app$/.test(location.hostname);
+function vaEtapa(r){if(!VA_ON)return;try{window.va&&window.va('pageview',{route:'/'+r,path:'/'+r})}catch(e){}}
+function vaMarca(k,mudo){if(s.trk[k])return;s.trk[k]=1;if(!mudo)vaEtapa(k)}
+function vaChecar(){try{if(!VA_ON||!s)return;
+ /* save antigo carregado: marca o que já aconteceu sem enviar, pra não contar como jogador novo */
+ let mudo=false;if(!s.trk){s.trk={ano0:s.ano};if(window._vaNovo)vaMarca('novo-jogo');else{s.trk['novo-jogo']=1;mudo=true}}window._vaNovo=false;
+ if(s.clubes&&s.clubes.some(c=>c.cota>=51))vaMarca('comprou-clube',mudo);if(s.temp&&(s.temp.rodada||0)>=1)vaMarca('primeira-partida',mudo);if((s.ano||0)>(s.trk.ano0||s.ano||0))vaMarca('segunda-temporada',mudo)}catch(e){}}
+let vaMin=0;const vaSeg=new Set();
+if(VA_ON)setInterval(()=>{try{if(document.visibilityState!=='visible'||!s)return;vaMin++;[5,15,30,60].forEach(m=>{if(vaMin>=m&&!vaSeg.has(m)){vaSeg.add(m);vaEtapa('jogou-'+m+'-min')}})}catch(e){}},60000);
+function render(){aplicaAcento();vaChecar();const app=document.getElementById('app');document.getElementById('bottom').style.display=s?'block':'none';{const r=document.getElementById('rodape'),vr=tela==='menu'&&!noApp();if(r)r.style.display=vr?'':'none';app.style.paddingBottom=vr?'16px':''}
  if(s){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,b=document.getElementById('btnAno');b.innerHTML=T?(()=>{const f=proxFim(T),n=f-T.rodada,sm=x=>`<small style="display:block;font-size:12px;font-weight:600">${x}</small>`;
   {const le=estAtual(T);if(le.length){const p=le[0].passo,meu=le.filter(e=>p===0||e.ids.length&&(p===1?e.semis:e.fin||[]).some(id=>cl(id).cota>0));return p===0?`🏆 ESTADUAIS · JANEIRO ${sm(`${le.map(e=>UFN[e.uf]).join(', ')} · 1ª fase, rodadas ${le.map(e=>{const[a,b]=blEst(e,e.bl||0);return rdEst(e)+1+'–'+b}).filter((x,i,a)=>a.indexOf(x)===i).join(' / ')}`)}`:`⚔️ ${p===1?'SEMIFINAIS':'FINAIS'} DOS ESTADUAIS ${sm(meu.length?`${meu.map(e=>UFN[e.uf]).join(', ')} · com seu clube`:'seus clubes já caíram · fecha os estaduais')}`}}
   if(emQuad(T)){const qr=T.rodada-T.jogos.C.length+1;return `+1 RODADA ${sm(`quadrangular da Série C · jogo ${qr} de 6`)}`}
@@ -3497,7 +3507,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=114,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=115,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
