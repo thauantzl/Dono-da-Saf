@@ -862,7 +862,7 @@ function quadroTecnico(c,dono){const t=tecPadrao(c);
 /* ============ ESTRUTURAS EXTRAS ============ */
 const EX2={med:{ic:'🏥',t:'Departamento médico',n:['Sem departamento médico','Fisioterapia básica','Departamento médico completo','Centro de excelência médica'],k:.10,fx:(c,l)=>l?`lesões ${20*l}% menos frequentes e recuperação ${20*l}% mais rápida`:'lesões frequentes e recuperação lenta'},
  olh:{ic:'🔭',t:'Rede de olheiros',n:['Sem olheiros','Olheiros no Brasil','Rede na América do Sul','Rede mundial'],k:.08,fx:(c,l)=>l?`empresários trazem jogadores melhores (+${l} de over) e ${5*l}% mais baratos · mais joias nas peneiras`:'sem bônus'},
- ana:{ic:'📊',t:'Departamento de análise',n:['Sem análise','Analista de desempenho','Departamento de análise','Núcleo de dados e vídeo'],k:.12,fx:(c,l)=>l?`over +${(.4*l).toFixed(1)} em todos os jogos`:'sem bônus'},
+ ana:{ic:'📊',t:'Departamento de análise',n:['Sem análise','Analista de desempenho','Departamento de análise','Núcleo de dados e vídeo'],k:.06,fx:(c,l)=>l?`over +${(.4*l).toFixed(1)} em todos os jogos`:'sem bônus'},
  loja:{ic:'🛍️',t:'Loja e marketing',n:['Sem loja oficial','Loja no estádio','Lojas e site oficial','Marca forte e licenciamento'],k:.14,fx:(c,l)=>l?`~${fmt(lojaRec(c,l))}/ano em produtos (mais com torcida feliz) · +${15*l}% seguidores`:'sem receita de produtos'},
  hot:{ic:'🏨',t:'Concentração própria',n:['Sem concentração','Hotel alugado','Concentração própria','Hotel do clube'],k:.16,fx:(c,l)=>l?`time ${3*l}% mais forte fora de casa · ${25*l}% menos jogadores pedindo pra sair`:'sem bônus'},
  bex:{ic:'🌎',t:'Base no exterior',n:['Sem base no exterior','Parceria no exterior','Escolinha própria','Academia internacional'],k:.10,fx:(c,l)=>l?`${l>=3?2:1} garoto${l>=3?'s':''} estrangeiro${l>=3?'s':''} por ano na base${c.bexP?' ('+c.bexP+')':''}, potencial +${2*l}`:'sem bônus'}};
@@ -2926,7 +2926,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=56,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=57,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
