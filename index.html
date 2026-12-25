@@ -1812,16 +1812,17 @@ function quadroEmpJog(c,p){if(p.emp&&c.cota>=51){const o=cl(p.emp.de);return `<d
  if(c.cota<51&&meus().length)return `<div class="card"><h3>🔁 Empréstimo</h3>${podeEmprestar(c,p)?`<p class="sm mut" style="margin:0 0 6px">O ${esc(c.nome)} aceita emprestar até o fim da temporada. Taxa ~${fmt(taxaEmp(p))}.</p><button type="button" class="btn mini" ${janelaAberta()?'':'disabled'} onclick="pedirEmp('${c.id}','${p.id}')">${janelaAberta()?'Pedir emprestado':'🔒 janela fechada'}</button>`:`<p class="sm mut" style="margin:0">Titular do ${esc(c.nome)}: não está disponível pra empréstimo.</p>`}</div>`;return ''}
 /* emprestar jogador do seu clube pra outro clube ganhar minutos e evoluir */
 const papelEmp=(p,b)=>p.over>=b.f-1?['⭐ titular','pos']:p.over>=b.f-5?['🔄 rodízio','']:['🪑 reserva','neg'];
-const taxaSai=p=>Math.max(1e5,Math.round(vj(p)*.05/1e5)*1e5);
+/* taxa de empréstimo: clube rico paga mais, e paga mais por quem vai ser titular */
+const taxaSai=(p,b)=>{if(!b)return Math.max(1e5,Math.round(vj(p)*.05/1e5)*1e5);const rq=clamp(Math.pow(receitaBase(b)/2e8,.5),.2,2.2),pl=papelEmp(p,b)[0],pp=pl.includes('titular')?1.2:pl.includes('rodízio')?1:.75,vr=.9+(hashN(b.nome+p.id)%21)/100;return Math.max(1e5,Math.round(vj(p)*.08*rq*pp*vr/1e5)*1e5)};
 function emprestarMeu(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p||p.emp)return;
  const ia=b=>b.liga&&!b.fake&&!(b.cota>0)&&b.id!==c.id&&b.f,todos=s.clubes.filter(b=>ia(b)&&(c.liga!=='BR'||b.liga==='BR'||R()<.3));
  const ok=todos.filter(b=>Math.abs(b.f-p.over)<=6).sort(()=>R()-.5),list=[...new Set(ok.filter(b=>p.over>=b.f-1).slice(0,3).concat(ok.slice(0,5)))].slice(0,6).sort((x,y)=>y.f-x.f);
  if(!list.length)return toast('Nenhum clube se interessou pelo empréstimo agora.');
  openModal(`<p class="sm mut">${esc(c.nome)} · emprestar</p><h2>🔁 ${esc(p.nome)}</h2><p class="sm">${posNome(p)} · ${p.idade} anos · over <b>${p.over}</b> · pot. ${estrelas(p)}</p>
  <p class="sm">Ele joga no outro clube até o fim de ${s.ano} e volta. <b>Quem joga como titular evolui mais</b> (${p.idade<=26&&p.over<potDe(p)?'ele ainda tem margem pra crescer':'nessa idade a evolução é pequena'}). Você recebe uma taxa e o outro clube paga o salário.</p>
- ${list.map(b=>{const[pl,cs]=papelEmp(p,b);return `<div class="item"><div class="tx"><b>${escudo(b,18)} ${esc(b.nome)}</b><span class="sm mut">${divNome(b)} · over ${b.f.toFixed(1)} · <span class="${cs}">${pl}</span> · taxa ${fmt(taxaSai(p))}</span></div><button type="button" class="btn mini" onclick="fecharEmpOut('${cid}','${jid}','${b.id}')">Emprestar</button></div>`}).join('')}
+ ${list.map(b=>{const[pl,cs]=papelEmp(p,b);return `<div class="item"><div class="tx"><b>${escudo(b,18)} ${esc(b.nome)}</b><span class="sm mut">${divNome(b)} · over ${b.f.toFixed(1)} · <span class="${cs}">${pl}</span> · taxa ${fmt(taxaSai(p,b))}</span></div><button type="button" class="btn mini" onclick="fecharEmpOut('${cid}','${jid}','${b.id}')">Emprestar</button></div>`}).join('')}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
-function fecharEmpOut(cid,jid,bid){const c=cl(cid),b=cl(bid),p=elenco(c).find(x=>x.id===jid);if(!p||!b)return;const a=c.f,tx=taxaSai(p);
+function fecharEmpOut(cid,jid,bid){const c=cl(cid),b=cl(bid),p=elenco(c).find(x=>x.id===jid);if(!p||!b)return;const a=c.f,tx=taxaSai(p,b);
  c.elenco=c.elenco.filter(x=>x!==p);p.empDe={de:c.id,ate:s.ano};p.ordem=undefined;c.vendasAno=(c.vendasAno||0)+tx;elenco(b).push(p);syncF(b);syncF(c);
  addLog(`🔁 ${c.nome} emprestou ${p.nome} ao ${b.nome} até o fim de ${s.ano}.`);feito(`🔁 ${p.nome} foi emprestado ao ${b.nome} até o fim de ${s.ano} (taxa ${fmt(tx)}). Over do ${c.nome}: ${a.toFixed(1)} → ${c.f.toFixed(1)}.`);window._mStk=[];abrirClube(cid)}
 function meusFora(c){const l=[];s.clubes.forEach(b=>(b.elenco||[]).forEach(p=>{if(p.empDe&&p.empDe.de===c.id)l.push({p,b})}));return l}
@@ -2938,7 +2939,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=66,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=67,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
