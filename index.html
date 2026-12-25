@@ -795,7 +795,9 @@ const demanda=c=>Math.round(Math.min(120000,(4000+500*Math.pow(valor(c)/1e6,.6))
 const fatCap=c=>{const d=demanda(c),i=capIni(c);return (estiloDe(c)==='ofens'?1.05:1)*(c.obraArena&&c.obraArena.ano===s.ano?.55:1)*clamp(Math.pow(Math.min(capDe(c),d)/Math.max(1,Math.min(i,d)),.75),.6,2.5)};
 const vipAtivo=c=>c.vip&&c.vip.pct>0&&(!c.vip.ate||s.ano<=c.vip.ate)?c.vip:null;
 const bilhBase=c=>receitaBase(c)*.23*humorF(c)*(1+.15*(c.est||0))*fatCap(c);
-const vipOcup=c=>clamp(.45+humor(c)/200+(c.f-60)*.01,.35,1);
+/* ocupação dos camarotes: despenca com torcida brava e time fraco. Abaixo de 20% o VIP rende menos que o ingresso comum que ocupava o lugar */
+const vipOcup=c=>clamp(.05+.6*Math.pow(clamp(humor(c),0,100)/100,1.5)+.03*(c.f-65),.05,1);
+const vipX=c=>5*vipOcup(c); /* quantos ingressos comuns um lugar VIP vale hoje */
 const vipTemp=c=>Math.round(bilhBase(c)*(c.vip?c.vip.pct:0)*5*vipOcup(c));
 const VIP_ANOS={3:.9,5:.82,10:.75};
 const vipAntecip=(c,pct,anos)=>Math.round(bilhBase(c)*pct*5*vipOcup(c)*anos*VIP_ANOS[anos]/1e5)*1e5;
@@ -804,7 +806,7 @@ function fimVIP(log){meus().forEach(c=>{if(c.vip&&c.vip.modo==='ant'&&c.vip.ate<
 function quadroVIP(c){if(!(c.cota>=51)||(c.est||0)<3)return '';const v=vipAtivo(c),pode=vipMuda();
  if(v&&v.modo==='ant'){const f=v.ate-s.ano+1;return `<div style="margin-top:12px"><b class="sm">💺 Cadeiras VIP e camarotes</b><p class="sm" style="margin:4px 0 0">${Math.round(v.pct*100)}% da arena vendidos antecipado até o fim de <b>${v.ate}</b> (${f===1?'última temporada':`faltam ${f} temporadas`}). Esses lugares não rendem bilheteria até lá. Quando o contrato acabar, você escolhe de novo.</p></div>`}
  const ops=[.05,.1,.15];
- return `<div style="margin-top:12px"><b class="sm">💺 Cadeiras VIP e camarotes</b><p class="sm mut" style="margin:2px 0 4px">Cada lugar VIP vale uns 5 ingressos comuns, mas só enche com time forte e torcida feliz (ocupação hoje ~${Math.round(vipOcup(c)*100)}%).${v?` Hoje: <b>${Math.round(v.pct*100)}% VIP</b>, ~${fmt(vipTemp(c))} por temporada.`:''}</p>
+ return `<div style="margin-top:12px"><b class="sm">💺 Cadeiras VIP e camarotes</b><p class="sm mut" style="margin:2px 0 4px">Camarote cheio vale 5 ingressos comuns, mas só enche com time forte e torcida feliz. Vazio, dá prejuízo: abaixo de 20% de ocupação rende menos que o ingresso comum que ocupava o lugar.</p><p class="sm" style="margin:2px 0 4px">Ocupação hoje ~<b>${Math.round(vipOcup(c)*100)}%</b> · cada lugar VIP rende <b class="${vipX(c)>=1.05?'pos':'neg'}">${vipX(c).toFixed(1).replace('.',',')}x</b> um ingresso comum${vipX(c)<1?' · ⚠️ hoje VIP dá prejuízo':''}.<span class="mut">${v?` Hoje: <b>${Math.round(v.pct*100)}% VIP</b>, ~${fmt(vipTemp(c))} por temporada (${(()=>{const d=Math.round(bilhBase(c)*v.pct*(vipX(c)-1));return d>=0?`<span class="pos">+${fmt(d)}</span>`:`<span class="neg">−${fmt(-d)}</span>`})()} comparado a ingresso comum).`:''}</span></p>
  ${pode?'':`<p class="sm" style="margin:4px 0;color:var(--ac)">🔒 A venda vale pela temporada inteira. Dá pra mudar na próxima pré-temporada, antes do Brasileirão começar.</p>`}
  <p class="sm" style="margin:6px 0 2px"><b>Por temporada</b> (renda todo ano, renova sozinho até você mudar):</p><div class="chips">${[0,...ops].map(x=>`<button type="button" class="chip ${(v?v.pct:0)===x?'on':''}" ${pode?'':'disabled'} onclick="setVIP('${c.id}',${x})">${x?Math.round(x*100)+'%':'Nada'}</button>`).join('')}</div>
  <p class="sm" style="margin:10px 0 2px"><b>Contrato antecipado</b> (o dinheiro entra agora; quanto mais anos, maior o desconto):</p>
@@ -2928,7 +2930,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=60,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=61,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
