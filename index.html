@@ -552,6 +552,8 @@ if(s.extOk!==2){const nomes=new Set(INT.map(x=>x[0]));s.clubes=s.clubes.filter(c
 if(!s.argOk){const novos=buildClubes().filter(n=>n.liga==='Argentina'&&!s.clubes.some(c=>c.nome===n.nome));novos.forEach((n,i)=>{n.id='ar'+i+Math.random().toString(36).slice(2,6);n.cota=0;n.pago=0;n.investido=0;n.ofertas=[];s.clubes.push(n)});
  if(s.temp&&s.temp.jogos&&!s.temp.jogos.Argentina){const l=s.clubes.filter(c=>c.liga==='Argentina');l.forEach(c=>{c.tb={p:0,j:0,v:0,e:0,d:0,gp:0,gc:0};c.posUlt=null});const r=gerarRodadas(l.map(c=>c.id).sort(()=>R()-.5)).slice(0,l.length-1),off=s.temp.rodada||0;if((s.temp.total||38)-off>=r.length)s.temp.jogos.Argentina=Array(off).fill([]).concat(r)}
  s.argOk=1;save()}
+/* estadual já decidido nesta temporada entra nos títulos na hora (antes só entrava no fim do ano) */
+try{const T=s.temp;if(T&&T.ano===s.ano&&T.estFim&&T.est){s.titulos=s.titulos||[];Object.values(T.est).forEach(e=>{const c=e.camp&&cl(e.camp);if(c&&c.cota&&!s.titulos.some(x=>x.ano===s.ano&&x.clube===c.nome&&x.nome===e.nome))s.titulos.push({ano:s.ano,clube:c.nome,nome:e.nome})})}}catch(e){}
 if(!s.masterFix){s.clubes.forEach(c=>{if(c.master&&c.master.fim>s.ano+2)c.master.fim=s.ano+2});s.masterFix=1}
 if(!s.fatFix){s.clubes.forEach(c=>{if(!c.socios)return;const fs=c.socios.filter(x=>x.tipo!=='assoc'&&x.pct>0).sort((a,b)=>b.pct-a.pct);if(fs.length>1){const big=fs[0];fs.slice(1).forEach(x=>{big.pct+=x.pct;x.pct=0});c.socios=c.socios.filter(x=>x.tipo==='assoc'||x.pct>0)}});s.fatFix=1}
 if(!s.estrFix){s.clubes.forEach(c=>{if(typeof c.est==='boolean'){c.estim=c.est;c.est=0}});s.clubes.forEach(estrIni);s.estrFix=1}if(!s.rjFix){s.clubes.forEach(c=>{if(c.rjFeita){c.bonus=(c.bonus||0)+3;if((c.jurosAte||0)-3>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:c.jurosAte-3,m:'rj'},{v:-1.5,ate:c.jurosAte-2,m:'rj'}]);else if((c.jurosAte||0)-2>=s.ano)c.temps=(c.temps||[]).concat([{v:-1.5,ate:s.ano,m:'rj'}]);if(c.elenco)syncF(c)}});s.rjFix=1}if(!s.rjFix2){s.clubes.forEach(c=>{if(c.rjFeita&&!c.rjAte&&c.jurosAte)c.rjAte=c.jurosAte});s.rjFix2=1}
@@ -667,7 +669,7 @@ function simularAno(evMsg){
   if(tits.length)c.vb*=1+.04*tits.length;
   {const recT=c.det.filter(x=>x[1]>0&&!x[0].includes('Venda de jogadores')).reduce((a,x)=>a+x[1],0),mult=c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1,vbImp=recT*(c.liga==='BR'?4.7:7.3)/mult;c.vb=c.vb*.7+vbImp*.3;
    const r0=rbIni(c);c.rbase=clamp((c.rbase||r0)*(1+.01+.04*(D-.5)+.02*tits.length),r0*.75,r0*1.35)}
-  tits.forEach(t=>{s.titulos.push({ano:s.ano,clube:c.nome,nome:t});log(`🏆 ${c.nome} (${c.cota}% seu) foi campeão: ${t}!`)})});
+  tits.forEach(t=>{if(s.titulos.some(x=>x.ano===s.ano&&x.clube===c.nome&&x.nome===t))return;s.titulos.push({ano:s.ano,clube:c.nome,nome:t});log(`🏆 ${c.nome} (${c.cota}% seu) foi campeão: ${t}!`)})});
  rep.antes=s.dinheiro;rep.total=rep.fin.reduce((a,b)=>a+b.v,0);s.dinheiro+=rep.total;rep.depois=s.dinheiro;
  const vAnt={};cotas().forEach(c=>vAnt[c.id]=valor(c));
  const {A,B,C}=T.tab,sobe=[],cai=[];
@@ -989,7 +991,7 @@ function fimEstaduais(T,res){const E=T.est;T.estFim=1;s.clubes.forEach(c=>{if(c.
    const v=Math.round(P*(.25+(i===0?1:i===1?.5:i<4?.2:0))/1e4)*1e4;c.premEst=(c.premEst||0)+v;
    if(c.cota&&i>0&&res)res.push({c:c.nome,txt:`💰 ${e.nome}: ${i+1}º lugar · ${i<4?(i===1?'vice ':'semifinal ')+'+ ':''}cota de participação: ${fmt(v)}`,r:'💰'})});
   const c=cl(e.camp);if(!c)return;
-  if(c.cota){mudaHumor(c,c.cota>=51?+15:0);res&&res.push({c:c.nome,txt:`🏆 CAMPEÃO do ${e.nome}! Prêmio + cota de participação: ${fmt(Math.round(P*1.25/1e4)*1e4)}`,r:'🏆'})}
+  if(c.cota){s.titulos=s.titulos||[];if(!s.titulos.some(x=>x.ano===s.ano&&x.clube===c.nome&&x.nome===e.nome))s.titulos.push({ano:s.ano,clube:c.nome,nome:e.nome});mudaHumor(c,c.cota>=51?+15:0);res&&res.push({c:c.nome,txt:`🏆 CAMPEÃO do ${e.nome}! Prêmio + cota de participação: ${fmt(Math.round(P*1.25/1e4)*1e4)}`,r:'🏆'})}
   if(c.cota||['SP','RJ','MG','RS'].includes(e.uf))addLog(`🏆 ${c.nome} é campeão do ${e.nome} ${s.ano}!`)});
  s.estUlt={ano:s.ano,c:Object.fromEntries(Object.values(E).map(e=>[e.uf,[e.camp,e.vice]]))}}
 function estAtual(T){return T&&T.est&&!T.estFim?Object.values(T.est).filter(e=>e.cheio&&e.passo<3):[]}
@@ -1467,10 +1469,10 @@ function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=d
   const b=B[l],x=b&&b.length?b[cont[l]%b.length]:{n:'',num:[9,10,11,7,8][cont[l]%5]};cont[l]++;const nm=String(x.n).toUpperCase();$('.kNome').textContent=nm;$('.kNome').setAttribute('font-size',nm.length>9?7:8.5);$('.kNome').setAttribute('fill',txt);$('.kNum').textContent=x.num;$('.kNum').setAttribute('fill',txt);
   $$('.gkC rect').forEach(e=>e.setAttribute('fill',css(corGK(U[1-l],U[l]))));return x};
  const chute=()=>{if(parou||!document.body.contains(box))return;if(k>=P.seq.length){sc.querySelector('.pkBt').remove();return fimP()}
-  const[l,ok]=P.seq[k],x=vestir(l),erro=ok?null:(R()<.65?'def':'fora');
+  const[l,ok]=P.seq[k],x=vestir(l),Cf=P.cfg||{},erro=ok?null:(Cf.erro||(R()<.65?'def':'fora'));
   /* canto: esquerda, direita, meia-altura ou no meio (cavadinha); o goleiro escolhe um lado ou fica */
-  let lado=wpick([-1,-.6,0,.6,1],x=>({'-1':3,'-0.6':2,'0':1,'0.6':2,'1':3})[String(x)]);if(erro==='fora'&&!lado)lado=pick([-1,1]);
-  const alto=R()<.35,canhoto=R()<.3,gkLado=erro==='def'?Math.sign(lado)||0:ok?(lado===0?pick([-1,1]):R()<.7?-Math.sign(lado):R()<.5?0:Math.sign(lado)*.4):pick([-1,0,1]);
+  let lado=wpick([-1,-.6,0,.6,1],x=>({'-1':3,'-0.6':2,'0':1,'0.6':2,'1':3})[String(x)]);if(Cf.lado!=null)lado=Cf.lado;if(erro==='fora'&&!lado)lado=pick([-1,1]);
+  const alto=Cf.alto!=null?Cf.alto:R()<.35,canhoto=R()<.3,gkLado=erro==='def'?Math.sign(lado)||0:ok?(lado===0?pick([-1,1]):R()<.7?-Math.sign(lado):R()<.5?0:Math.sign(lado)*.4):pick([-1,0,1]);
   const ix=canhoto?240:150;
   cap.textContent=`${x.num?x.num+' · ':''}${x.n||P.t[l]} cobra pelo ${P.t[l]}…`;msg.className='pkMsg';
   T($('.pkK'),`translate(${ix} 412)`);T($('.pkGk'),'translate(195 175)');T($('.pkBola'),'translate(195 314)');
@@ -2872,7 +2874,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=47,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=48,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
