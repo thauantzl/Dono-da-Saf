@@ -793,11 +793,24 @@ function grupos(){if(!s.grupos)s.grupos=GRUPOS.map(([ic,n,l])=>({ic,nome:n,l:l.m
  /* dez/2026: o Botafogo social retomou 99% da SAF; a Eagle (Textor) não manda mais */
  if(!s.gFix1){s.grupos=s.grupos.filter(g=>!/Eagle/.test(g.nome));s.gFix1=1}return s.grupos}
 function grupoDe(c){return grupos().find(g=>g.l.some(x=>x[0]===c.nome))}
+/* ===== presidente rival: um grupo que vira seu arquirrival (provoca na Resenha, disputa jogadores e quer comprar seus clubes) ===== */
+function rivalG(){const M=meus();if(!M.length)return null;const G=grupos();let g=s.rivalG&&G.find(x=>x.nome===s.rivalG);
+ if(!g){const main=M.slice().sort((a,b)=>valor(b)-valor(a))[0];g=G.find(x=>x.l.some(([n])=>{const y=clPorNome(n);return y&&y.id&&classico(main,y)}))||G.slice().sort((a,b)=>b.l.length-a.l.length)[0];if(!g)return null;s.rivalG=g.nome;s.rivalP=pick(NM)+' '+pick(SOBR);s.rivalPl={v:0,e:0,d:0}}return g}
+function rivalDono(c){const g=rivalG();return !!(g&&c&&c.nome&&g.l.some(x=>x[0]===c.nome))}
+function presRival(){const g=rivalG();if(!g)return null;const h='@'+semAc(s.rivalP).toLowerCase().replace(/[^a-z]/g,'')+'_'+semAc(g.nome).toLowerCase().replace(/[^a-z]/g,'').slice(0,8);return{nome:s.rivalP,g,h}}
+function rivalProvoca(tipo,c,adv,pz){const P=presRival();if(!P)return;const S=s.nome,an=adv&&adv.nome||'';
+ const L={ganhou:[`Hoje o ${S} aprendeu como se administra um clube 😎 ${pz}`,`Dinheiro não compra futebol, né ${S}? ${pz}`,`Mais um projeto do ${S} que não sai do papel. Aqui é trabalho 💼`,`Obrigado pelos 3 pontos, ${S} 👋`,`Quem sabe um dia o ${S} chega no nosso nível 🤭`],
+  perdeu:[`Arbitragem decidiu hoje. Mas o ${S} sabe que não é melhor que a gente.`,`Um jogo não muda nada. O ${an} segue sendo o projeto mais sólido do país.`,`Parabéns pela vitória, ${S}. Aproveitem enquanto dura.`],
+  mes:[`O ${S} gasta muito e ganha pouco. Gestão é outra coisa 📊`,`Tem grupo que compra clube só pra aparecer. Não é o nosso caso.`,`Enquanto uns fazem barulho, a gente trabalha em silêncio 🤫`,`Se o ${S} quiser vender algum clube, estamos aqui 😏`,`Ainda vou ver o ${S} pedindo dinheiro emprestado pra gente 😂`],
+  disputa:[`Esse jogador é nosso, ${S}. Desiste 😏`,`Chegamos primeiro. Como sempre.`]};
+ try{postar('tor',P.h,`😈 ${P.nome} (${P.g.ic} ${P.g.nome}): "${fresco(L[tipo])}"`,null,{ref:c,peso:1.6,cm:coms(tipo==='perdeu'?'vit':'rival',2,c)})}catch(e){}}
+function quadroRival(){const P=presRival();if(!P)return '';const pl=s.rivalPl||{v:0,e:0,d:0},cl2=P.g.l.slice(0,6).map(([n,pc])=>`${esc(n)} (${pc}%)`).join(', ');
+ return `<div class="card"><h3>😈 Grupo rival</h3><p class="sm" style="margin:0">${P.g.ic} <b>${esc(P.g.nome)}</b>, comandado por <b>${esc(P.nome)}</b> (${esc(P.h)}). Provoca na Resenha, entra na briga pelos jogadores que você quer e de vez em quando tenta comprar seus clubes.</p><p class="sm mut" style="margin:6px 0 0">Clubes: ${cl2||'—'}</p><p class="sm" style="margin:6px 0 0">Seus clubes contra os dele: <b class="pos">${pl.v}V</b> · <b>${pl.e}E</b> · <b class="neg">${pl.d}D</b></p></div>`}
 function movimentaGrupos(log){const G=grupos(),livres=s.clubes.filter(c=>!c.cota&&!grupoDe(c)&&valor(c)>3e8);
  if(R()<.6&&livres.length){const g=pick(G),gv=valorGrupos().find(x=>x.nome===g.nome),cap=(gv?gv.v:5e9)*.6,op=livres.filter(c=>valor(c)<cap);
   if(op.length){const c=pick(op),pc=ri(51,100);g.l.push([c.nome,pc]);log(`💼 ${g.ic} ${g.nome} comprou ${pc}% do ${c.nome} (${fmt(valor(c)*pc/100)}).`)}}
  if(R()<.15){const g=pick(G.filter(x=>x.l.length>1));if(g){const i=ri(0,g.l.length-1),[nm]=g.l[i];g.l.splice(i,1);log(`💼 ${g.ic} ${g.nome} vendeu sua parte do ${nm}.`)}}
- meus().forEach(c=>{if(R()<.22){const g=pick(G.filter(x=>x.nome!==(grupoDe(c)||{}).nome)),v=Math.round(liquido(c)*c.cota/100*rnd(1.1,1.45)/1e6)*1e6;
+ meus().forEach(c=>{if(R()<.22){const rg=rivalG(),g=rg&&R()<.5&&rg.nome!==(grupoDe(c)||{}).nome?rg:pick(G.filter(x=>x.nome!==(grupoDe(c)||{}).nome)),v=Math.round(liquido(c)*c.cota/100*rnd(1.1,1.45)/1e6)*1e6;
   c.ofertaGrupo={g:g.nome,ic:g.ic,v,ate:s.ano+1};log(`📨 ${g.ic} ${g.nome} quer comprar seus ${c.cota}% do ${c.nome} por ${fmt(v)}. Veja no card do clube.`)}})}
 function aceitarGrupo(cid){const c=cl(cid),o=c.ofertaGrupo;if(!o)return;const g=grupos().find(x=>x.nome===o.g),p=c.cota,base=c.pago+c.investido;
  confirmar(`Vender seus <b>${p}%</b> do ${esc(c.nome)} para ${o.ic} <b>${esc(o.g)}</b> por <b>${fmt(o.v)}</b>?<br><span class="sm ${o.v-base<0?'neg':'pos'}">${o.v-base<0?'Prejuízo':'Lucro'}: ${fmt(Math.abs(o.v-base))}</span>`,()=>{
@@ -2660,6 +2673,7 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  const I=interesse(p,c,b);
  const lv=Math.round(vj(p)*luvasPct(I.v)/1e5)*1e5,tot=of+lv;
  if(modo==='eu'&&tot>s.dinheiro)return toast('Dinheiro insuficiente'+(lv?` (oferta + luvas de ${fmt(lv)}).`:'.'));if(false)return toast(`O ${b.nome} só pode gastar mais ${fmt(orcLivre(b))} nesta temporada${lv?` (oferta + luvas de ${fmt(lv)})`:''}.`);
+ {const rg=rivalG();if(rg&&!negJ.rv&&of>=p.pedido*.9&&R()<.22){negJ.rv=1;const rc=rg.l.map(([n])=>clPorNome(n)).filter(x=>x&&x.id&&x.id!==c.id)[0];if(rc){p.pedido=Math.round(p.pedido*1.15/1e5)*1e5;negJ.msg=`😈 O ${rc.nome}, do grupo rival (${rg.nome}), entrou na disputa por ${p.nome}! O ${c.nome} agora pede ${fmt(p.pedido)}.`;rivalProvoca('disputa',b,rc,'');save();toast(negJ.msg);return renderProposta()}}}
  if(of>=p.pedido){pagar(b,tot,modo,`${p.nome} (do ${c.nome})`,p.id);c.elenco=c.elenco.filter(x=>x!==p);
   const perda=clamp((p.over-c.f+6)*.12,.2,2),ganho=clamp((p.over-b.f)*.15,.1,3),a=b.f;
   c.f=Math.round((c.f-perda)*10)/10;
@@ -3129,6 +3143,7 @@ function clsProv(w,l,g,gp){const M=MASC[l.nome]||'',MW=MASC[w.nome]||'⚽';retur
 function clsLose(pz){return [`Fim de jogo no clássico. ${pz}. Não foi o nosso dia.`,`Derrota no clássico. ${pz}. Vamos responder em campo.`,`Fim de jogo. ${pz}. Cabeça erguida, a rivalidade continua.`,`Clássico perdido. Pedimos desculpas à torcida.`,`Não conseguimos o resultado no clássico. A resposta virá.`,`Derrota dolorida no clássico. O grupo sabe da responsabilidade.`,`Resultado ruim no clássico. Vamos trabalhar dobrado.`,`Hoje o clássico não foi nosso. Mas a história continua.`,`Fim de jogo. ${pz}. Torcida, a revanche vem.`,`Perdemos o clássico. Sem desculpas, vamos corrigir.`,`O clássico escapou. Cabeça no próximo jogo.`,`Derrota no clássico dói, mas não define a temporada.`,`Fim de jogo. Faltou o que a torcida merecia.`,`Clássico é detalhe, e hoje o detalhe foi deles.`,`Vamos dar a volta por cima. Clássico tem revanche.`]}
 function clsFan(w){return [`Perder clássico pro ${w.nome} é inaceitável 😡`,`Vou passar a semana escondido do meu cunhado que torce pro ${w.nome} 😭`,`Presidente, perder pro ${w.nome} não dá!`,`Amanhã no trabalho vai ser um inferno 😩`,`Desliguei o celular, não quero ver zoeira do ${w.nome}`,`Clássico não se perde, simples assim`,`Que vergonha perder pro ${w.nome} 🤦`,`O grupo da família tá insuportável agora`,`Vou ter que ouvir o ${w.nome} zoando a semana toda 😤`,`Tá difícil sair de casa hoje 😶`,`Perder pro ${w.nome} em clássico… dói demais 💔`,`Alguém me acorda desse pesadelo`,`Pior derrota do ano, sem dúvida`,`Revanche já, por favor!`,`Hoje eu não quero ouvir falar de futebol`]}
 function postRes(c,pl,r,cls){const casa=pl.h===c.nome,eu=casa?pl.gh:pl.ga,ele=casa?pl.ga:pl.gh,adv=clPorNome(casa?pl.a:pl.h),res=eu>ele?'vit':eu<ele?'der':'emp',pz=`${pl.h} ${pl.gh}x${pl.ga} ${pl.a}`;
+ if(c.cota>=51&&adv&&rivalDono(adv)){const P=s.rivalPl||(s.rivalPl={v:0,e:0,d:0});P[res==='vit'?'v':res==='der'?'d':'e']++;if(res==='der'&&R()<.85)rivalProvoca('ganhou',c,adv,pz);else if(res==='vit'&&R()<.5)rivalProvoca('perdeu',c,adv,pz)}
  if(adv&&adv.id&&classico(c,adv))cls=true;const card={t:'placar',h:pl.h,a:pl.a,gh:pl.gh,ga:pl.ga};
  if(res==='der'&&eu-ele<=-3)s.goleada=c.id;
  if(cls&&adv&&adv.id&&res!=='emp'){const w=res==='vit'?c:adv,l=res==='vit'?adv:c,g=Math.max(pl.gh,pl.ga),gp=Math.min(pl.gh,pl.ga),M=MASC[l.nome]||'';
@@ -3186,7 +3201,7 @@ function postTitulo(c,comp,ano){comp=comp.replace(/\s*\(.*?\)\s*/g,' ').trim();c
  const nome=comp.replace(/^Campeonato /,'');postar('clube','c:'+c.id,`🏆 É CAMPEÃO! O ${c.nome} conquista ${artComp(comp)} ${comp} ${ano}!`,{t:'titulo',n:comp,ano,seq,tot:Math.max(tits.length,1)},{cm:coms('tit',2),peso:3});
  if(c.cota>=51){postar('imp',pick(['EA','PN','BN']),`🏆 ${c.nome} é campeão: ${comp} ${ano}. Título na conta de ${s.nome}.`,null,{ref:c,peso:1.5});addEntrev(c,'campeao',1)}}
 /* fim do mês: mercado, números, imprensa e entrevistas */
-function resenhaMesPre(){(window._tr||[]).slice(0,4).forEach((t,i)=>{const P=clPorNome(t.para);if(i<2)postar('merc','MF',`🚨 FECHADO: ${t.nome} troca o ${t.de} pelo ${t.para} por ${fmt(t.v)}.`,null,{ref:P,peso:1.3,cm:coms('entn',1,P)});
+function resenhaMesPre(){try{if(R()<.3){const c=meus().filter(x=>x.cota>=51)[0];if(c)rivalProvoca('mes',c,null,'')}}catch(e){}(window._tr||[]).slice(0,4).forEach((t,i)=>{const P=clPorNome(t.para);if(i<2)postar('merc','MF',`🚨 FECHADO: ${t.nome} troca o ${t.de} pelo ${t.para} por ${fmt(t.v)}.`,null,{ref:P,peso:1.3,cm:coms('entn',1,P)});
   if(P&&P.id&&R()<.8)postar('clube','c:'+P.id,pick([`📝 OFICIAL: ${t.nome} é do ${P.nome}! Seja bem-vindo! ✍️`,`Chegou! ${t.nome} assina com o ${P.nome}. 🤝`,`É NOSSO! ${t.nome} vem pro ${P.nome}! 🔥`]),null,{cm:coms('vit',2,P),peso:1.2})})}
 function resenhaMes(jn){s.feedBl=(s.feedBl||0)+1;const pm=paisMeu(),k=pm==='BR'?'A':pm,lig=pm==='BR'?ordenar('A'):ordLiga(pm),T=s.temp;
  (jn||[]).filter(t=>!/troca o .* pelo/.test(t)).slice(0,2).forEach(t=>postar('imp',pick(['EA','PN','BN']),t,null,{peso:1.2}));
@@ -3407,7 +3422,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=105,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=106,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -3690,7 +3705,7 @@ function quadroCampeoes(){const H=(s.campHist||[]).slice().reverse();
   const li=x=>`<tr><td class="sm mut" style="padding:3px 6px 3px 0">${esc(x[0].replace(/^Campeonato /,''))}</td><td class="sm" style="padding:3px 0"><b>${x[2]?'⭐ ':''}${esc(x[1])}</b>${x[3]?` <span class="mut">· vice ${esc(x[3])}</span>`:''}</td></tr>`,tb=a=>`<table style="width:100%">${a.map(li).join('')}</table>`,bl=(t2,a)=>a.length?`<p class="sm" style="margin:10px 0 2px"><b>${t2}</b></p>${tb(a)}`:'';
   return bl('🇧🇷 Brasileirão',br)+bl('🏆 Copas',cp)+bl('🌍 Ligas de fora',lg)+(es.length?`<details style="margin-top:8px"><summary class="sm" style="cursor:pointer"><b>📍 Estaduais (${es.length})</b></summary>${tb(es)}</details>`:'')};
  return `<div class="card"><h3>🏆 Campeões dos anos anteriores</h3>${H.map((x,i)=>`<details ${i?'':'open'} style="margin-top:6px"><summary style="cursor:pointer;font-weight:800">${x.ano}</summary>${grp(x.l)}</details>`).join('')}<p class="sm mut" style="margin-top:6px">⭐ = clube seu.</p></div>`}
-function tHist(){let h=graficoPat()+jornalHist()+quadroMaiores()+quadroCampeoes()+quadroTransf(15)+quadroPremios()+quadroConq();
+function tHist(){let h=graficoPat()+quadroRival()+jornalHist()+quadroMaiores()+quadroCampeoes()+quadroTransf(15)+quadroPremios()+quadroConq();
  if(s.titulos.length){const g={};s.titulos.forEach(t=>{const k=t.clube+' · '+t.nome;(g[k]=g[k]||[]).push(t.ano)});h+=`<div class="card"><h3>🏆 Títulos dos seus clubes</h3>${Object.entries(g).map(([k,a])=>`<div class="item"><div class="tx"><b class="tit">${a.length}x ${esc(k)}</b><span class="sm mut">${a.join(', ')}</span></div></div>`).join('')}</div>`}
  if(s.vendas.length)h+=`<div class="card"><h3>Cotas vendidas</h3><table>${s.vendas.slice().reverse().map(v=>{const l=v.venda-v.custo;return `<tr><td>${v.pct}% do ${esc(v.nome)}<br><span class="sm mut">${v.de}–${v.ate}</span></td><td class="r">${fmt(v.venda)}<br><span class="sm ${l<0?'neg':'pos'}">${l<0?'-':'+'}${fmt(Math.abs(l))}</span></td></tr>`}).join('')}</table></div>`;
  if(s.fin.length)h+=`<div class="card"><h3>Ano a ano</h3><table><tr><th>Ano</th><th class="r">Resultado</th><th class="r">Patrimônio</th></tr>${s.fin.slice(-20).reverse().map(f=>`<tr><td>${f.ano}</td><td class="r ${f.res<0?'neg':'pos'}">${f.res<0?'':'+'}${fmt(f.res)}</td><td class="r">${fmt(f.pat)}</td></tr>`).join('')}</table></div>`;
