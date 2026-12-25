@@ -3302,7 +3302,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=97,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=98,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -3538,6 +3538,28 @@ function tRank(){if(rankF==='grupos')return `<div class="card">${segRank()}</div
  ${meusR.length?`<p class="sm" style="margin:0 0 8px">Seus clubes: ${meusR.map(([c,i])=>`<b>${esc(c.nome)}</b> ${i}º`).join(' · ')}</p>`:''}
  <table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">Valor</th></tr>${lin}</table>
  ${tot>rankN?`<div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="rankN+=50;render()">Ver mais (${tot-rankN} restantes)</button></div>`:''}</div>`}
+/* maiores campeões da história (títulos reais até 2026; o que for ganho no jogo soma por cima) */
+const TIT_REAL={
+ 'Brasileirão Série A':[['Palmeiras',12],['Flamengo',10],['Santos',8],['Corinthians',7],['São Paulo',6],['Cruzeiro',4],['Fluminense',4],['Vasco',4],['Atlético-MG',3],['Internacional',3],['Botafogo',3],['Bahia',2],['Grêmio',2],['Athletico-PR',1],['Coritiba',1],['Guarani',1],['Sport',1]],
+ 'Copa do Brasil':[['Cruzeiro',6],['Grêmio',5],['Flamengo',5],['Palmeiras',5],['Corinthians',4],['Atlético-MG',2],['Athletico-PR',1],['Criciúma',1],['Fluminense',1],['Internacional',1],['Juventude',1],['Paulista',1],['Santo André',1],['Santos',1],['São Paulo',1],['Sport',1],['Vasco',1]],
+ 'Libertadores':[['Independiente',7],['Boca Juniors',6],['Peñarol',5],['Palmeiras',4],['Flamengo',4],['River Plate',4],['Estudiantes',4],['São Paulo',3],['Santos',3],['Grêmio',3],['Olimpia',3],['Nacional',3],['Cruzeiro',2],['Internacional',2],['Atlético Nacional',2],['Corinthians',1],['Atlético-MG',1],['Vasco',1],['Fluminense',1],['Botafogo',1],['Racing Club',1],['Argentinos Juniors',1],['Vélez Sarsfield',1],['San Lorenzo',1],['Colo-Colo',1],['Once Caldas',1],['LDU',1]],
+ 'Sul-Americana':[['Boca Juniors',3],['Athletico-PR',2],['Independiente',2],['LDU',2],['Independiente del Valle',2],['Lanús',2],['Internacional',1],['São Paulo',1],['Chapecoense',1],['River Plate',1],['Racing Club',1],['San Lorenzo',1],['Defensa y Justicia',1],['Arsenal de Sarandí',1],['Cienciano',1],['Pachuca',1],['Universidad de Chile',1],['Independiente Santa Fe',1]],
+ 'Champions League':[['Real Madrid',15],['Milan',7],['Bayern de Munique',6],['Liverpool',6],['Barcelona',5],['Ajax',4],['Inter de Milão',3],['Manchester United',3],['Juventus',2],['Benfica',2],['Porto',2],['Chelsea',2],['Nottingham Forest',2],['PSG',2],['Manchester City',1],['Borussia Dortmund',1],['Olympique de Marseille',1],['Celtic',1],['Hamburgo',1],['Aston Villa',1],['Feyenoord',1],['PSV',1],['Steaua Bucareste',1],['Estrela Vermelha',1]],
+ 'Premier League':[['Manchester United',20],['Liverpool',20],['Arsenal',14],['Manchester City',10],['Everton',9],['Aston Villa',7],['Chelsea',6],['Sunderland',6],['Newcastle',4],['Sheffield Wednesday',4],['Leeds United',3],['Wolverhampton',3],['Blackburn',3],['Huddersfield',3],['Tottenham',2],['Nottingham Forest',1]],
+ 'La Liga':[['Real Madrid',36],['Barcelona',29],['Atlético de Madrid',11],['Athletic Bilbao',8],['Valencia',6],['Real Sociedad',2],['Sevilla',1],['Real Betis',1],['Deportivo La Coruña',1]],
+ 'Serie A italiana':[['Juventus',36],['Inter de Milão',21],['Milan',19],['Genoa',9],['Torino',7],['Bologna',7],['Pro Vercelli',7],['Napoli',4],['Roma',3],['Lazio',2],['Fiorentina',2],['Cagliari',1],['Sampdoria',1],['Verona',1]],
+ 'Bundesliga':[['Bayern de Munique',35],['Nürnberg',9],['Borussia Dortmund',8],['Schalke 04',7],['Hamburgo',6],['Stuttgart',5],['Borussia Mönchengladbach',5],['Kaiserslautern',4],['Werder Bremen',4],['Colônia',3],['Wolfsburg',1],['Bayer Leverkusen',1]],
+ 'Ligue 1':[['PSG',14],['Saint-Étienne',10],['Olympique de Marseille',9],['Nantes',8],['Monaco',8],['Lyon',7],['Bordeaux',6],['Reims',6],['Nice',4],['Lille',4]],
+ 'Liga Portugal':[['Benfica',38],['Porto',31],['Sporting',21],['Belenenses',1],['Boavista',1]],
+ 'Saudi Pro League':[['Al-Hilal',19],['Al-Ittihad',10],['Al-Nassr',10],['Al-Shabab',6],['Al-Ettifaq',2],['Al-Fateh',1]],
+ 'Liga Profesional':[['River Plate',39],['Boca Juniors',36],['Racing Club',18],['Independiente',16],['San Lorenzo',15],['Vélez Sarsfield',11],['Estudiantes',7],['Newell’s',6],['Rosario Central',5],['Huracán',5],['Belgrano',1]]};
+let maiorSel='Brasileirão Série A';
+function maioresDe(comp){const m=new Map((TIT_REAL[comp]||[]).map(([n,v])=>[n,{n,v,j:0}]));
+ (s.campHist||[]).forEach(x=>{if(x.ano<=2026)return;x.l.forEach(([c,cl])=>{if(c!==comp)return;const o=m.get(cl)||{n:cl,v:0,j:0};o.j++;m.set(cl,o)})});
+ return [...m.values()].sort((a,b)=>(b.v+b.j)-(a.v+a.j)||b.j-a.j)}
+function quadroMaiores(){const l=maioresDe(maiorSel),meu=new Set(cotas().map(c=>c.nome));
+ const linhas=l.slice(0,12).map((x,i)=>`<tr${meu.has(x.n)?' style="color:var(--ac)"':''}><td class="sm mut" style="width:22px">${i+1}</td><td class="sm"><b>${esc(x.n)}</b></td><td class="r"><b>${x.v+x.j}</b>${x.j?` <span class="sm pos">(+${x.j} no jogo)</span>`:''}</td></tr>`).join('');
+ return `<div class="card mai"><h3>👑 Maiores campeões da história</h3><select onchange="maiorSel=this.value;this.closest('.mai').outerHTML=quadroMaiores()" style="width:100%;margin:4px 0 8px;background:#0f1822;color:#fff;border:1px solid #2a3b4d;border-radius:10px;padding:10px;font:inherit">${Object.keys(TIT_REAL).map(k=>`<option ${k===maiorSel?'selected':''}>${k}</option>`).join('')}</select><table style="width:100%">${linhas}</table><p class="sm mut" style="margin-top:6px">Títulos reais até 2026. Os conquistados aqui no jogo, a partir de 2027, entram somando.</p></div>`}
 /* campeões de cada temporada (guardado no fim do ano) */
 function guardaCampeoes(TT){const T={tab:TT&&TT.tab,copas:s.temp&&s.temp.copas,est:s.temp&&s.temp.est};if(!T.tab)return;const L=[],nm=id=>{const c=id&&ent(id);return c?[c.nome,(c.cota||0)>0?1:0]:null},add=(comp,cid,vid)=>{const c=nm(cid);if(c)L.push([comp,c[0],c[1],(nm(vid)||[''])[0]])};
  [['A','Brasileirão Série A'],['B','Série B'],['C','Série C'],['D','Série D']].forEach(([k,n])=>{const tb=T.tab[k];if(tb&&tb[0])add(n,tb[0].id,tb[1]&&tb[1].id)});
@@ -3551,7 +3573,7 @@ function quadroCampeoes(){const H=(s.campHist||[]).slice().reverse();
   const li=x=>`<tr><td class="sm mut" style="padding:3px 6px 3px 0">${esc(x[0].replace(/^Campeonato /,''))}</td><td class="sm" style="padding:3px 0"><b>${x[2]?'⭐ ':''}${esc(x[1])}</b>${x[3]?` <span class="mut">· vice ${esc(x[3])}</span>`:''}</td></tr>`,tb=a=>`<table style="width:100%">${a.map(li).join('')}</table>`,bl=(t2,a)=>a.length?`<p class="sm" style="margin:10px 0 2px"><b>${t2}</b></p>${tb(a)}`:'';
   return bl('🇧🇷 Brasileirão',br)+bl('🏆 Copas',cp)+bl('🌍 Ligas de fora',lg)+(es.length?`<details style="margin-top:8px"><summary class="sm" style="cursor:pointer"><b>📍 Estaduais (${es.length})</b></summary>${tb(es)}</details>`:'')};
  return `<div class="card"><h3>🏆 Campeões dos anos anteriores</h3>${H.map((x,i)=>`<details ${i?'':'open'} style="margin-top:6px"><summary style="cursor:pointer;font-weight:800">${x.ano}</summary>${grp(x.l)}</details>`).join('')}<p class="sm mut" style="margin-top:6px">⭐ = clube seu.</p></div>`}
-function tHist(){let h=graficoPat()+jornalHist()+quadroCampeoes()+quadroTransf(15)+quadroPremios()+quadroConq();
+function tHist(){let h=graficoPat()+jornalHist()+quadroMaiores()+quadroCampeoes()+quadroTransf(15)+quadroPremios()+quadroConq();
  if(s.titulos.length){const g={};s.titulos.forEach(t=>{const k=t.clube+' · '+t.nome;(g[k]=g[k]||[]).push(t.ano)});h+=`<div class="card"><h3>🏆 Títulos dos seus clubes</h3>${Object.entries(g).map(([k,a])=>`<div class="item"><div class="tx"><b class="tit">${a.length}x ${esc(k)}</b><span class="sm mut">${a.join(', ')}</span></div></div>`).join('')}</div>`}
  if(s.vendas.length)h+=`<div class="card"><h3>Cotas vendidas</h3><table>${s.vendas.slice().reverse().map(v=>{const l=v.venda-v.custo;return `<tr><td>${v.pct}% do ${esc(v.nome)}<br><span class="sm mut">${v.de}–${v.ate}</span></td><td class="r">${fmt(v.venda)}<br><span class="sm ${l<0?'neg':'pos'}">${l<0?'-':'+'}${fmt(Math.abs(l))}</span></td></tr>`}).join('')}</table></div>`;
  if(s.fin.length)h+=`<div class="card"><h3>Ano a ano</h3><table><tr><th>Ano</th><th class="r">Resultado</th><th class="r">Patrimônio</th></tr>${s.fin.slice(-20).reverse().map(f=>`<tr><td>${f.ano}</td><td class="r ${f.res<0?'neg':'pos'}">${f.res<0?'':'+'}${fmt(f.res)}</td><td class="r">${fmt(f.pat)}</td></tr>`).join('')}</table></div>`;
