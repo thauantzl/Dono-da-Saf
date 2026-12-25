@@ -1792,8 +1792,10 @@ function jogoInterativo(f,gols,linhaFn,meu){const M=f.j.meta;if(!M)return null;c
    const g={l,m:gm,sc:sc&&sc.id,as:as&&as.id,liga:true,novo:1,nome:sc?sc.nome:artilheiro(c)};novos.push(g)}});
   sg.ver.forEach(v=>{const c=v.l?a:h;ev.push({m:v.m,t:`🟥 Cartão vermelho pro ${c.nome}${v.nome?` (${v.nome})`:''}`})});
   for(let k=ri(0,2);k>0&&m<89;k--){const c=R()<.5?h:a;ev.push({m:mm(),t:pick([`🟨 Cartão amarelo pro ${c.nome}`,`🧤 Defesaça do goleiro do ${c.nome}!`,`😱 Bola na trave do ${c.nome}!`,`🚩 Gol anulado do ${c.nome}, impedimento`])})}
-  /* substituições do adversário que ainda iam acontecer continuam; as automáticas do seu time saem (agora quem troca é você) */
-  f.j.ev.forEach(x=>{const e=lerLance(x);if(e.m<=m)return;if(e.t.startsWith(`🔄 ${O.nome}:`))ev.push(e);else if(e.t.startsWith(pref)){const y=e.t.split(', entra ')[1];if(y)st.caiu.push(y)}});
+  /* substituições do adversário continuam; as do técnico no seu time também, se ainda fizerem sentido (quem sai está em campo, quem entra não jogou e ainda tem troca) */
+  {let vai=0;const emCampo=new Set(on.map(p=>p.nome));
+  f.j.ev.forEach(x=>{const e=lerLance(x);if(e.m<=m)return;if(e.t.startsWith(`🔄 ${O.nome}:`))ev.push(e);else if(e.t.startsWith(pref)){const[sx,y]=e.t.slice(pref.length).split(', entra ');
+   if(y&&sx&&emCampo.has(sx)&&!emCampo.has(y)&&!st.saiu.has(y)&&acha(y)&&st.trocas+vai<5){vai++;emCampo.delete(sx);emCampo.add(y);ev.push(e)}else if(y)st.caiu.push(y)}})}
   novos.forEach(g=>ev.push({m:g.m,g,t:''}));ev.sort((x,y)=>x.m-y.m||(x.g?0:1)-(y.g?0:1));let s0=gols[0],s1=gols[1];
   const strs=ev.map(e=>{if(e.g){if(e.g.l)s1++;else s0++;e.t=`⚽ GOL do ${(e.g.l?a:h).nome}! ${e.g.nome}${R()<.08?' (pênalti)':''} (${s0}x${s1})`}return `${e.m}' ${e.t}`});
   st.gl=st.gl.filter(g=>g.m<=m).concat(novos);f.j.ev=st.vistos.slice().concat(strs);f.j.gh=s0;f.j.gx=s1;f.j.alterado=1;
@@ -3566,7 +3568,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=119,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=120,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
