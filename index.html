@@ -2133,7 +2133,10 @@ function titulares(c,fx,semEsc){const el=elenco(c),us=new Set(),imp=new Set(),la
  const disp=p=>!convocado(p),livre=p=>disp(p)&&!(dono&&p.ordem==='banco'),pri=p=>dono&&p.ordem==='joga'?1:0;
  const F=fx||formDe(c),sl=VAGAS(F),pa=PAPEIS(F),vag=new Array(sl.length);
  if(dono&&!semEsc&&c.escal&&c.escal.f===F){const fal=[];sl.forEach((pos,k)=>{const p=el.find(x=>x.id===c.escal.ids[k]);if(p&&disp(p)&&!us.has(p)){us.add(p);vag[k]=p;if(p.pos!==pos)imp.add(p);else if(ladoErr(p,pa[k]))lado.add(p)}else fal.push(k)});
-  fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&disp(p)&&p.pos===pos).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
+  /* ordem do dono vale também com escalação manual: quem é 'quero jogando' entra no lugar do pior da posição; quem é 'banco' sai */
+  el.filter(p=>p.ordem==='joga'&&disp(p)&&!us.has(p)).forEach(p=>{const ks=sl.map((x,k)=>x===p.pos&&vag[k]&&vag[k].ordem!=='joga'?k:-1).filter(k=>k>=0);if(!ks.length)return;const k=ks.sort((x,y)=>(vag[x].over-(fnDe(p)===pa[x]?0:3))-(vag[y].over-(fnDe(p)===pa[y]?0:3)))[0];us.delete(vag[k]);imp.delete(vag[k]);lado.delete(vag[k]);vag[k]=p;us.add(p);if(ladoErr(p,pa[k]))lado.add(p)});
+  sl.forEach((pos,k)=>{const q=vag[k];if(q&&q.ordem==='banco'){us.delete(q);imp.delete(q);lado.delete(q);vag[k]=null;fal.push(k)}});
+  fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&livre(p)&&p.pos===pos).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
  /* primeiro as vagas de quem tem função certa, depois o resto; com prioridade pra ordem do dono */
  /* na escolha, lado trocado pesa mais (6) pra preferir lateral/ponta do lado certo; no rendimento continua −2 */
  const ef=(p,k)=>p.over-(ladoErr(p,pa[k])?6:0);
@@ -2858,7 +2861,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=44,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=45,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
