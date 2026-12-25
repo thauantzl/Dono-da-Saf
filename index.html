@@ -448,7 +448,9 @@ const posTxt=p=>p.pos==='LAT'||p.pos==='ATA'?fnDe(p):p.pos;
 const posNome=p=>FN_NOME[posTxt(p)]||POS[p.pos];
 /* função esperada em cada vaga do esquema, na mesma ordem de VAGAS */
 function PAPEIS(F){const v=VAGAS(F);let l=0,a=0;const nA=v.filter(x=>x==='ATA').length;return v.map(pos=>pos==='LAT'?(l++===0?'LE':'LD'):pos==='ATA'?(nA===3?['PE','CA','PD'][a++]:nA===4?['PE','CA','CA','PD'][a++]:'CA'):pos)}
-const ladoErr=(p,papel)=>(p.pos==='LAT'||p.pos==='ATA')&&papel!==p.pos&&!fnOk(p,papel);
+const posOk=(p,pos)=>p.pos===pos||p.pos2===pos;
+const FN_BASE={LE:'LAT',LD:'LAT',PE:'ATA',PD:'ATA',CA:'ATA'};
+const ladoErr=(p,papel)=>{const b=FN_BASE[papel];if(!b)return false;if(p.pos===b)return !fnOk(p,papel);if(p.pos2===b)return !!p.fn2pos&&p.fn2pos!==papel;return false};
 const NM=['Lucas','Pedro','Gabriel','Rafael','Thiago','Bruno','Matheus','Diego','Caio','João','Felipe','André','Vinícius','Igor','Wesley','Kauã'];
 const SOBR=['Silva','Santos','Oliveira','Souza','Lima','Pereira','Costa','Almeida','Ferreira','Rocha','Barbosa','Nascimento','Paraíba','Baiano'];
 /* Divisões de 2027 (definidas no fim da temporada 2026). [nome, força, valuation em R$ milhões, estimado?]
@@ -1219,7 +1221,7 @@ function jogarBloco(umJogo){flushRes();const T=s.temp;if(estAtual(T).length){jog
  try{DATAS_FIFA.forEach(d=>{if(d>ini&&d<=fim)convocar(d,res)})}catch(e){}
  /* humor da torcida, jornal e propostas da Europa continuam sendo coisa de fim de mês */
  const mensal=!umJogo||MESES.some(m=>m[2]>ini&&m[2]<=fim),mRes=(T.mRes||[]).concat(res.filter(x=>x.c&&['✅','❌','➖'].includes(x.r)).map(x=>({c:x.c,r:x.r})));
- T.rodada=fim;try{lesoes(ini,fim,res)}catch(e){console.error(e)}['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
+ T.rodada=fim;try{lesoes(ini,fim,res)}catch(e){console.error(e)}try{treinoTick(fim-ini,res)}catch(e){console.error(e)}['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(mensal&&fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
  if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep);setTimeout(()=>salvarSlot(true),300)}
  else{window._jn=[];try{saidasPendentes(res)}catch(e){}if(mensal){try{evoMes(res)}catch(e){console.error(e)}try{ofertasEuropa(res);ofertasBanco(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{resenhaMesPre()}catch(e){}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}try{resenhaMes(window._jn)}catch(e){console.error(e)}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}{const rz=()=>{try{resenhaRes(res);resenhaOutros();resenhaSync()}catch(e){console.error(e)}};if(umJogo&&res.some(x=>x.vivo&&x.vivo.jogos&&x.vivo.jogos.some(j=>j.meta)))window._resPend=rz;else rz()}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
@@ -1252,7 +1254,7 @@ const mkBuy=()=>{const l=meus();if(!l.length)return null;return l.find(c=>c.id==
 const pedidoDe=(p,c)=>{if(!p.pedido||p.pedidoAno!==s.ano){p.pedido=Math.round(vj(p)*(c&&p.over>=c.f?1.25:1)*(perf().pede||1)*(fimContrato(p)?.4:1)*rnd(.9,1.15)/1e5)*1e5;p.pedidoAno=s.ano}return p.pedido};
 const precoEst=(p,c)=>c?pedidoDe(p,c):Math.round(vj(p)*1.05/1e5)*1e5;
 function mkLista(){const b=mkBuy(),q=mk.q.trim().toLowerCase(),obs=new Set(s.obs||[]),out=[];
- const ok=(p,cc)=>(!mk.nac||nacDe(p,cc)===mk.nac)&&(!q||p.nome.toLowerCase().includes(q))&&(!mk.pos||(POS[mk.pos]?p.pos===mk.pos:(p.pos==='LAT'||p.pos==='ATA')&&fnOk(p,mk.pos)))&&(!mk.idade||p.idade<=mk.idade)&&p.over>=mk.omin&&(!mk.pot||potDe(p)>=mk.pot)&&(!mk.obs||obs.has(p.id));
+ const ok=(p,cc)=>(!mk.nac||nacDe(p,cc)===mk.nac)&&(!q||p.nome.toLowerCase().includes(q))&&(!mk.pos||(POS[mk.pos]?posOk(p,mk.pos):(p.pos==='LAT'||p.pos==='ATA')&&fnOk(p,mk.pos)))&&(!mk.idade||p.idade<=mk.idade)&&p.over>=mk.omin&&(!mk.pot||potDe(p)>=mk.pot)&&(!mk.obs||obs.has(p.id));
  if(mk.onde==='todos'||mk.onde==='LIVRE'){if(b)listaEmp(b).forEach(p=>{if(!mk.ult&&ok(p,b)&&(!mk.preco||p.preco<=mk.preco))out.push({p,c:null,preco:p.preco,livre:1})})}
  if(mk.onde!=='LIVRE')s.clubes.forEach(c=>{if(c.cota>=51)return;if(!c.elenco){if(c.liga==='BR'&&c.div==='E'&&mk.onde!=='E')return;elenco(c)}const BR=c.liga==='BR',d=c.div;
   if(mk.onde==='BR'&&!BR||mk.onde==='EXT'&&BR||'ABCDE'.includes(mk.onde)&&mk.onde.length===1&&!(BR&&d===mk.onde)||mk.onde.startsWith('L:')&&c.liga!==mk.onde.slice(2))return;
@@ -1832,6 +1834,27 @@ function quadroEstilo(c){const e=estiloDe(c),t=c.tec?estiloTec(c.tec):null;
 /* ============ ORDENS DE ESCALAÇÃO ============ */
 function ordem(cid,jid,o){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p||c.cota<51)return;const a=c.f;delete c.escal;p.ordem=o||null;syncF(c);save();
  const n=c.elenco.filter(x=>x.ordem).length;feito(o==='joga'?`⭐ Ordem dada: ${p.nome} vai jogar. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.`:o==='reserva'?`🔄 Ordem dada: ${p.nome} começa no banco, mas entra em todo jogo no 2º tempo.`:o==='banco'?`🪑 ${p.nome} vai pro banco. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.${p.over>=c.f+1?' 😤 Ele não gostou.':''}`:`👔 ${p.nome}: o técnico decide.`+(n>=3?' 📰 Imprensa: "O presidente escala o time?" (técnico incomodado, −0,4 over)':''));if(o)verJog(cid,jid)}
+/* ===== treinar nova posição: em ~4 jogos o jogador passa a fazer 2 posições sem perder over ===== */
+const TR_OPS={ZAG:['VOL'],VOL:['ZAG','MEI'],MEI:['VOL','PE','PD','CA'],LE:['LD','MEI','PE'],LD:['LE','MEI','PD'],PE:['PD','CA','MEI','LE'],PD:['PE','CA','MEI','LD'],CA:['PE','PD','MEI']};
+const TR_NOME=x=>FN_NOME[x]||POS[x]||x;
+function posSec(p){if(p.pos2)return p.fn2pos||p.pos2;const f=fns(p);return f.length>1?f[1]:null}
+function opsTreino(p){const k=p.pos==='LAT'||p.pos==='ATA'?fnDe(p):p.pos,sec=posSec(p);return (TR_OPS[k]||[]).filter(x=>x!==sec)}
+function treinar(cid,jid,alvo){const c=cl(cid),p=(c.elenco||[]).find(x=>x.id===jid);if(!p||!(c.cota>=51)||p.treino)return;if(!opsTreino(p).includes(alvo))return;
+ const n=p.idade<=21?3:p.idade<=29?4:p.idade<=32?5:6;p.treino={alvo,falta:n,tot:n,falha:p.idade>=33&&R()<.35};save();toast(`🔄 ${p.nome} começou a treinar de ${TR_NOME(alvo).toLowerCase()}: ${n} jogos.`);verJog(cid,jid)}
+function cancelaTreino(cid,jid){const c=cl(cid),p=(c.elenco||[]).find(x=>x.id===jid);if(!p)return;delete p.treino;save();verJog(cid,jid)}
+function virarPrincipal(cid,jid){const c=cl(cid),p=(c.elenco||[]).find(x=>x.id===jid);if(!p||!(c.cota>=51))return;const f0=fnDe(p);
+ if(p.pos2){const b=p.pos2,fn=p.fn2pos;p.pos2=p.pos;p.fn2pos=(p.pos==='LAT'||p.pos==='ATA')?f0:null;p.pos=b;p.fn=fn||null;p.fnOk=1;p.fn2=[];if(p.fn==null&&(b==='LAT'||b==='ATA')){p.fnOk=0;fnDe(p)}}
+ else{const f=fns(p);if(f.length<2)return;p.fn=f[1];p.fn2=[f0];p.fnOk=1}
+ syncF(c);save();toast(`⭐ ${p.nome} agora é ${posNome(p).toLowerCase()} de origem.`);verJog(cid,jid)}
+function treinoTick(rod,res){meus().forEach(c=>{let mud=0;(c.elenco||[]).forEach(p=>{const tr=p.treino;if(!tr)return;tr.falta-=rod;if(tr.falta>0)return;delete p.treino;mud=1;
+  if(tr.falha){const m=`🔄 ${c.nome}: ${p.nome} não se adaptou como ${TR_NOME(tr.alvo).toLowerCase()} e segue só na posição de origem.`;addLog(m);res&&res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:m,r:'🔄'});return}
+  const b=FN_BASE[tr.alvo]||tr.alvo;if(b===p.pos){p.fn2=[tr.alvo];delete p.pos2;delete p.fn2pos}else{p.pos2=b;p.fn2pos=FN_BASE[tr.alvo]?tr.alvo:null;p.fn2=[]}
+  const m=`✅ ${c.nome}: ${p.nome} aprendeu a jogar de ${TR_NOME(tr.alvo).toLowerCase()} e agora faz ${posNome(p).toLowerCase()} e ${TR_NOME(tr.alvo).toLowerCase()} sem perder rendimento.`;addLog(m);res&&res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:m,r:'✅'})});if(mud)syncF(c)})}
+function quadroTreino(c,p){if(!(c.cota>=51)||p.pos==='GOL')return '';const sec=posSec(p);
+ if(p.treino){const tr=p.treino;return `<div class="card"><h3>🔄 Treino de posição</h3><p class="sm" style="margin:0 0 6px">Treinando de <b>${TR_NOME(tr.alvo)}</b> · faltam <b>${Math.max(1,tr.falta)}</b> de ${tr.tot} jogos.</p><div style="height:8px;border-radius:6px;background:#1f2937;overflow:hidden;margin-bottom:8px"><i style="display:block;height:100%;width:${Math.round((tr.tot-tr.falta)/tr.tot*100)}%;background:var(--ac)"></i></div><p class="sm mut" style="margin:0 0 6px">Enquanto isso ele segue jogando normal na posição de origem.</p><button type="button" class="btn sec mini" onclick="cancelaTreino('${c.id}','${p.id}')">Cancelar treino</button></div>`}
+ const ops=opsTreino(p);return `<div class="card"><h3>🔄 Treinar nova posição</h3><p class="sm mut" style="margin:0 0 6px">${sec?`Hoje ele faz <b>${esc(posNome(p))}</b> e <b>${esc(TR_NOME(sec))}</b>. Aprender outra troca a secundária (máximo 2 posições).`:`Em ${p.idade<=21?3:p.idade<=29?4:p.idade<=32?5:6} jogos ele passa a fazer 2 posições sem perder over.`}${p.idade>=33?' Veterano: pode não se adaptar.':''}</p>
+  ${ops.length?`<div class="btns" style="flex-wrap:wrap">${ops.map(x=>`<button type="button" class="btn sec mini" onclick="treinar('${c.id}','${p.id}','${x}')">${TR_NOME(x)}</button>`).join('')}</div>`:''}
+  ${sec?`<button type="button" class="btn sec mini" style="margin-top:6px" onclick="virarPrincipal('${c.id}','${p.id}')">⭐ Tornar ${esc(TR_NOME(sec)).toLowerCase()} a posição principal</button>`:''}</div>`}
 function botoesOrdem(c,p){if(!(c.cota>=51))return '';const sim=o=>{const x=p.ordem;p.ordem=o;const f=xi(c);p.ordem=x;return f-xi(c)};
  return `<div class="card"><h3>👔 Ordem do dono</h3><p class="sm mut" style="margin:0 0 6px">${p.ordem==='joga'?'⭐ Você mandou ele jogar.':p.ordem==='reserva'?'🔄 Você mandou dar minutos: ele entra em todo jogo no 2º tempo.':p.ordem==='banco'?'🪑 Você mandou ele pro banco.':'O técnico decide se ele joga.'}${p.ordem==='banco'&&p.over>=c.f+1?' Ele está chateado e rende menos.':''}</p>
  <div class="chips">${p.ordem!=='joga'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','joga')">⭐ Quero ele jogando (${sim('joga')>=0?'+':''}${sim('joga').toFixed(1)})</button>`:''}${p.ordem!=='reserva'&&p.pos!=='GOL'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','reserva')">🔄 Dar minutos (entra no 2º tempo)</button>`:''}${p.ordem!=='banco'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','banco')">🪑 Pode deixar no banco (${sim('banco')>=0?'+':''}${sim('banco').toFixed(1)})</button>`:''}${p.ordem?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}',null)">👔 Técnico decide</button>`:''}</div>
@@ -2340,23 +2363,23 @@ const formDe=c=>{if(!(c.cota>=51))return formIA(c);if(c.formDono&&FORM[c.formDon
 function titulares(c,fx,semEsc){const el=elenco(c),us=new Set(),imp=new Set(),lado=new Set(),dono=c.cota>=51,T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null;
  const disp=p=>!convocado(p)&&!lesionado(p),livre=p=>disp(p)&&!(dono&&(p.ordem==='banco'||p.ordem==='reserva')),pri=p=>dono&&p.ordem==='joga'?1:0;
  const F=fx||formDe(c),sl=VAGAS(F),pa=PAPEIS(F),vag=new Array(sl.length);
- if(dono&&!semEsc&&c.escal&&c.escal.f===F){const fal=[];sl.forEach((pos,k)=>{const p=el.find(x=>x.id===c.escal.ids[k]);if(p&&disp(p)&&!us.has(p)){us.add(p);vag[k]=p;if(p.pos!==pos)imp.add(p);else if(ladoErr(p,pa[k]))lado.add(p)}else fal.push(k)});
+ if(dono&&!semEsc&&c.escal&&c.escal.f===F){const fal=[];sl.forEach((pos,k)=>{const p=el.find(x=>x.id===c.escal.ids[k]);if(p&&disp(p)&&!us.has(p)){us.add(p);vag[k]=p;if(!posOk(p,pos))imp.add(p);else if(ladoErr(p,pa[k]))lado.add(p)}else fal.push(k)});
   /* ordem do dono vale também com escalação manual: quem é 'quero jogando' entra no lugar do pior da posição; quem é 'banco' sai */
-  el.filter(p=>p.ordem==='joga'&&disp(p)&&!us.has(p)).forEach(p=>{const ks=sl.map((x,k)=>x===p.pos&&vag[k]&&vag[k].ordem!=='joga'?k:-1).filter(k=>k>=0);if(!ks.length)return;const k=ks.sort((x,y)=>(vag[x].over-(fnOk(p,pa[x])?0:3))-(vag[y].over-(fnOk(p,pa[y])?0:3)))[0];us.delete(vag[k]);imp.delete(vag[k]);lado.delete(vag[k]);vag[k]=p;us.add(p);if(ladoErr(p,pa[k]))lado.add(p)});
+  el.filter(p=>p.ordem==='joga'&&disp(p)&&!us.has(p)).forEach(p=>{const ks=sl.map((x,k)=>posOk(p,x)&&vag[k]&&vag[k].ordem!=='joga'?k:-1).filter(k=>k>=0);if(!ks.length)return;const k=ks.sort((x,y)=>(vag[x].over-(fnOk(p,pa[x])?0:3))-(vag[y].over-(fnOk(p,pa[y])?0:3)))[0];us.delete(vag[k]);imp.delete(vag[k]);lado.delete(vag[k]);vag[k]=p;us.add(p);if(ladoErr(p,pa[k]))lado.add(p)});
   sl.forEach((pos,k)=>{const q=vag[k];if(q&&(q.ordem==='banco'||q.ordem==='reserva')){us.delete(q);imp.delete(q);lado.delete(q);vag[k]=null;fal.push(k)}});
-  fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&livre(p)&&p.pos===pos).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
+  fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&livre(p)&&posOk(p,pos)).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(!posOk(r,pos))imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
  /* primeiro as vagas de quem tem função certa, depois o resto; com prioridade pra ordem do dono */
  /* na escolha, lado trocado pesa mais (6) pra preferir lateral/ponta do lado certo; no rendimento continua −2 */
- const ef=(p,k)=>p.over-(ladoErr(p,pa[k])?6:0);
+ const ef=(p,k)=>p.over-(ladoErr(p,pa[k])?6:0)-(p.pos===sl[k]?0:.3);
  for(const pos of ['GOL','ZAG','VOL','MEI','LAT','ATA']){const ks=sl.map((x,k)=>x===pos?k:-1).filter(k=>k>=0);if(!ks.length)continue;
-  const tod=el.filter(p=>p.pos===pos&&!us.has(p)&&livre(p)).sort((a,b)=>pri(b)-pri(a)||b.over-a.over),cand=tod.slice(0,ks.length+2);
+  const tod=el.filter(p=>posOk(p,pos)&&!us.has(p)&&livre(p)).sort((a,b)=>pri(b)-pri(a)||b.over-a.over),cand=tod.slice(0,ks.length+2);
   if(pos==='LAT'||pos==='ATA')[...new Set(ks.map(k=>pa[k]))].forEach(fn=>{const x=tod.find(p=>fnOk(p,fn));if(x&&!cand.includes(x))cand.push(x)});
   /* melhor combinação simples: tenta todas as ordens quando são poucas vagas */
   let best=null,bv=-1e9;const perm=(rest,used,acc,val)=>{if(acc.length===ks.length||!rest.length){const v=val+acc.filter(Boolean).reduce((a,p)=>a+pri(p)*100,0);if(v>bv){bv=v;best=acc.slice()}return}
    const k=ks[acc.length];let any=false;rest.forEach((p,i)=>{any=true;acc.push(p);perm(rest.filter((_,j)=>j!==i),used,acc,val+ef(p,k));acc.pop()});if(!any){acc.push(null);perm(rest,used,acc,val);acc.pop()}};
   if(cand.length<=8&&ks.length<=4)perm(cand,null,[],0);else best=cand.slice(0,ks.length);
   ks.forEach((k,i)=>{const p=best&&best[i];if(p){us.add(p);vag[k]=p;if(ladoErr(p,pa[k]))lado.add(p)}})}
- sl.forEach((pos,k)=>{if(vag[k])return;const r=el.filter(p=>!us.has(p)&&livre(p)).sort((a,b)=>b.over-a.over)[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r)}});
+ sl.forEach((pos,k)=>{if(vag[k])return;const r=el.filter(p=>!us.has(p)&&livre(p)).sort((a,b)=>b.over-a.over)[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(!posOk(r,pos))imp.add(r)}});
  return{set:us,imp,lado,vag}}
 function xi(c,fx){const t=titulares(c,fx),v=[...t.set].map(p=>t.imp.has(p)?p.over-5:t.lado&&t.lado.has(p)?p.over-2:p.over);while(v.length<11)v.push(40);return v.reduce((a,b)=>a+b,0)/11}
 const tempB=c=>{if(!c.temps)return 0;c.temps=c.temps.filter(x=>x.ate>=s.ano);return c.temps.reduce((a,x)=>a+x.v,0)};
@@ -2387,11 +2410,11 @@ function verJog(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)r
  const box=(v,l)=>`<div style="flex:1;min-width:64px;text-align:center;background:#0f1822;border:1px solid #22324a;border-radius:12px;padding:10px 4px"><div style="font-size:22px;font-weight:800">${v}</div><div class="sm mut">${l}</div></div>`;
  const tJ=car.j+(t?t.j:0),tG=car.g+(t?t.g:0),tA=car.a+(t?t.a:0),temClube=meus().some(x=>x.id!==cid);
  openModal(`${figurinha(p,c)}<p class="sm mut">${esc(c.nome)} · ${divNome(c)}</p>
- <p class="sm" style="margin:2px 0 8px">${bandeira(p,c)} ${esc(nacNome(p,c))} · ${posNome(p)}${fns(p).length>1?` <span class="mut">(também ${fns(p).slice(1).map(x=>FN_NOME[x]||x).join(', ').toLowerCase()})</span>`:''} · ${p.idade} anos · over <b>${p.over}</b>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${meu?` · ${tit?'⭐ titular':convocado(p)?'✈️ na seleção':lesionado(p)?'🩹 lesionado':'banco'}`:''}</p>${convocado(p)?`<p class="sm" style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(90,169,255,.1);border:1px solid rgba(90,169,255,.35)">${txtConv(p)}</p>`:''}
+ <p class="sm" style="margin:2px 0 8px">${bandeira(p,c)} ${esc(nacNome(p,c))} · ${posNome(p)}${posSec(p)?` <span class="mut">(também ${TR_NOME(posSec(p)).toLowerCase()})</span>`:''}${p.treino?` <span class="mut">· 🔄 treinando ${TR_NOME(p.treino.alvo).toLowerCase()}</span>`:''} · ${p.idade} anos · over <b>${p.over}</b>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)}${meu?` · ${tit?'⭐ titular':convocado(p)?'✈️ na seleção':lesionado(p)?'🩹 lesionado':'banco'}`:''}</p>${convocado(p)?`<p class="sm" style="margin:0 0 8px;padding:8px 10px;border-radius:10px;background:rgba(90,169,255,.1);border:1px solid rgba(90,169,255,.35)">${txtConv(p)}</p>`:''}
  <p class="sm">Vale <b>${fmt(vj(p))}</b>${p.forma&&Math.abs(p.forma-1)>.02?` · ${p.forma>1?'🔥 em fase':'🧊 em baixa'} (${p.forma>1?'+':''}${Math.round((p.forma-1)*100)}% no valor)`:''}${meu&&p.custo?` · pago ${fmt(p.custo)}`:''}</p>
  <div class="card"><h3>📊 Temporada ${s.ano}</h3>${t&&t.j?`<div style="display:flex;gap:6px;flex-wrap:wrap">${box(t.j,'jogos')}${box(t.g,'gols')}${box(t.a,'assist.')}${box(fmtN(t.n/t.j),'nota')}</div>
   <p class="sm mut" style="margin:8px 0 0">No campeonato: ${t.gl} ${t.gl===1?'gol':'gols'} e ${t.al} ${t.al===1?'assistência':'assistências'} · copas e estadual: ${t.g-t.gl} ${t.g-t.gl===1?'gol':'gols'} · 🟨 ${t.ca} ${t.ca===1?'cartão':'cartões'}${t.j?` · ${(t.g/t.j).toFixed(2).replace('.',',')} gols por jogo`:''}</p>`:'<p class="sm mut">Ainda não jogou nesta temporada.</p>'}</div>
- ${quadroEmpJog(c,p)}${botoesOrdem(c,p)}${p.emp?'':quadroContrato(c,p)+botoesInterna(c,p)}<div class="card"><h3>🏅 Carreira no jogo</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${box(tJ,'jogos')}${box(tG,'gols')}${box(tA,'assist.')}</div>
+ ${quadroEmpJog(c,p)}${botoesOrdem(c,p)}${quadroTreino(c,p)}${p.emp?'':quadroContrato(c,p)+botoesInterna(c,p)}<div class="card"><h3>🏅 Carreira no jogo</h3><div style="display:flex;gap:6px;flex-wrap:wrap">${box(tJ,'jogos')}${box(tG,'gols')}${box(tA,'assist.')}</div>
   ${(p.hist||[]).length?`<table class="tabela" style="margin-top:10px"><tr><th>Ano</th><th>Clube</th><th class="r">J</th><th class="r">G</th><th class="r">A</th><th class="r">Nota</th></tr>${p.hist.slice().reverse().map(h=>`<tr><td>${h.ano}</td><td>${esc(h.c)}</td><td class="r">${h.j}</td><td class="r">${h.g}</td><td class="r">${h.a}</td><td class="r">${fmtN(h.n)}</td></tr>`).join('')}</table>`:'<p class="sm mut" style="margin:8px 0 0">As temporadas anteriores aparecem aqui quando o ano fechar.</p>'}</div>
  ${p.saida?`<p class="sm" style="color:var(--ac)">✈️ Vendido ao ${esc(p.saida.comp)} por ${fmt(p.saida.v)}. Sai quando a janela abrir.</p>`:''}${p.empDe&&!meu?`<p class="sm" style="color:var(--ac)">🔁 Emprestado pelo ${esc((cl(p.empDe.de)||{}).nome||'?')} até o fim de ${p.empDe.ate}.</p>`:''}<div class="btns">${meu&&!p.emp?`<button type="button" class="btn mini" onclick="venderMeu('${c.id}','${p.id}')">Vender</button><button type="button" class="btn sec mini" ${janelaAberta()?'':'disabled'} onclick="emprestarMeu('${c.id}','${p.id}')">${janelaAberta()?'🔁 Emprestar':'🔒 Emprestar (janela fechada)'}</button>`:temClube?`<button type="button" class="btn mini" onclick="proposta('${c.id}','${p.id}')" ${p.fechado===s.ano?'disabled':''}>Fazer proposta</button>`:''}<button type="button" class="btn sec mini" onclick="abrirClube('${c.id}')">← Voltar ao elenco</button></div>`);try{acSheet(c)}catch(e){}}
 function venderMeu(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;if(p.saida)return toast('Ele já foi vendido e sai quando a janela abrir.');if(p.emp)return toast('Jogador emprestado não pode ser vendido.');syncF(c);const v=vVenda(p),perda=Math.max(0,-dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)}));
@@ -3201,7 +3224,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=92,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=93,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
