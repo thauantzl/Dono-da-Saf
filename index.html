@@ -1573,7 +1573,7 @@ function confete(el){const cores=['#f5c542','#22e39a','#5aa9ff','#ff5d73','#fff'
  for(let i=0;i<60;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cores[i%5];p.style.animationDelay=(Math.random()*.6)+'s';p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(p)}
  el.appendChild(box);setTimeout(()=>box.remove(),3600);try{navigator.vibrate&&navigator.vibrate([80,60,120])}catch(_){}}
 /* ---------- gráfico da dívida (vermelho) ---------- */
-function sparkDivida(c){const d=Math.max(0,c.divida||0);if(c.divIniTemp==null)c.divIniTemp=d;let h=(c.dvh||[]).filter(x=>x.ano<s.ano);h=h.concat([{ano:s.ano,v:h.length?(c.dvh.find(x=>x.ano===s.ano)||{v:c.divIniTemp}).v:c.divIniTemp}]);
+function sparkDivida(c){const d=Math.max(0,c.divida||0);if(!(c.dvh&&c.dvh.length)&&c.anoCompra===s.ano){const ini=c.dividaCompra!=null?c.dividaCompra:DIVIDA_REAL[c.nome]!=null?Math.round(DIVIDA_REAL[c.nome]):null;if(ini!=null)c.divIniTemp=ini}if(c.divIniTemp==null)c.divIniTemp=d;let h=(c.dvh||[]).filter(x=>x.ano<s.ano);h=h.concat([{ano:s.ano,v:h.length?(c.dvh.find(x=>x.ano===s.ano)||{v:c.divIniTemp}).v:c.divIniTemp}]);
  const atual={ano:s.ano,v:d,ag:1};if(Math.abs(h[h.length-1].v-d)>1)h.push(atual);else h[h.length-1]=atual;
  if(h.length<2)return `<p class="sm mut" style="margin:6px 0 0">📉 O gráfico da dívida aparece quando ela mudar (pagamento ou fim da temporada).</p>`;
  const vs=h.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs),W=280,H=56,sp=mx-mn||1,cor='#ff5d73',pts=h.map((x,i)=>[i/(h.length-1)*W,H-6-(x.v-mn)/sp*(H-14)]),caiu=vs[vs.length-1]<vs[0];
@@ -1667,7 +1667,7 @@ function escolherDesafio(id){const d=DESAFIOS.find(x=>x.id===id);if(!d)return;if
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
 function comecarDesafio(id,nomeClube){const d=DESAFIOS.find(x=>x.id===id);if(!d)return;fecharModal();(s?salvarSlot(true):Promise.resolve()).then(()=>{
  s={obFix:1,ovFix:1,argOk:1,nome:d.nome,ano:2027,dinheiro:d.cap,inicial:d.cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null,desafio:{id:d.id,ate:2027+d.anos-1,clube:nomeClube||null}};
- if(nomeClube){const c=s.clubes.find(x=>x.nome===nomeClube);c.cota=100;c.anoCompra=s.ano;c.valorCompra=valor(c);c.divCompra=c.div;if(d.div)c.divida=Math.round(c.divida*d.div);socios(c);elenco(c);syncF(c)}
+ if(nomeClube){const c=s.clubes.find(x=>x.nome===nomeClube);c.cota=100;c.anoCompra=s.ano;c.valorCompra=valor(c);c.divCompra=c.div;c.dividaCompra=Math.max(0,c.divida||0);if(d.div)c.divida=Math.round(c.divida*d.div);socios(c);elenco(c);syncF(c)}
  const txt=d.txt+(nomeClube?` Seu clube: ${nomeClube}.`:'');addLog(`🎯 Desafio "${d.nome}": ${txt} Prazo: até o fim de ${s.desafio.ate}.`);tela='jogo';tab='meus';save();render();
  openModal(`<h2>${d.ic} ${esc(d.nome)}</h2><p>${esc(txt)}</p><p class="sm">🎯 ${esc(d.meta(nomeClube))}<br>⏳ Prazo: até o fim da temporada <b>${s.desafio.ate}</b> (${d.anos} temporadas).</p><div class="btns"><button type="button" class="btn" style="flex:1" onclick="fecharModal()">Bora!</button></div>`)})}
 const clubeDesafio=D=>D&&D.clube?s.clubes.find(x=>x.nome===D.clube):null;
@@ -2093,7 +2093,7 @@ function atuRecompra(id,i){const c=cl(id),h=socios(c)[i],p=+document.getElementB
  document.getElementById('rcPct').textContent=p+'%';
  document.getElementById('rcInfo').innerHTML=`<table><tr><td>Você paga</td><td class="r"><b>${fmt(v)}</b></td></tr><tr><td>Você fica com</td><td class="r"><b>${fica}%</b> ${fica>=51?'👑':'🤝'}</td></tr></table>${c.cota<51&&fica>=51?'<p class="sm pos" style="margin:6px 0 0">👑 Você passa a mandar no clube!</p>':''}${v>s.dinheiro?'<p class="sm neg" style="margin:6px 0 0">Dinheiro insuficiente.</p>':''}`}
 function recomprar(id,i,p){const c=cl(id),h=socios(c)[i];if(!h||p<=0||p>h.pct)return;const v=precoRecompra(c,h,p);if(s.dinheiro<v)return toast('Dinheiro insuficiente.');
- const antes=c.cota;s.dinheiro-=v;h.pct-=p;c.cota+=p;c.pago+=v;if(!antes){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div}if(c.cota>=51){elenco(c);syncF(c)}socios(c);fecharModal();
+ const antes=c.cota;s.dinheiro-=v;h.pct-=p;c.cota+=p;c.pago+=v;if(!antes){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div;c.dividaCompra=Math.max(0,c.divida||0)}if(c.cota>=51){elenco(c);syncF(c)}socios(c);fecharModal();
  feito(`🔁 Você recomprou ${p}% do ${c.nome} de ${h.nome} por ${fmt(v)}. Agora tem ${c.cota}%${antes<51&&c.cota>=51?': VOCÊ MANDA NO CLUBE!':'.'}`)}
 function blocoSocios(c){const l=socios(c);
  return `<div style="margin:4px 0 10px 14px;border-left:2px solid var(--line);padding-left:10px">${l.filter(h=>h.pct>0).map(h=>{const i=l.indexOf(h);return `<div class="row" style="justify-content:space-between;padding:4px 0"><span class="sm">${h.tipo==='assoc'?'🏛️':'💼'} ${esc(h.nome)} <b>${h.pct}%</b></span>${h.tipo==='assoc'?`<button type="button" class="btn sec mini" onclick="abrirCotas('${c.id}')">Comprar</button>`:`<button type="button" class="btn sec mini" onclick="abrirRecompra('${c.id}',${i})">Recomprar</button>`}</div>`}).join('')||'<span class="sm mut">Ninguém mais: 100% é seu.</span>'}</div>`}
@@ -2106,7 +2106,7 @@ function abrirCotas(id){const c=cl(id),V=liquido(c),cota=c.cota,livre=assocPct(c
  ${fundos.length?`<div class="card"><b class="sm">💼 Fundos com cotas (vendem mais caro)</b>${fundos.map(h=>`<div class="row" style="justify-content:space-between;padding:4px 0"><span class="sm">${esc(h.nome)} <b>${h.pct}%</b></span><button type="button" class="btn sec mini" onclick="abrirRecompra('${c.id}',${socios(c).indexOf(h)})">Recomprar</button></div>`).join('')}</div>`:''}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
 function comprarCota(id,p){setTimeout(checaConq,50);const c=cl(id),v=Math.round(liquido(c)*p/100),cota=c.cota;if(p<=0||p>assocPct(c)||s.dinheiro<v)return toast('Dinheiro insuficiente.');
- s.dinheiro-=v;s.compras=(s.compras||[]).concat([{ano:s.ano,nome:c.nome,pct:p}]).slice(-40);socios(c).find(x=>x.tipo==='assoc').pct-=p;c.cota=cota+p;c.pago+=v;if(c.cota>=51){elenco(c);syncF(c)}if(!cota){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div}fecharModal();
+ s.dinheiro-=v;s.compras=(s.compras||[]).concat([{ano:s.ano,nome:c.nome,pct:p}]).slice(-40);socios(c).find(x=>x.tipo==='assoc').pct-=p;c.cota=cota+p;c.pago+=v;if(c.cota>=51){elenco(c);syncF(c)}if(!cota){c.anoCompra=s.ano;c.lucroUlt=null;c.valorCompra=valor(c);c.divCompra=c.div;c.dividaCompra=Math.max(0,c.divida||0)}fecharModal();
  feito(cota<51&&c.cota>=51?`👑 ${s.nome} comprou ${p}% do ${c.nome} e agora tem ${c.cota}%: VOCÊ MANDA NO CLUBE! (${fmt(v)})`:`🏟️ Comprou ${p}% do ${c.nome}, agora tem ${c.cota}% (${fmt(v)}).`)}
 /* quem compra as cotas que você vende: o grupo que já tem a maior fatia tem prioridade, pra não fatiar o clube */
 const compradorCota=c=>socios(c).filter(x=>x.tipo!=='assoc'&&x.pct>0).sort((a,b)=>b.pct-a.pct)[0]||null;
@@ -3002,7 +3002,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=75,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=76,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
