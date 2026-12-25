@@ -710,7 +710,11 @@ function statsJogo(h,a,gh,ga,liga){const out={h:[],a:[],hm:[],am:[],hs:[],as:[]}
   const banco=el.filter(p=>!t.includes(p)&&disp(p)&&!(c.cota>=51&&p.ordem==='banco'&&el.filter(x=>!t.includes(x)&&disp(x)).length>5)),sai={},ent={},entrou=[];
   const nS=Math.min(ri(3,5),banco.filter(p=>p.pos!=='GOL').length),cand=t.filter(p=>p.pos!=='GOL').sort((x,y)=>nota[x.id]+rnd(-.5,.5)-nota[y.id]-(x.idade>31?.3:0));
   const mins=Array.from({length:nS},()=>ri(46,88)).sort((x,y)=>x-y);
-  for(let i=0;i<nS;i++){const fora=cand[i];if(!fora)break;const livres=banco.filter(p=>p.pos!=='GOL'&&!entrou.includes(p));const q=livres.filter(p=>p.pos===fora.pos).sort((x,y)=>y.over-x.over)[0]||livres.sort((x,y)=>y.over-x.over)[0];if(!q)break;
+  /* ordem do dono "dar minutos": esses reservas entram sempre, no 2º tempo, no lugar de alguém da mesma posição */
+  const resv=c.cota>=51?banco.filter(p=>p.ordem==='reserva'&&p.pos!=='GOL'):[],par=[];
+  resv.slice(0,nS).forEach(q=>{const f=cand.find(x=>x.pos===q.pos&&!par.some(z=>z[0]===x))||cand.find(x=>!par.some(z=>z[0]===x));if(f)par.push([f,q])});
+  par.forEach(([f,q],i)=>{cand.splice(cand.indexOf(f),1);cand.splice(i,0,f)});
+  for(let i=0;i<nS;i++){const fora=cand[i];if(!fora)break;const livres=banco.filter(p=>p.pos!=='GOL'&&!entrou.includes(p));const q=(par[i]&&par[i][0]===fora&&!entrou.includes(par[i][1])?par[i][1]:null)||livres.filter(p=>p.pos===fora.pos&&p.ordem!=='reserva').sort((x,y)=>y.over-x.over)[0]||livres.filter(p=>p.ordem!=='reserva').sort((x,y)=>y.over-x.over)[0]||livres[0];if(!q)break;if(par[i]&&par[i][1]===q)mins[i]=Math.min(mins[i],ri(55,68));
    sai[fora.id]=mins[i];ent[q.id]=mins[i];entrou.push(q);stDe(q).j++;nota[q.id]=6+(m>o?.3:m<o?-.3:0)+rnd(-.5,.5)+(q.over-med)*.02;out[k+'s'].push([mins[i],fora.nome,q.nome])}
   const campo=g=>t.filter(p=>!(sai[p.id]<=g)).concat(entrou.filter(q=>ent[q.id]<g));
   const gm=Array.from({length:m},()=>ri(1,90)).sort((x,y)=>x-y);
@@ -1666,11 +1670,11 @@ function quadroEstilo(c){const e=estiloDe(c),t=c.tec?estiloTec(c.tec):null;
  <div class="chips">${Object.entries(ESTILOS).map(([k,v])=>`<button type="button" class="chip ${e===k?'on':''}" onclick="mudarEstilo('${c.id}','${k}')">${v.ic} ${v.nome}</button>`).join('')}</div><p class="sm" style="margin:4px 0 0">${ESTILOS[e].ic} ${ESTILOS[e].txt}${estiloB(c)?` · <b class="${estiloB(c)>0?'pos':'neg'}">${estiloB(c)>0?'+':''}${estiloB(c).toFixed(1)} over</b>`:''}</p>`}
 /* ============ ORDENS DE ESCALAÇÃO ============ */
 function ordem(cid,jid,o){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p||c.cota<51)return;const a=c.f;delete c.escal;p.ordem=o||null;syncF(c);save();
- const n=c.elenco.filter(x=>x.ordem).length;feito(o==='joga'?`⭐ Ordem dada: ${p.nome} vai jogar. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.`:o==='banco'?`🪑 ${p.nome} vai pro banco. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.${p.over>=c.f+1?' 😤 Ele não gostou.':''}`:`👔 ${p.nome}: o técnico decide.`+(n>=3?' 📰 Imprensa: "O dono escala o time?" (técnico incomodado, −0,4 over)':''));if(o)verJog(cid,jid)}
+ const n=c.elenco.filter(x=>x.ordem).length;feito(o==='joga'?`⭐ Ordem dada: ${p.nome} vai jogar. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.`:o==='reserva'?`🔄 Ordem dada: ${p.nome} começa no banco, mas entra em todo jogo no 2º tempo.`:o==='banco'?`🪑 ${p.nome} vai pro banco. Over do time ${a.toFixed(1)} → ${c.f.toFixed(1)}.${p.over>=c.f+1?' 😤 Ele não gostou.':''}`:`👔 ${p.nome}: o técnico decide.`+(n>=3?' 📰 Imprensa: "O dono escala o time?" (técnico incomodado, −0,4 over)':''));if(o)verJog(cid,jid)}
 function botoesOrdem(c,p){if(!(c.cota>=51))return '';const sim=o=>{const x=p.ordem;p.ordem=o;const f=xi(c);p.ordem=x;return f-xi(c)};
- return `<div class="card"><h3>👔 Ordem do dono</h3><p class="sm mut" style="margin:0 0 6px">${p.ordem==='joga'?'⭐ Você mandou ele jogar.':p.ordem==='banco'?'🪑 Você mandou ele pro banco.':'O técnico decide se ele joga.'}${p.ordem==='banco'&&p.over>=c.f+1?' Ele está chateado e rende menos.':''}</p>
- <div class="chips">${p.ordem!=='joga'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','joga')">⭐ Quero ele jogando (${sim('joga')>=0?'+':''}${sim('joga').toFixed(1)})</button>`:''}${p.ordem!=='banco'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','banco')">🪑 Pode deixar no banco (${sim('banco')>=0?'+':''}${sim('banco').toFixed(1)})</button>`:''}${p.ordem?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}',null)">👔 Técnico decide</button>`:''}</div>
- <p class="sm mut" style="margin:4px 0 0">O número é quanto a média dos titulares muda. Garoto que joga evolui quase o dobro.</p></div>`}
+ return `<div class="card"><h3>👔 Ordem do dono</h3><p class="sm mut" style="margin:0 0 6px">${p.ordem==='joga'?'⭐ Você mandou ele jogar.':p.ordem==='reserva'?'🔄 Você mandou dar minutos: ele entra em todo jogo no 2º tempo.':p.ordem==='banco'?'🪑 Você mandou ele pro banco.':'O técnico decide se ele joga.'}${p.ordem==='banco'&&p.over>=c.f+1?' Ele está chateado e rende menos.':''}</p>
+ <div class="chips">${p.ordem!=='joga'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','joga')">⭐ Quero ele jogando (${sim('joga')>=0?'+':''}${sim('joga').toFixed(1)})</button>`:''}${p.ordem!=='reserva'&&p.pos!=='GOL'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','reserva')">🔄 Dar minutos (entra no 2º tempo)</button>`:''}${p.ordem!=='banco'?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}','banco')">🪑 Pode deixar no banco (${sim('banco')>=0?'+':''}${sim('banco').toFixed(1)})</button>`:''}${p.ordem?`<button type="button" class="chip" onclick="ordem('${c.id}','${p.id}',null)">👔 Técnico decide</button>`:''}</div>
+ <p class="sm mut" style="margin:4px 0 0">O número é quanto a média dos titulares muda. Garoto que joga evolui quase o dobro, e entrando do banco também conta.</p></div>`}
 /* ============ CONTRATOS ============ */
 const contratoDe=p=>{if(p.contrato==null)p.contrato=s.ano+ri(1,4);return p.contrato};
 const fimContrato=p=>contratoDe(p)<=s.ano;
@@ -2130,12 +2134,12 @@ function formIA(c){if(!c.elenco||!c.elenco.length)return '4-4-2';if(c.formIA&&c.
  const l=Object.keys(FORM).map(f=>[f,xi(c,f)]).sort((a,b)=>b[1]-a[1]),boas=l.filter(x=>x[1]>=l[0][1]-.6),f=boas[hashFn(c.nome+s.ano)%boas.length][0];c.formIA={ano:s.ano,f};return f}
 const formDe=c=>{if(!(c.cota>=51))return formIA(c);if(c.formDono&&FORM[c.formDono])return c.formDono;if(!c.tec)return '4-4-2';if(!c.tec.form&&c.elenco){c.tec.form=Object.keys(FORM).sort((a,b)=>xi(c,b)-xi(c,a))[0]}return formTec(c.tec)};
 function titulares(c,fx,semEsc){const el=elenco(c),us=new Set(),imp=new Set(),lado=new Set(),dono=c.cota>=51,T=s&&s.temp&&s.temp.ano===s.ano?s.temp:null;
- const disp=p=>!convocado(p),livre=p=>disp(p)&&!(dono&&p.ordem==='banco'),pri=p=>dono&&p.ordem==='joga'?1:0;
+ const disp=p=>!convocado(p),livre=p=>disp(p)&&!(dono&&(p.ordem==='banco'||p.ordem==='reserva')),pri=p=>dono&&p.ordem==='joga'?1:0;
  const F=fx||formDe(c),sl=VAGAS(F),pa=PAPEIS(F),vag=new Array(sl.length);
  if(dono&&!semEsc&&c.escal&&c.escal.f===F){const fal=[];sl.forEach((pos,k)=>{const p=el.find(x=>x.id===c.escal.ids[k]);if(p&&disp(p)&&!us.has(p)){us.add(p);vag[k]=p;if(p.pos!==pos)imp.add(p);else if(ladoErr(p,pa[k]))lado.add(p)}else fal.push(k)});
   /* ordem do dono vale também com escalação manual: quem é 'quero jogando' entra no lugar do pior da posição; quem é 'banco' sai */
   el.filter(p=>p.ordem==='joga'&&disp(p)&&!us.has(p)).forEach(p=>{const ks=sl.map((x,k)=>x===p.pos&&vag[k]&&vag[k].ordem!=='joga'?k:-1).filter(k=>k>=0);if(!ks.length)return;const k=ks.sort((x,y)=>(vag[x].over-(fnDe(p)===pa[x]?0:3))-(vag[y].over-(fnDe(p)===pa[y]?0:3)))[0];us.delete(vag[k]);imp.delete(vag[k]);lado.delete(vag[k]);vag[k]=p;us.add(p);if(ladoErr(p,pa[k]))lado.add(p)});
-  sl.forEach((pos,k)=>{const q=vag[k];if(q&&q.ordem==='banco'){us.delete(q);imp.delete(q);lado.delete(q);vag[k]=null;fal.push(k)}});
+  sl.forEach((pos,k)=>{const q=vag[k];if(q&&(q.ordem==='banco'||q.ordem==='reserva')){us.delete(q);imp.delete(q);lado.delete(q);vag[k]=null;fal.push(k)}});
   fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&livre(p)&&p.pos===pos).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(r.pos!==pos)imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
  /* primeiro as vagas de quem tem função certa, depois o resto; com prioridade pra ordem do dono */
  /* na escolha, lado trocado pesa mais (6) pra preferir lateral/ponta do lado certo; no rendimento continua −2 */
@@ -2278,9 +2282,9 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  negJ.sug=p.pedido;negJ.buy=b.id;negJ.modo=modo;renderProposta();const sb=document.getElementById('pBuy'),sp=document.getElementById('pPag');if(sb){sb.value=negJ.buy;sb.onchange()}if(sp)sp.value=negJ.modo}
 function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob=[];c.baseJ.forEach(p=>{const g=p.pot-p.over,d=g>0?clamp(Math.round(g*.3*(1+.1*(c.ct||0)+.15*(c.cfb||0))+rnd(-1,1.5)),0,g):0;p.idade++;p.over=clamp(p.over+d,38,95);p.dOver=d});
   c.baseJ=c.baseJ.filter(p=>{if(p.idade>=20){sob.push(p);elenco(c).push(p);return false}return true});if(sob.length){cortar(c);if(c.cota>0)addLog(`⬆️ ${c.nome}: ${sob.map(p=>p.nome).join(', ')} ${sob.length>1?'completaram':'completou'} 20 anos e ${sob.length>1?'subiram':'subiu'} pro profissional.`)}}
- if(!c.elenco)return;const meu=c.cota>=51,tit=titulares(c).set,ant={};
+ if(!c.elenco)return;const meu=c.cota>=51,tit=titulares(c).set,ant={},jjo=p=>p.st&&p.st.ano===s.ano?p.st.j:0,mxJ=Math.max(1,...c.elenco.map(jjo));
  c.elenco.forEach(p=>{ant[p.id]=[p.over,vj(p)];const q=potDe(p),i=p.idade;let d;
-  if(i<=26&&p.over<q){const ev=p.evoEmp,taxa=(i<=20?.35:i<=23?.3:.25)*(ev?(ev.tit>=.6?1.4:ev.tit>=.3?1:.6):tit.has(p)?1.25:.65)*(1+.2*(ev?ev.ct:(c.ct||0)));d=clamp(Math.round((q-p.over)*taxa+rnd(-1,1.5)),0,q-p.over)}
+  if(i<=26&&p.over<q){const ev=p.evoEmp,taxa=(i<=20?.35:i<=23?.3:.25)*(ev?(ev.tit>=.6?1.4:ev.tit>=.3?1:.6):tit.has(p)?1.25:jjo(p)/mxJ>=.5?1.0:jjo(p)/mxJ>=.25?.8:.65)*(1+.2*(ev?ev.ct:(c.ct||0)));d=clamp(Math.round((q-p.over)*taxa+rnd(-1,1.5)),0,q-p.over)}
   else d=i<=29?ri(-1,1):i<=32?-ri(0,2):-ri(1,3);
   if(p.estouro){d+=1;p.estouro=false}delete p.evoEmp;
   p.idade++;p.over=clamp(Math.round(p.over+d),40,97);if(p.over>p.pot)p.pot=p.over;p.dOver=p.over-ant[p.id][0]});
@@ -2861,7 +2865,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=45,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=46,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
