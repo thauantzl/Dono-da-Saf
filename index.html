@@ -464,6 +464,15 @@ body{background:#050506!important}
 .vpainel .vpNm em{font-style:normal;color:#f5a524}
 .vpainel select.vpS{flex:none;width:46%;-webkit-appearance:none;appearance:none;color-scheme:dark;background:#0b0f15 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a96a8' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 10px center;color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:9px 28px 9px 10px;font-size:13px}
 .vpainel .vpLin.troca select.vpS{border-color:var(--ac);color:var(--ac)}
+
+.vpainel .vpGram{position:relative;border-radius:14px;overflow:hidden;padding:8px 2px 6px;background:repeating-linear-gradient(180deg,#1f7a3c 0 30px,#1b6e36 30px 60px)}
+.vpainel .vpLinha{position:relative;display:flex;justify-content:space-around;margin:7px 0}
+.vpainel .vpDot{cursor:pointer;display:flex;flex-direction:column;align-items:center;width:60px;transition:transform .15s}
+.vpainel .vpDot.sel{transform:scale(1.12)}
+.vpainel .vpBola{width:34px;height:34px;border-radius:50%;border:2px solid;display:grid;place-items:center;font:800 13px/1 var(--head);color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+.vpainel .vpDot.sel .vpBola{box-shadow:0 0 0 3px rgba(255,255,255,.5),0 3px 8px rgba(0,0,0,.5)}
+.vpainel .vpNome{margin-top:2px;font-size:10.5px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis}
+.vpainel .vpRot{font-size:9px;font-weight:800;color:#fff;opacity:.85;background:rgba(0,0,0,.35);border-radius:4px;padding:0 4px;margin-top:1px}
 </style>
 
 <script>if(/vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var _va=document.createElement('script');_va.defer=true;_va.src='/_vercel/insights/script.js';document.head.appendChild(_va)}</script>
@@ -1772,7 +1781,7 @@ function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#s
 const vivoIntOn=()=>{try{return localStorage.getItem('donoSAF_int')!=='0'}catch(e){return true}};
 function jogoInterativo(f,gols,linhaFn,meu){const M=f.j.meta;if(!M)return null;const h=cl(M.hid),a=cl(M.aid);if(!h||!a)return null;const u=h.cota>=51?0:a.cota>=51?1:-1;if(u<0||!h.elenco||!a.elenco)return null;
  const C=u?a:h,O=u?h:a,el=C.elenco,acha=n=>el.find(p=>p.nome===n);let on=(u?f.j.ta:f.j.th||[]).map(([n])=>acha(n)).filter(Boolean);if(on.length<11)return null;
- const ini=on.slice(),papIni=PAPEIS(formDe(C)),st={trocas:0,paradas:0,saiu:new Set(),form:formDe(C),est:estiloDe(C),vistos:[],gl:M.gl.slice(),entrou:[],caiu:[],alt:false,m0:null};
+ const ini=on.slice();let papIni=PAPEIS(formDe(C));const st={trocas:0,paradas:0,saiu:new Set(),form:formDe(C),est:estiloDe(C),vistos:[],gl:M.gl.slice(),entrou:[],caiu:[],alt:false,m0:null};
  const pref=`🔄 ${C.nome}: sai `;
  const I={u,C,st,
   lance(e){st.vistos.push(`${e.m}' ${e.t}`);if(e.t.startsWith(`🟥 Cartão vermelho pro ${C.nome} (`)){const nm=(e.t.match(/\(([^)]+)\)$/)||[])[1],i=on.findIndex(p=>p.nome===nm);if(i>=0){on.splice(i,1);st.saiu.add(nm)}}if(e.t.startsWith(pref)){const[x,y]=e.t.slice(pref.length).split(', entra ');const i=on.findIndex(p=>p.nome===x),q=acha(y);if(i>=0&&q){on[i]=q;st.trocas++;st.saiu.add(x)}}},
@@ -1786,21 +1795,33 @@ function jogoInterativo(f,gols,linhaFn,meu){const M=f.j.meta;if(!M)return null;c
    <select class="vpF" hidden>${Object.keys(FORM).map(x=>`<option ${x===st.form?'selected':''}>${x}</option>`).join('')}</select><select class="vpE" hidden>${Object.entries(ESTILOS).map(([k,e])=>`<option value="${k}" ${k===st.est?'selected':''}>${e.ic} ${e.nome}</option>`).join('')}</select>
    <div class="vpLbl">📋 Esquema</div><div class="vpChips" data-alvo="vpF">${Object.keys(FORM).map(x=>`<button type="button" class="vpChip ${x===st.form?'on':''}" data-v="${x}">${x}</button>`).join('')}</div>
    <div class="vpLbl">🎯 Estilo</div><div class="vpChips" data-alvo="vpE">${Object.entries(ESTILOS).map(([k,e])=>`<button type="button" class="vpChip ${k===st.est?'on':''}" data-v="${k}">${e.ic} ${e.nome}</button>`).join('')}</div><p class="sm vpVs" style="margin:-2px 0 8px"></p>${cansaco(C,M.rod)>=2?'<p class="sm" style="margin:-4px 0 8px">😮‍💨 Seu time jogou há pouco e cansa mais no 2º tempo. Trocas ajudam.</p>':''}
-   ${podeSub?`<p class="sm" style="margin:0 0 4px"><b>🔄 Substituições</b> <span class="mut">(até ${resta} agora)</span></p>${on.map((p,i)=>{const pa=papIni[i]||posTxt(p),nat=posTxt(p),fora=pa!==nat;return `<div class="vpLin"><b class="vpPos">${pa}</b><span class="vpNm">${esc(p.nome)}<small>${p.over}${fora?` · <em>era ${nat}</em>`:''}</small></span><select class="vpS" data-i="${i}"><option value="">— mantém —</option>${opB}</select></div>`}).join('')}`:`<p class="sm mut">${resta<=0?'Você já fez as 5 trocas.':'Já usou as 3 paradas pra substituir (ainda dá no intervalo).'}</p>`}
+   <div class="vpCampo"></div>${podeSub?'':`<p class="sm mut">${resta<=0?'Você já fez as 5 trocas.':'Já usou as 3 paradas pra substituir (ainda dá no intervalo).'}</p>`}
    <div class="btns" style="margin-top:8px"><button type="button" class="btn vpOk" style="flex:1">${intv?'▶️ Começar 2º tempo':'▶️ Voltar pro jogo'}</button></div>`;
   const mesa=f.el.querySelector('.mesa');mesa.parentNode.insertBefore(box,mesa);mesa.style.display='none';box.scrollIntoView({behavior:'smooth',block:'start'});
   box.querySelectorAll('.vpChips').forEach(g=>g.onclick=ev=>{const b=ev.target.closest('.vpChip');if(!b)return;g.querySelectorAll('.vpChip').forEach(x=>x.classList.toggle('on',x===b));const sl=box.querySelector('.'+g.dataset.alvo);sl.value=b.dataset.v;sl.onchange&&sl.onchange()});
-  box.querySelectorAll('.vpS').forEach(x=>x.onchange=()=>x.closest('.vpLin').classList.toggle('troca',!!x.value));
+  let ordem=VAGAS(st.form).map((x,i)=>i<on.length?i:-1),fAtual=st.form,sel=-1;const trocaSel={};
+  const desenha=()=>{const F=fAtual,pa=PAPEIS(F),[k1,k2]=CORES[C.nome]||corNome(C.nome),sob=p=>{const w=p.nome.split(' ').filter(Boolean);return w.length>1?w[0][0]+'. '+w[w.length-1]:p.nome},L='rgba(255,255,255,.28)';
+   const quem=k=>{const i=ordem[k],q=i>=0&&trocaSel[i]&&el.find(p=>p.id===trocaSel[i]);return{i,p:q||on[i],novo:!!q}};
+   const dot=({k,rot})=>{const{i,p,novo}=quem(k);if(!p)return `<div class="vpDot" data-k="${k}"><div class="vpBola" style="background:rgba(0,0,0,.3);border-color:rgba(255,255,255,.3)">—</div><div class="vpNome">vazio</div><div class="vpRot">${pa[k]}</div></div>`;const gk=VAGAS(F)[k]==='GOL',fp=p.pos!==VAGAS(F)[k],lt=!fp&&posTxt(p)!==pa[k]&&!gk;
+    return `<div class="vpDot ${sel===k?'sel':''}" data-k="${k}"><div class="vpBola" style="background:${gk?'#f1a51c':k1};border-color:${sel===k?'#fff':fp?'#ff5a5a':lt?'#ffb347':novo?'var(--ac)':gk?'#7a4a00':k2}">${p.over}</div><div class="vpNome">${novo?'🔄':fp?'⚠️':lt?'↔️':''}${esc(sob(p))}</div><div class="vpRot">${pa[k]}</div></div>`};
+   const linhas=linhasF(F);
+   const camp=`<div class="vpLbl">🏟️ Em campo · ${F}</div><div class="vpGram" style="border:2px solid rgba(255,255,255,.25)"><div style="position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border:2px solid ${L};border-radius:50%"></div><div style="position:absolute;left:0;right:0;top:50%;border-top:2px solid ${L}"></div><div style="position:absolute;left:25%;right:25%;bottom:0;height:40px;border:2px solid ${L};border-bottom:0"></div><div style="position:absolute;left:25%;right:25%;top:0;height:40px;border:2px solid ${L};border-top:0"></div>${linhas.map(l=>`<div class="vpLinha">${l.map(dot).join('')}</div>`).join('')}</div><p class="sm mut" style="margin:4px 0 8px">${sel>=0?'Agora toque em outro jogador pra trocar os dois de lugar.':'Toque em dois jogadores pra trocar eles de lugar. ⚠️ fora de posição · ↔️ lado/função trocada'}</p>`;
+   const lista=podeSub?`<div class="vpLbl">🔄 Substituições <span style="text-transform:none;font-weight:400">(até ${resta} agora)</span></div>${linhas.slice().reverse().flat().filter(({k})=>on[ordem[k]]).map(({k})=>{const i=ordem[k],p=on[i],nat=posTxt(p),fora=pa[k]!==nat;return `<div class="vpLin ${trocaSel[i]?'troca':''}"><b class="vpPos">${pa[k]}</b><span class="vpNm">${esc(p.nome)}<small>${p.over}${fora?` · <em>era ${nat}</em>`:''}</small></span><select class="vpS" data-i="${i}"><option value="">— mantém —</option>${opB.replace(`value="${trocaSel[i]}"`,`value="${trocaSel[i]}" selected`)}</select></div>`}).join('')}`:'';
+   const cx=box.querySelector('.vpCampo');cx.innerHTML=camp+lista;
+   cx.querySelectorAll('.vpDot').forEach(d=>d.onclick=()=>{const k=+d.dataset.k;if(sel<0){sel=k}else{if(sel!==k){const t=ordem[sel];ordem[sel]=ordem[k];ordem[k]=t}sel=-1}desenha()});
+   cx.querySelectorAll('.vpS').forEach(x=>x.onchange=()=>{const i=+x.dataset.i;if(x.value)trocaSel[i]=x.value;else delete trocaSel[i];desenha()})};
+  desenha();
+  box.querySelector('.vpF').onchange=()=>{const nf=box.querySelector('.vpF').value;if(nf===fAtual)return;const lst=ordem.map(i=>on[i]),pAnt=PAPEIS(fAtual),e=encaixa(lst,pAnt,nf);ordem=e.map(j=>ordem[j]);fAtual=nf;sel=-1;desenha()};
   {const vs=()=>{const e=box.querySelector('.vpE').value,eo=estiloDe(O);box.querySelector('.vpVs').innerHTML=`⚔️ ${ESTILOS[e].ic} ${ESTILOS[e].nome} contra o ${ESTILOS[eo]?ESTILOS[eo].nome.toLowerCase():'equilibrado'} do ${esc(O.nome)}: ${vsTxt(e,eo)}.`};vs();box.querySelector('.vpE').onchange=vs}
   box.querySelector('.vpOk').onclick=()=>{const nf=box.querySelector('.vpF').value,ne=box.querySelector('.vpE').value,trs=[];const usados=new Set();
    box.querySelectorAll('.vpS').forEach(s2=>{if(!s2.value||usados.has(s2.value))return;usados.add(s2.value);const q=el.find(p=>p.id===s2.value);if(q)trs.push([+s2.dataset.i,q])});
    if(trs.length>resta)return toast(`Só dá pra fazer mais ${resta} troca${resta>1?'s':''}.`);
-   const mudou=nf!==st.form||ne!==st.est||trs.length>0;
+   const mexeu=ordem.some((x,k)=>x!==k&&!(x<0&&k>=on.length)),mudou=nf!==st.form||ne!==st.est||trs.length>0||mexeu;
    trs.forEach(([i,q])=>{const x=on[i];st.saiu.add(x.nome);on[i]=q;st.trocas++;st.entrou.push(q);const tx=`${m}' 🔄 ${C.nome}: sai ${x.nome}, entra ${q.nome}`;st.vistos.push(tx);linhaFn({m,t:`🔄 ${C.nome}: sai ${x.nome}, entra ${q.nome}`},u);try{mesaAtual&&mesaAtual.troca(u,x.nome,q.nome)}catch(e){}});
-   if(trs.length&&!intv)st.paradas++;st.form=nf;if(ne!==st.est)try{mesaAtual&&mesaAtual.estilo&&mesaAtual.estilo(u,ne)}catch(e){}st.est=ne;{const vs=f.el.querySelectorAll('.vest')[u];if(vs&&ESTILOS[ne])vs.textContent=ESTILOS[ne].nome}
+   if(trs.length&&!intv)st.paradas++;if(mexeu){const nv=ordem.filter(i=>i>=0).map(i=>on[i]);on.splice(0,on.length,...nv)}st.form=nf;papIni=PAPEIS(nf);if(ne!==st.est)try{mesaAtual&&mesaAtual.estilo&&mesaAtual.estilo(u,ne)}catch(e){}st.est=ne;{const vs=f.el.querySelectorAll('.vest')[u];if(vs&&ESTILOS[ne])vs.textContent=ESTILOS[ne].nome}
    if(mudou){st.alt=true;if(st.m0==null)st.m0=m;resim(m)}
    box.remove();mesa.style.display='';done()}}
- function resim(m){const avg=l=>l.reduce((x,p)=>x+p.over,0)/Math.max(1,l.length);const Cc=Object.assign({},C,{f:clamp(C.f+avg(on)-avg(ini),40,99),estilo:st.est,formDono:st.form});
+ function resim(m){const efe=(l,F)=>{const v=VAGAS(F),pa=PAPEIS(F);return l.reduce((x,p,k)=>x+p.over-(!v[k]?0:p.pos!==v[k]?5:v[k]!=='GOL'&&posTxt(p)!==pa[k]?2:0),0)/Math.max(1,l.length)};const Cc=Object.assign({},C,{f:clamp(C.f+efe(on,st.form)-efe(ini,formDe(C)),40,99),estilo:st.est,formDono:st.form});
   const H=u?O:Cc,A=u?Cc:O,g0=[gols[0],gols[1]],red0=[0,1].map(l=>st.vistos.some(v=>v.includes('🟥')&&ladoLance(v.replace(/^\d+' /,''),f.j)===l)),
    sg=simJogo(H,A,M.base[0],M.base[1],{de:m,rod:M.rod,g0,red0,tit:[u?null:on,u?on:null],fresco:[u?0:st.trocas,u?st.trocas:0]}),n=[sg[0]-g0[0],sg[1]-g0[1]];
   const ev=[],novos=[],mm=()=>ri(Math.min(90,m+1),90),oPre=`🔄 ${O.nome}: sai `,oSub=f.j.ev.map(lerLance).filter(e=>e.t.startsWith(oPre)).map(e=>{const[x,y]=e.t.slice(oPre.length).split(', entra ');return[e.m,x,y]});
@@ -2188,11 +2209,22 @@ function quadroFora(c){const l=meusFora(c);if(!l.length)return '';
 /* quadro do elenco: títulos, time titular no campo e banco */
 function quadroTitulosClube(c){const tit=(s.titulos||[]).filter(x=>x.clube===c.nome);if(!tit.length)return '';const g={};tit.forEach(x=>(g[x.nome]=g[x.nome]||[]).push(x.ano));
  return `<div class="card"><h3 style="margin:0 0 8px">🏆 Títulos com você</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([n,a])=>`<div style="flex:1;min-width:90px;text-align:center;padding:8px 4px;border-radius:12px;background:rgba(var(--acRGB),.08);border:1px solid rgba(var(--acRGB),.25)"><div style="font-size:22px">🏆</div><b style="font-family:var(--head);font-size:18px;color:var(--ac)">${a.length}x</b><div class="sm" style="line-height:1.2">${esc(n)}</div><div class="sm mut" style="font-size:10px">${a.join(', ')}</div></div>`).join('')}</div></div>`}
+const LAYF={'4-4-2':[['LAT:LE','ZAG','ZAG','LAT:LD'],['MEI:ME','VOL','VOL','MEI:MD'],['ATA:CA','ATA:CA']],'4-3-3':[['LAT:LE','ZAG','ZAG','LAT:LD'],['MEI','VOL','MEI'],['ATA:PE','ATA:CA','ATA:PD']],'4-2-3-1':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL','VOL'],['MEI:PE','MEI:MEI','MEI:PD'],['ATA:CA']],'3-5-2':[['ZAG','ZAG','ZAG'],['LAT:ALA','VOL','MEI','VOL','LAT:ALA'],['ATA:CA','ATA:CA']],'4-1-4-1':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL'],['MEI:PE','MEI','MEI','MEI:PD'],['ATA:CA']],'4-1-2-1-2':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL'],['MEI:ME','MEI:MD'],['MEI'],['ATA:CA','ATA:CA']],'3-4-3':[['ZAG','ZAG','ZAG'],['LAT:ALA','VOL','VOL','LAT:ALA'],['ATA:PE','ATA:CA','ATA:PD']],'3-4-2-1':[['ZAG','ZAG','ZAG'],['LAT:ALA','VOL','VOL','LAT:ALA'],['MEI','MEI'],['ATA:CA']],'5-3-2':[['LAT:LE','ZAG','ZAG','ZAG','LAT:LD'],['VOL','MEI','VOL'],['ATA:CA','ATA:CA']],'5-4-1':[['LAT:LE','ZAG','ZAG','ZAG','LAT:LD'],['MEI:ME','VOL','VOL','MEI:MD'],['ATA:CA']],'4-2-4':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL','VOL'],['ATA:PE','ATA:CA','ATA:CA','ATA:PD']]};
+
+/* linhas do campinho pra um esquema: devolve [[{k,rot}...]...] do ataque pra defesa, goleiro por último */
+function linhasF(F){const sl=VAGAS(F),pa=PAPEIS(F),usd=new Set();const lin=(LAYF[F]||LAYF['4-4-2']).map(l=>l.map(x=>{const[pos,rot]=x.split(':');let k=sl.findIndex((y,i)=>y===pos&&!usd.has(i)&&(!rot||!['LE','LD','PE','PD'].includes(rot)||pa[i]===rot||pos==='MEI'));if(k<0)return null;usd.add(k);return{k,rot:rot||pos}}).filter(Boolean));
+ const sobra=sl.map((y,i)=>i).filter(i=>sl[i]!=='GOL'&&!usd.has(i)).map(k=>({k,rot:pa[k]}));if(sobra.length)lin[lin.length-1].push(...sobra);
+ return lin.reverse().concat([sl.map((y,i)=>i).filter(i=>sl[i]==='GOL').map(k=>({k,rot:'GOL'}))]).filter(l=>l.length)}
+/* encaixa os 11 em campo nas vagas de outro esquema (cada um o mais perto da posição dele) */
+function encaixa(lista,papAnt,F){const sl=VAGAS(F),pa=PAPEIS(F),livre=lista.map((p,i)=>i),out=new Array(sl.length).fill(-1);
+ const nota=(i,k)=>{const p=lista[i],nat=posTxt(p);return (p.pos===sl[k]?4:0)+(nat===pa[k]?3:0)+(papAnt[i]===pa[k]?2:0)+(papAnt[i]&&papAnt[i][0]===pa[k][0]?.5:0)};
+ const pares=[];sl.forEach((y,k)=>livre.forEach(i=>pares.push([nota(i,k),i,k])));pares.sort((x,y)=>y[0]-x[0]);const ui=new Set();
+ pares.forEach(([n,i,k])=>{if(out[k]<0&&!ui.has(i)){out[k]=i;ui.add(i)}});return out}
 function quadroCampo(c){const dono=c.cota>=51,f=formDe(c),[k1,k2]=CORES[c.nome]||corNome(c.nome),t=titulares(c),xiL=[...t.set],sl=VAGAS(f);
  const pa=PAPEIS(f);let vag=sl.map((pos,k)=>({pos,k,p:t.vag[k],papel:pa[k]}));
  vag=vag.filter(v=>v.p);const by=pos=>vag.filter(v=>v.pos===pos),usd=new Set();
  /* desenho de cada esquema, da defesa pro ataque, da esquerda pra direita */
- const LAY={'4-4-2':[['LAT:LE','ZAG','ZAG','LAT:LD'],['MEI:ME','VOL','VOL','MEI:MD'],['ATA:CA','ATA:CA']],'4-3-3':[['LAT:LE','ZAG','ZAG','LAT:LD'],['MEI','VOL','MEI'],['ATA:PE','ATA:CA','ATA:PD']],'4-2-3-1':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL','VOL'],['MEI:PE','MEI:MEI','MEI:PD'],['ATA:CA']],'3-5-2':[['ZAG','ZAG','ZAG'],['LAT:ALA','VOL','MEI','VOL','LAT:ALA'],['ATA:CA','ATA:CA']],'4-1-4-1':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL'],['MEI:PE','MEI','MEI','MEI:PD'],['ATA:CA']],'4-1-2-1-2':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL'],['MEI:ME','MEI:MD'],['MEI'],['ATA:CA','ATA:CA']],'3-4-3':[['ZAG','ZAG','ZAG'],['LAT:ALA','VOL','VOL','LAT:ALA'],['ATA:PE','ATA:CA','ATA:PD']],'3-4-2-1':[['ZAG','ZAG','ZAG'],['LAT:ALA','VOL','VOL','LAT:ALA'],['MEI','MEI'],['ATA:CA']],'5-3-2':[['LAT:LE','ZAG','ZAG','ZAG','LAT:LD'],['VOL','MEI','VOL'],['ATA:CA','ATA:CA']],'5-4-1':[['LAT:LE','ZAG','ZAG','ZAG','LAT:LD'],['MEI:ME','VOL','VOL','MEI:MD'],['ATA:CA']],'4-2-4':[['LAT:LE','ZAG','ZAG','LAT:LD'],['VOL','VOL'],['ATA:PE','ATA:CA','ATA:CA','ATA:PD']]};
+ const LAY=LAYF;
  const lin=(LAY[f]||LAY['4-4-2']).map(l=>l.map(x=>{const [pos,rot]=x.split(':'),v=vag.find(y=>y.pos===pos&&!usd.has(y)&&(!rot||!['LE','LD','PE','PD'].includes(rot)||y.papel===rot||pos==='MEI'));if(v){usd.add(v);v.rot=rot||pos}return v}).filter(Boolean));
  const sobra=vag.filter(v=>v.pos!=='GOL'&&!usd.has(v));if(sobra.length)lin[lin.length-1].push(...sobra);
  const linhas=lin.reverse().concat([by('GOL')]).filter(l=>l.length);
@@ -3585,7 +3617,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=121,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=122,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
