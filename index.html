@@ -2896,7 +2896,7 @@ function postVenda(c,p,v,dest){if(!c||!c.id||!p||!p.nome)return;const el=c.elenc
  const cm=(n,qq)=>{const us=new Set(),l=CMT_VENDA[qq||q].slice().sort(()=>R()-.5),out=[];for(const t of l.slice(0,n)){let u,g=0;do u=userFake(c);while(us.has(u)&&g++<9);us.add(u);out.push([u,t])}
   if(q==='dor'||q==='raiva'){const o=CMT_VENDA.negocio[ri(0,CMT_VENDA.negocio.length-1)];out.push([userFake(c),o])}return out};
  postar('clube','c:'+c.id,pick([`💙 Obrigado, ${p.nome}! Desejamos sucesso na nova casa. 🙏`,`📝 OFICIAL: ${p.nome} foi negociado com o ${dest}. Obrigado por tudo!`,`Valeu, ${p.nome}! Sua história no ${c.nome} fica guardada. 🤝`,`${p.nome} se despede do ${c.nome}. Boa sorte no ${dest}! 👋`]),null,{ref:c,peso:top?1.7:1.2,cm:cm(3)});
- postar('merc',pick(['MF','EA','PN']),pick([`💸 VENDIDO: ${p.nome} (over ${p.over}) deixa o ${c.nome} rumo ao ${dest} por ${fmt(v)}.`,`🚨 ${c.nome} fecha a venda de ${p.nome} pro ${dest}: ${fmt(v)}.`,`✈️ ${p.nome} é do ${dest}! ${c.nome} recebe ${fmt(v)} na negociação.`]),null,{ref:c,peso:1.3,cm:cm(2)});
+ postar('merc',pick(['MF','EA','PN']),pick([`💸 VENDIDO: ${p.nome} deixa o ${c.nome} rumo ao ${dest} por ${fmt(v)}.`,`🚨 ${c.nome} fecha a venda de ${p.nome} pro ${dest}: ${fmt(v)}.`,`✈️ ${p.nome} é do ${dest}! ${c.nome} recebe ${fmt(v)} na negociação.`]),null,{ref:c,peso:1.3,cm:cm(2)});
  if(top||jov||caro||barato){postar('imp',pick(['EA','PN','BN']),q==='raiva'?`🤨 Venda de ${p.nome} por ${fmt(v)} revolta a torcida do ${c.nome}: o jogador valia em torno de ${fmt(vv)}.`:q==='joia'?`🌱 ${c.nome} vende cedo uma das promessas da base: ${p.nome}, ${p.idade} anos, sai por ${fmt(v)}.`:q==='negocio'?`📈 Bom negócio: ${c.nome} vende ${p.nome} por ${fmt(v)}, acima do valor de mercado (${fmt(vv)}).`:`📉 ${c.nome} perde uma peça importante: ${p.nome} era um dos melhores do elenco.`,null,{ref:c,peso:1.2,cm:cm(2)})}
  try{if(q==='raiva')mudaHumor(c,-3,'venda barata de um titular');else if(q==='dor'&&top)mudaHumor(c,-1,'saída de um titular')}catch(e){}}
 function postContrat(b,nome,pos,over,de,valor,tipo){try{if(!b||!b.id)return;const f=b.f||70,q=over>=f+2?'boa':over>=f-3?'ok':'ruim',pn=POS[pos]||pos;
@@ -2904,8 +2904,8 @@ function postContrat(b,nome,pos,over,de,valor,tipo){try{if(!b||!b.id)return;cons
  const emp=tipo==='emp',val=valor?` por ${fmt(valor)}`:'',dd=de?` do ${de}`:'';
  postar('clube','c:'+b.id,emp?pick([`🔁 Chegou por empréstimo! ${nome} vem${dd} até o fim da temporada. Bem-vindo! 🤝`,`📝 OFICIAL: ${nome} é reforço do ${b.nome} por empréstimo.`]):pick([`📝 OFICIAL: ${nome} é do ${b.nome}! Seja bem-vindo! ✍️`,`Chegou! ${nome} assina com o ${b.nome}. 🤝`,`É NOSSO! ${nome} é o novo reforço do ${b.nome}! 🔥`,`Bem-vindo, ${nome}! ${pn} chega pra somar. 💪`]),null,{ref:b,peso:q==='boa'?1.6:1.2,cm:cm(3)});
  const port=pick(['MF','EA','PN']);
- postar('merc',port,emp?`🔁 ${b.nome} acerta o empréstimo de ${nome} (${pn}, over ${over})${dd}.`:`🚨 FECHADO: ${nome} (${pn}, over ${over}) é o novo reforço do ${b.nome}${dd?`. Ele chega${dd}${val}`:val}.`,null,{ref:b,peso:1.3,cm:cm(2)});
- if(!emp&&R()<.6){const p2=pick(['EA','PN','BN'].filter(x=>x!==port));postar('imp',p2,q==='boa'?pick([`📈 ${b.nome} ganha um titular: ${nome} chega com over ${over}, acima da média do time (${f.toFixed(1)}).`,`💰 ${s.nome} não economiza: ${nome} é a contratação mais badalada do ${b.nome} na janela.`]):q==='ok'?`📋 ${nome} chega pra brigar por posição no ${b.nome}. Over ${over}, perto da média do elenco (${f.toFixed(1)}).`:`🤔 Contratação de ${nome} divide a torcida do ${b.nome}: over ${over}, abaixo da média do time (${f.toFixed(1)}).`,null,{ref:b,peso:1.1,cm:cm(2)})}
+ postar('merc',port,emp?`🔁 ${b.nome} acerta o empréstimo do ${pn.toLowerCase()} ${nome}${dd}.`:`🚨 FECHADO: ${nome} (${pn}) é o novo reforço do ${b.nome}${dd?`. Ele chega${dd}${val}`:val}.`,null,{ref:b,peso:1.3,cm:cm(2)});
+ if(!emp&&R()<.6){const p2=pick(['EA','PN','BN'].filter(x=>x!==port));postar('imp',p2,q==='boa'?pick([`📈 ${b.nome} ganha um titular: ${nome} chega pra ser um dos melhores do elenco.`,`💰 ${s.nome} não economiza: ${nome} é a contratação mais badalada do ${b.nome} na janela.`]):q==='ok'?`📋 ${nome} chega pra brigar por posição no ${b.nome}, no nível do elenco atual.`:`🤔 Contratação de ${nome} divide a torcida do ${b.nome}: muitos acham que ele não chega pra ser titular.`,null,{ref:b,peso:1.1,cm:cm(2)})}
 }catch(e){console.error(e)}}
 function placarDe(txt){const t=txt.replace(/^.*·\s*/,'').replace(/\s*\(.*\)\s*$/,''),m=t.match(/^(.+?) (\d+) x (\d+) (.+)$/);return m?{h:m[1],gh:+m[2],ga:+m[3],a:m[4]}:null}
 /* resultados dos seus clubes: um post por clube (o último jogo) e todos os clássicos */
@@ -3087,7 +3087,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=84,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=85,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
