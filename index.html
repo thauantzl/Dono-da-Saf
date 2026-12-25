@@ -963,7 +963,11 @@ function quadroTecnico(c,dono){const t=tecPadrao(c);
 const fxDe=c=>{if(!c.fx)c.fx={in:(c.vendasAno||0)+(c.premCopa||0)+(c.premEst||0),out:(c.comprasAno||0)+(c.obrasAno||0),liq:0};if(c.fx.in==null){c.fx.in=0;c.fx.out=0}return c.fx};
 const folhaMes=c=>Math.round((folhaDe(c,receitaBase(c))+(c.tec?c.tec.sal||0:0)+(c.tBase?c.tBase.sal||0:0))/12);
 const reservaCx=c=>folhaMes(c)*2;
-function finMes(res,mes){meus().filter(c=>c.cota>=51).forEach(c=>{try{finMesC(c,res,mes)}catch(e){console.error(e)}})}
+function finMes(res,mes){meus().filter(c=>c.cota>=51).forEach(c=>{try{finMesC(c,res,mes)}catch(e){console.error(e)}});try{atrasoIA(mes)}catch(e){}}
+/* clubes que não são seus: os endividados às vezes atrasam salário e os portais noticiam */
+function atrasoIA(mes){const l=s.clubes.filter(c=>!(c.cota>=51)&&c.liga==='BR'&&c.tb&&(c.divida||0)>receitaBase(c)*1.6);
+ l.forEach(c=>{if(c.atrIA&&c.atrIA.ano===s.ano){if(R()<.45){c.atrIA.n++;postar('imp',pick(['EA','PN','BN','MF']),pick([`💸 ${c.atrIA.n} meses de salário atrasado no ${c.nome}. Elenco cobra a diretoria.`,`🚨 Crise no ${c.nome}: salários seguem atrasados e jogadores falam em greve.`,`⚖️ Jogadores do ${c.nome} estudam ir à Justiça por salários atrasados.`]),null,{ref:c,peso:1.1})}else{c.atrIA=null;postar('imp',pick(['EA','PN','BN']),`✅ ${c.nome} quita os salários atrasados e o clima melhora no CT.`,null,{ref:c,peso:.8})}}
+  else if(R()<.03){c.atrIA={ano:s.ano,n:1};postar('imp',pick(['EA','PN','BN','MF']),pick([`💸 Bastidores: ${c.nome} atrasa salários de ${mes}. Dívida alta aperta o caixa.`,`🚨 Salários atrasados no ${c.nome}: diretoria promete pagar até o fim do mês.`,`👀 Apuração: jogadores do ${c.nome} ainda não receberam o salário de ${mes}.`]),null,{ref:c,peso:1})}})}
 
 /* luvas parceladas: o ano tem 10 fechamentos de mês na temporada, então cada um cobra 1,2 parcela (12 por ano) */
 function luvTick(c){if(!c.luvP||!c.luvP.length)return;let tot=0;c.luvP.forEach(l=>{const q=Math.min(l.f,1.2);tot+=l.m*q;l.f-=q});c.luvP=c.luvP.filter(l=>l.f>.01);if(tot)c.obrasAno=(c.obrasAno||0)+Math.round(tot)}
@@ -990,11 +994,11 @@ function atrasoTick(c,res,mes){const dev=c.salDev||0;
   try{resenhaAtraso(c,n)}catch(e){}
   if(n>=3&&c.elenco){const alvo=c.elenco.filter(p=>!p.emp&&!p.empDe&&!p.base).sort((a,b)=>b.over-a.over).slice(0,5),p=alvo.length?pick(alvo):null;
    if(p&&R()<.6){c.elenco=c.elenco.filter(x=>x!==p);addLog(`⚖️ ${p.nome} (${p.over}) entrou na Justiça por salários atrasados e saiu de graça do ${c.nome}.`);toast(`⚖️ ${p.nome} rescindiu com o ${c.nome} por salários atrasados`)}}}
- else if(c.atraso){addLog(`✅ ${c.nome} colocou os salários em dia. O elenco respira aliviado.`);c.atraso=0}
+ else if(c.atraso){addLog(`✅ ${c.nome} colocou os salários em dia. O elenco respira aliviado.`);try{postar('imp',pick(['EA','PN','BN']),`✅ ${c.nome} coloca os salários em dia e o clima melhora no CT.`,null,{ref:c,peso:1})}catch(e){}c.atraso=0}
  const alvoB=c.atraso>=2?-Math.min(3,c.atraso-1):0,d=alvoB-(c.atrB||0);if(d){c.atrB=alvoB;c.bonus=(c.bonus||0)+d;if(c.elenco)syncF(c)}}
 function resenhaAtraso(c,n){postar('imp',pick(['EA','PN','BN']),n===1?pick([`💸 Bastidores: salários de ${c.nome} atrasados. Jogadores cobram a diretoria.`,`🚨 ${c.nome} não paga o salário do mês e o clima esquenta no CT.`]):pick([`🔥 ${n} meses sem salário no ${c.nome}. Elenco fala em greve.`,`⚖️ Jogadores do ${c.nome} procuram advogados por salários atrasados (${n} meses).`]),null,{ref:c,peso:1.4})}
 function pagarAtrasados(cid){const c=cl(cid);const v=Math.round(c.salDev||0);if(!v)return;if(s.dinheiro<v)return toast('Dinheiro do grupo não dá.');s.dinheiro-=v;c.investido=(c.investido||0)+v;c.salDev=0;
- if(c.atraso){c.atraso=0;addLog(`✅ ${c.nome} colocou os salários em dia com dinheiro do grupo.`)}const d=0-(c.atrB||0);if(d){c.atrB=0;c.bonus=(c.bonus||0)+d;if(c.elenco)syncF(c)}feito(`✅ Você pagou ${fmt(v)} de salários atrasados do ${c.nome}.`)}
+ if(c.atraso){c.atraso=0;addLog(`✅ ${c.nome} colocou os salários em dia com dinheiro do grupo.`);try{postar('imp',pick(['EA','PN','BN']),`💰 Dono do ${c.nome} tira do bolso e quita os salários atrasados do elenco.`,null,{ref:c,peso:1.2})}catch(e){}}const d=0-(c.atrB||0);if(d){c.atrB=0;c.bonus=(c.bonus||0)+d;if(c.elenco)syncF(c)}feito(`✅ Você pagou ${fmt(v)} de salários atrasados do ${c.nome}.`)}
 function addVenda(c,v){v=Math.round(v||0);if(!c||!v)return;if(c.cota>=51){const f=fxDe(c);c.caixa=(c.caixa||0)+v;f.in+=v;f.liq+=v}c.vendasAno=(c.vendasAno||0)+v}
 /* clube paga: sai na hora do caixa do clube; o que faltar vira despesa do fim da temporada */
 function pagaCaixa(c,x){const u=Math.min(Math.max(0,c.caixa||0),x);c.caixa=(c.caixa||0)-u;if(x-u>0)c.obrasAno=(c.obrasAno||0)+(x-u);window._pgCx=u;return u}
@@ -3735,7 +3739,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=129,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=130,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
