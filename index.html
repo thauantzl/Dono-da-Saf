@@ -2500,7 +2500,9 @@ function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob
   if(p.estouro){d+=1;p.estouro=false}delete p.evoEmp;
   p.idade++;p.over=clamp(Math.round(p.over+d),40,97);if(p.over>p.pot)p.pot=p.over;p.dOver=p.over-ant[p.id][0]});
  if(c.cota>0){const up=c.elenco.map(p=>({p,dv:vj(p)-ant[p.id][1],dO:p.over-ant[p.id][0]})).filter(x=>x.dO>=2).sort((a,b)=>b.dv-a.dv).slice(0,3);
-  if(up.length)addLog(`📈 ${c.nome}: ${up.map(x=>`${x.p.nome} evoluiu +${x.dO} (over ${x.p.over}, agora vale ${fmt(vj(x.p))})`).join('; ')}.`)}
+  if(up.length)addLog(`📈 ${c.nome}: ${up.map(x=>`${x.p.nome} evoluiu +${x.dO} (over ${x.p.over}, agora vale ${fmt(vj(x.p))})`).join('; ')}.`)
+  const dn=c.elenco.map(p=>({p,dv:vj(p)-ant[p.id][1],dO:p.over-ant[p.id][0]})).filter(x=>x.dO<=-2).sort((a,b)=>a.dO-b.dO||a.dv-b.dv).slice(0,3);
+  if(dn.length&&c.cota>=51)addLog(`📉 ${c.nome}: ${dn.map(x=>`${x.p.nome} caiu ${String(x.dO).replace("-","−")} (over ${x.p.over}, ${x.p.idade} anos, agora vale ${fmt(vj(x.p))})`).join('; ')}.`)}
  /* aposentadoria: a partir dos 33 anos, chance cresce a cada ano. Quem se aposenta dá lugar a um jogador genérico */
  const sai=c.elenco.filter(p=>R()<(p.idade>=37?1:{33:.1,34:.25,35:.45,36:.7}[p.idade]||0)),apos=[];
  sai.forEach(p=>{const n=meu?novoJog(c,p.pos,c.f-rnd(6,11),ri(17,19)):novoJog(c,p.pos,c.f-rnd(1,5),ri(20,27));apos.push(`${p.nome} (${p.idade})`);delete p.custo;delete p.anuncio;Object.assign(p,n,{real:false,dOver:0})});
@@ -3195,7 +3197,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=90,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=91,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
