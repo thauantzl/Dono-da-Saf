@@ -1356,7 +1356,10 @@ function criarMesa(cv,j,meu,cb){
   yield*tw(.09+al/W*.32,t=>{const e=t*t*.4+t*.6;p.x=x0+ax*e;p.y=y0+ay*e;if(t>.35)palh=null});palh=null;clac(forte?1.5:1);
   const D=forte?.34:.3+d/fh*.55;yield*tw(D,t=>{const e=forte?1-Math.pow(1-t,1.6):sai(t);b.x=bx+(E.x-bx)*e;b.y=by+(E.y-by)*e;p.x=C.x+ux*r*1.1*sai(t);p.y=C.y+uy*r*1.1*sai(t);junto&&junto(t)});ativo=null}
  let posse=Math.random()<.5?0:1;const pt=[1,1];
- function*passe(){const perde=Math.random()<((posse?b.y-my:my+fh-b.y)/fh>.68?.55:.24),kd=perde?1-posse:posse;let m=null;
+ /* domínio da bola: força do time + estilo (posse de bola segura muito mais a bola) */
+ const EPOS={posse:1.5,pressao:1.12,ofens:1.05,equil:1,bolapar:.95,defens:.85,contra:.75,retranca:.7},cH=clPorNome(j.h)||{},cA=clPorNome(j.a)||{};
+ const dom=[clamp(Math.exp(((cH.f||65)-(cA.f||65))*.05),.55,1.8)*(EPOS[estiloDe(cH)]||1)*1.06,EPOS[estiloDe(cA)]||1];
+ function*passe(){const fd=clamp(2*dom[1-posse]/(dom[0]+dom[1]),.45,1.6),perde=Math.random()<((posse?b.y-my:my+fh-b.y)/fh>.68?.55:.24)*fd,kd=perde?1-posse:posse;let m=null;
   const de=pc.filter(p=>p.k===posse&&!p.gk),pa=pc.filter(p=>p.k===kd&&!p.gk);
   de.forEach(p=>{const dp=dist(p,b);if(dp>fh*.6)return;pa.forEach(q=>{if(q===p)return;const E=dentro({x:q.x+rnd2(-r,r),y:q.y+frente(kd)*(r+br+4)}),d=Math.hypot(E.x-b.x,E.y-b.y);if(d<fh*.1)return;
     const cs=((b.x-p.x)*(E.x-b.x)+(b.y-p.y)*(E.y-b.y))/((dp||1)*d);let n=(1-cs)*1.2+dp/fh*2+Math.abs(d/fh-.24)+Math.random()*.45;
@@ -1401,7 +1404,7 @@ function criarMesa(cv,j,meu,cb){
    else if(e.fim)break;else yield*lance(e)}
   yield*mostra('FIM DE JOGO','',[[245,197,66],[20,20,20]],1);cb.fim()}
  const co=partida();co.next();
- function passo(dt){if(corre){min=Math.min(alvo,min+dt*6.5);pt[posse]+=dt}const m=Math.floor(min);if(m!==ultM){ultM=m;cb.minuto(m);cb.posse&&cb.posse(pt[0]/(pt[0]+pt[1]))}
+ function passo(dt){if(corre){min=Math.min(alvo,min+dt*6.5);pt[posse]+=dt*dom[posse]}const m=Math.floor(min);if(m!==ultM){ultM=m;cb.minuto(m);cb.posse&&cb.posse(pt[0]/(pt[0]+pt[1]))}
   pc.forEach(p=>{if(p===ativo||p.fixo)return;const f=Math.min(1,dt*(p.gk?2.5:arr));p.x+=(p.hx-p.x)*f;p.y+=(p.hy-p.y)*f});
   for(let i=0;i<pc.length;i++)for(let k=i+1;k<pc.length;k++){const p=pc[i],q=pc[k];if(p.gk||q.gk)continue;const d=dist(p,q)||.1,s2=r*2+1-d;if(s2<=0)continue;const pf=p===ativo||p.fixo,qf=q===ativo||q.fixo,ux=(q.x-p.x)/d||.7,uy=(q.y-p.y)/d;
    if(!pf){p.x-=ux*s2*(qf?1:.5);p.y-=uy*s2*(qf?1:.5)}if(!qf){q.x+=ux*s2*(pf?1:.5);q.y+=uy*s2*(pf?1:.5)}}
@@ -3071,7 +3074,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=80,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=81,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
