@@ -475,7 +475,7 @@ body{background:#050506!important}
 .vpainel .vpRot{font-size:9px;font-weight:800;color:#fff;opacity:.85;background:rgba(0,0,0,.35);border-radius:4px;padding:0 4px;margin-top:1px}
 </style>
 
-<script>if(/vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var _va=document.createElement('script');_va.defer=true;_va.src='/_vercel/insights/script.js';document.head.appendChild(_va)}</script>
+<script>if(/vercel\.app$/.test(location.hostname)){window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};var _va=document.createElement('script');_va.defer=true;_va.src='/_vercel/insights/script.js';document.head.appendChild(_va)}else if(location.protocol==='file:'){/* APK: manda as visitas pro mesmo painel do site, como /app */window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};window.va('beforeSend',function(e){var p='/';try{p=new URL(e.url).pathname}catch(x){}if(/android_asset|index\.html/.test(p))p='/';e.url='https://donodasaf.vercel.app/app'+(p==='/'?'':p);return e});var _va=document.createElement('script');_va.defer=true;_va.src='https://donodasaf.vercel.app/_vercel/insights/script.js';_va.setAttribute('data-endpoint','https://donodasaf.vercel.app/_vercel/insights');document.head.appendChild(_va)}</script>
 </head>
 <body>
 <div class="wrap" id="app"></div>
@@ -3122,7 +3122,7 @@ function entrarJogo(){if(document.getElementById('ldV'))return;
  requestAnimationFrame(quadro)}
 const esc_=x=>esc(x);
 /* etapas pro Vercel Analytics (só no site da Vercel): conta como "página" sem mudar o endereço nem o histórico */
-const VA_ON=/vercel\.app$/.test(location.hostname);
+const VA_ON=/vercel\.app$/.test(location.hostname)||location.protocol==='file:';
 function vaEtapa(r){if(!VA_ON)return;try{window.va&&window.va('pageview',{route:'/'+r,path:'/'+r})}catch(e){}}
 function vaMarca(k,mudo){if(s.trk[k])return;s.trk[k]=1;if(!mudo)vaEtapa(k)}
 function vaChecar(){try{if(!VA_ON||!s)return;
@@ -3134,7 +3134,7 @@ if(VA_ON)setInterval(()=>{try{if(document.visibilityState!=='visible'||!s)return
 /* Microsoft Clarity: só no site da Vercel e só depois que o jogador aceitar os cookies (LGPD) */
 const CK_KEY='donoSAF_ck';
 function ckLer(){try{return localStorage.getItem(CK_KEY)}catch(e){return null}}
-function clarityLiga(){if(window._clOn||!VA_ON)return;window._clOn=1;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","zyrqmk36bg");try{window.clarity('consent')}catch(e){}}
+function clarityLiga(){if(window._clOn||!VA_ON)return;window._clOn=1;(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y)})(window,document,"clarity","script","zyrqmk36bg");try{window.clarity('consent');window.clarity('set','plataforma',location.protocol==='file:'?'apk':'site')}catch(e){}}
 function ckResp(ok){try{localStorage.setItem(CK_KEY,ok?'sim':'nao')}catch(e){}const b=document.getElementById('ckBar');if(b)b.remove();if(ok)clarityLiga()}
 function ckBarra(){if(!VA_ON||ckLer()||document.getElementById('ckBar'))return;document.body.insertAdjacentHTML('beforeend',`<div id="ckBar" style="position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;background:#14181d;border:1px solid #2a3038;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.6);font-size:13px;line-height:1.35;color:#d8dde3"><div>🍪 Usamos cookies pra ver como o jogo é jogado e deixar ele melhor.</div><div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="btn sec" style="flex:1;padding:9px" onclick="ckResp(false)">Agora não</button><button type="button" class="btn" style="flex:1;padding:9px" onclick="ckResp(true)">Aceitar</button></div></div>`)}
 if(VA_ON){if(ckLer()==='sim')clarityLiga();else setTimeout(ckBarra,1500)}
@@ -3729,7 +3729,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=127,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=128,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
