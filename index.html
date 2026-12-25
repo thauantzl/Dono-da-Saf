@@ -1383,14 +1383,16 @@ function criarMesa(cv,j,meu,cb){
  const dom=[clamp(Math.exp(((cH.f||65)-(cA.f||65))*.05),.55,1.8)*(EPOS[estiloDe(cH)]||1)*1.06,EPOS[estiloDe(cA)]||1];
  const EST2=[estiloDe(cH)||'equil',estiloDe(cA)||'equil'];
  /* time em bloco: cada um tem sua casa no esquema e o time todo sobe/desce/encosta junto com a bola; só 1-2 vão na bola */
- function bloco(){const bx=clamp((b.x-mx)/fw-.5,-.5,.5);
+ function bloco(dt){pc.forEach(p=>{p._hx=p.hx;p._hy=p.hy});const bx=clamp((b.x-mx)/fw-.5,-.5,.5);
   [0,1].forEach(k=>{const tem=k===posse,pr=clamp(k?(b.y-my)/fh:(my+fh-b.y)/fh,0,1),es=EST2[k];let sp=tem?.8:.7,off=tem?.02+pr*.32:pr*.28;
    if(es==='pressao'&&!tem)off+=.07;if(es==='retranca'){off-=.07;sp-=.06}if(es==='defens')off-=.035;if(es==='ofens'||(es==='contra'&&tem))off+=.04;if(es==='posse'&&tem)sp-=.04;
    const w=tem?1.15:.9,lat=tem?.14:.26,time=pc.filter(p=>p.k===k&&!p.gk);
    pc.forEach(p=>{if(p.k!==k)return;if(p.gk){p.hx=mx+fw*(.5+bx*.3);p.hy=Y(k,p.d);return}p.hx=mx+fw*clamp(.5+(p.fx-.5)*w+bx*lat,.06,.94);p.hy=Y(k,clamp(p.d*sp+off,.06,.93))});
    const perto=time.filter(p=>p!==ativo&&!p.fixo).sort((x,y)=>dist(x,b)-dist(y,b)),dy=Math.sign(Y(k,0)-b.y)||1;
    if(!tem){const n=es==='pressao'?2:1;perto.slice(0,n).forEach((p,i)=>{if(dist(p,b)>fh*.38)return;p.hx=b.x+(i?(p.x<b.x?-1:1)*r*3:0);p.hy=b.y+dy*r*(i?1.6:2.6)})}
-   else perto.slice(0,2).forEach(p=>{p.hx+=(b.x-p.hx)*.28;p.hy+=(b.y-p.hy)*.28})})}
+   else perto.slice(0,2).forEach(p=>{p.hx+=(b.x-p.hx)*.28;p.hy+=(b.y-p.hy)*.28})});
+  /* o alvo de cada um muda aos poucos (sem trancos quando a posse vira) */
+  const kk=Math.min(1,dt*2.2);pc.forEach(p=>{if(p._hx==null)return;p.hx=p._hx+(p.hx-p._hx)*kk;p.hy=p._hy+(p.hy-p._hy)*kk})}
  function*passe(){const fd=clamp(2*dom[1-posse]/(dom[0]+dom[1]),.45,1.6),perde=Math.random()<((posse?b.y-my:my+fh-b.y)/fh>.68?.55:.24)*fd,kd=perde?1-posse:posse;let m=null;
   const de=pc.filter(p=>p.k===posse&&!p.gk),pa=pc.filter(p=>p.k===kd&&!p.gk);
   de.forEach(p=>{const dp=dist(p,b);if(dp>fh*.6)return;pa.forEach(q=>{if(q===p)return;const E=dentro({x:q.x+rnd2(-r,r),y:q.y+frente(kd)*(r+br+4)}),d=Math.hypot(E.x-b.x,E.y-b.y);if(d<fh*.1)return;
@@ -1438,8 +1440,8 @@ function criarMesa(cv,j,meu,cb){
   yield*mostra('FIM DE JOGO','',[[245,197,66],[20,20,20]],1);cb.fim()}
  const co=partida();co.next();
  function passo(dt){if(corre){min=Math.min(alvo,min+dt*6.5);pt[posse]+=dt*dom[posse]}const m=Math.floor(min);if(m!==ultM){ultM=m;cb.minuto(m);cb.posse&&cb.posse(pt[0]/(pt[0]+pt[1]))}
-  if(din)bloco();const ac=Math.min(1,dt*(arr>2?20:5));
-  pc.forEach(p=>{if(p===ativo||p.fixo){p.vx=p.vy=0;return}const g=p.gk?2.5:arr*1.5,vm=arr>2?W*3:fw*(p.gk?.3:.42);let tx=(p.hx-p.x)*g,ty=(p.hy-p.y)*g;const tl=Math.hypot(tx,ty);if(tl>vm){tx*=vm/tl;ty*=vm/tl}
+  if(din)bloco(dt);const ac=Math.min(1,dt*(arr>2?20:3.2));
+  pc.forEach(p=>{if(p===ativo||p.fixo){p.vx=p.vy=0;return}const g=p.gk?2.2:arr*1.6,vm=arr>2?W*3:fw*(p.gk?.3:.5);let tx=(p.hx-p.x)*g,ty=(p.hy-p.y)*g;const tl=Math.hypot(tx,ty);if(tl>vm){tx*=vm/tl;ty*=vm/tl}
    p.vx=(p.vx||0)+(tx-(p.vx||0))*ac;p.vy=(p.vy||0)+(ty-(p.vy||0))*ac;p.x+=p.vx*dt;p.y+=p.vy*dt});
   {const sf=Math.min(1,dt*3)*.5,R=r*3.2;for(let i=0;i<pc.length;i++)for(let k=i+1;k<pc.length;k++){const p=pc[i],q=pc[k];if(p.k!==q.k||p.gk||q.gk)continue;const d=dist(p,q)||.1;if(d>=R)continue;const s2=(R-d)*sf,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
    if(!(p===ativo||p.fixo)){p.x-=ux*s2;p.y-=uy*s2}if(!(q===ativo||q.fixo)){q.x+=ux*s2;q.y+=uy*s2}}}
@@ -1543,6 +1545,9 @@ function cenaPen(){return `<svg class="pkSv" viewBox="0 0 390 420"><defs><linear
   <text x="0" y="-97" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-size="28" class="kNum"></text>
   <rect x="-6" y="-160" width="12" height="12" rx="4" fill="#a8683f"/><ellipse cx="-14" cy="-170" rx="3.2" ry="5.5" fill="#a8683f"/><ellipse cx="14" cy="-170" rx="3.2" ry="5.5" fill="#a8683f"/>
   <ellipse cx="0" cy="-172" rx="14.5" ry="16" fill="#1d120b"/><path d="M-12 -163q12 8 24 0q-2 7-12 9q-10-2-12-9z" fill="#a8683f"/></g></svg>`}
+/* perna boa do jogador: canhotos conhecidos + ~1 em cada 4 dos outros (fixo por nome) */
+const CANHOTOS=new Set(['Messi','Di María','Salah','Saka','Ødegaard','Odegaard','Foden','Bernardo Silva','Dybala','Hulk','Gabigol','Gabriel Barbosa','Marcelo','Alex Sandro','Ayrton Lucas','Raphinha','Antony','Savinho','Endrick','Estêvão','Lamine Yamal','Yamal','Kubo','Cucurella','Grimaldo','Theo Hernández','Mendy','Robertson','Kvaratskhelia','Grealish','Mahrez','Dimarco','Bastoni','Gvardiol','Leão','Rafael Leão','Pulisic','Thiago Almada','Matheus Pereira','Nico Williams','Gerson','Lucas Moura','Wesley','Guilherme Arana','Arana','Renan Lodi','Felipe Anderson','Vegetti','Germán Cano','Cano','Kaio Jorge','Luiz Araújo','Nico González','Paquetá','Lucas Paquetá','Valverde']);
+function canhotoDe(n){n=String(n||'');if(CANHOTOS.has(n))return true;let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))>>>0;return h%100<24}
 function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=document.createElement('div');box.className='penBox';
  const lin=i=>`<div class="penL" data-l="${i}"><b>${esc(P.t[i])}</b><span class="penC"></span><em>0</em></div>`;
  box.innerHTML=P.unico?`<p class="penT">🥅 Pênalti pro ${esc(P.t[P.seq[0][0]])}!</p>`:`<p class="penT">🥅 Disputa de pênaltis</p>${lin(0)}${lin(1)}`;if(v)v.parentNode.insertBefore(box,v);else card.appendChild(box);
@@ -1564,7 +1569,7 @@ function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=d
   const[l,ok]=P.seq[k],x=vestir(l),Cf=P.cfg||{},erro=ok?null:(Cf.erro||(R()<.65?'def':'fora'));
   /* canto: esquerda, direita, meia-altura ou no meio (cavadinha); o goleiro escolhe um lado ou fica */
   let lado=wpick([-1,-.6,0,.6,1],x=>({'-1':3,'-0.6':2,'0':1,'0.6':2,'1':3})[String(x)]);if(Cf.lado!=null)lado=Cf.lado;if(erro==='fora'&&!lado)lado=pick([-1,1]);
-  let alto=Cf.alto!=null?Cf.alto:R()<.35;const canhoto=R()<.3,gkLado=erro==='def'?Math.sign(lado)||0:ok?(lado===0?pick([-1,1]):R()<.7?-Math.sign(lado):0):pick([-1,0,1]);
+  let alto=Cf.alto!=null?Cf.alto:R()<.35;const canhoto=canhotoDe(x.n),gkLado=erro==='def'?Math.sign(lado)||0:ok?(lado===0?pick([-1,1]):R()<.7?-Math.sign(lado):0):pick([-1,0,1]);
   /* gol com o goleiro parado: a bola vai no ângulo, longe da mão dele */
   if(ok&&gkLado===0&&Cf.lado==null){lado=Math.sign(lado)||pick([-1,1]);alto=true}
   const ix=canhoto?240:150;
@@ -1574,7 +1579,10 @@ function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=d
   const fr=ts=>{if(parou)return;if(t0==null)t0=ts;const t=(ts-t0)/1000*vel;
    const r=Math.min(1,t/1.1),e=ease(r),px=ix+(canhoto?-30:32)*e,py=412-70*e,s=1-.14*e;
    if(t<1.1){const ph=Math.sin(t*14),bob=Math.abs(Math.cos(t*14))*3;T($('.pkK'),`translate(${px} ${py-bob}) scale(${s})`);T($('.kPe'),`translate(-9 -64) rotate(${ph*22})`);T($('.kPd'),`translate(10 -64) rotate(${-ph*22})`);T($('.kPe2'),`translate(0 28) rotate(${Math.max(0,-ph)*30})`);T($('.kPd2'),`translate(0 28) rotate(${Math.max(0,ph)*30})`);T($('.kBe'),`translate(-27 -146) rotate(${-ph*28})`);T($('.kBd'),`translate(27 -146) rotate(${ph*28})`)}
-   else{const q=Math.min(1,(t-1.1)/.3),e2=ease(q);T($('.pkK'),`translate(${px} ${py}) scale(${s})`);T($('.kPd'),`translate(10 -64) rotate(${-50+90*e2})`);T($('.kPd2'),`translate(0 28) rotate(${60-60*e2})`);T($('.kPe'),'translate(-9 -64) rotate(-6)');T($('.kPe2'),'translate(0 28)');T($('.kBe'),`translate(-27 -146) rotate(${40*e2})`);T($('.kBd'),`translate(27 -146) rotate(${-55*e2})`)}
+   else{const q=Math.min(1,(t-1.1)/.3),e2=ease(q),sg=canhoto?-1:1;T($('.pkK'),`translate(${px} ${py}) scale(${s})`);
+    /* chuta com a perna boa: destro usa a direita, canhoto a esquerda */
+    T($(canhoto?'.kPe':'.kPd'),`translate(${canhoto?-9:10} -64) rotate(${sg*(-50+90*e2)})`);T($(canhoto?'.kPe2':'.kPd2'),`translate(0 28) rotate(${sg*(60-60*e2)})`);T($(canhoto?'.kPd':'.kPe'),`translate(${canhoto?10:-9} -64) rotate(${sg*-6})`);T($(canhoto?'.kPd2':'.kPe2'),'translate(0 28)');
+    T($('.kBe'),`translate(-27 -146) rotate(${canhoto?55*e2:40*e2})`);T($('.kBd'),`translate(27 -146) rotate(${canhoto?-40*e2:-55*e2})`)}
    if(t>1.15){const b=Math.min(1,(t-1.15)/.5),eb=ease(b);const lx=lado*(erro==='fora'?140:80),hy=erro==='fora'&&alto?250:alto?205:lado===0?190:Math.abs(lado)<1?185:172;let tx=195+lx*eb,ty=314-hy*eb;if(erro==='def'&&b>.75){const d=(b-.75)/.25,sg=Math.sign(lado)||pick([-1,1]);tx=195+lx*.9-sg*30*d;ty=314-hy*.9+60*d}
     T($('.pkBola'),`translate(${tx} ${ty}) scale(${1-.45*eb}) rotate(${b*540})`)}
    if(t>1.2){const gq=Math.min(1,(t-1.2)/.45),eg=ease(gq);T($('.pkGk'),`translate(${195+gkLado*60*eg} ${175-(gkLado===0?16:alto?20:10)*Math.sin(gq*Math.PI)}) rotate(${gkLado*70*eg})`)}
@@ -3289,7 +3297,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=95,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=96,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
