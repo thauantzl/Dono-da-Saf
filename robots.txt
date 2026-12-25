@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://donodasaf.vercel.app/sitemap.xml
