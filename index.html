@@ -2851,13 +2851,13 @@ function cardPost(d){if(!d)return '';if(d.t==='placar'){const h=clPorNome(d.h),a
 const fmtTx=t=>esc(t).replace(/"([^"]{3,})"/g,'<b>"$1"</b>');
 function tRes(){const c0=clubePrincipal(),fil={tudo:'Tudo',info:'📰 Seu clube',clube:'🛡️ Clubes',imp:'📺 Imprensa',merc:'🔄 Mercado',num:'📊 Números',tor:'🗣️ Torcida'},F=(s.feed||[]).slice().reverse().filter(p=>resF==='tudo'||p.k===resF).slice(0,60),E=s.entrev||[];
  s.feedVisto=s.feedQ||0;
- const prom=(s.promessas||[]).filter(p=>p.ano>=s.ano-1).slice(-6).reverse();
+ const prom=(s.promessas||[]).filter(p=>p.ano===s.ano).slice(-6).reverse();
  const h=c0?humor(c0):null;
  return `<div class="rsTop"><h2>📱 RESENHA</h2><span class="pill">${esc(mesAgora())} · ${s.ano}</span></div>
  ${c0?`<div class="rsTerm">${humorTxt(c0).split(' ')[0]}<div class="sm">Torcida do ${esc(c0.nome)}</div><div class="bar"><i style="width:${h}%"></i></div><b>${humorTxt(c0).split(' ').slice(1).join(' ')}</b></div>`:''}
  ${E.map(e=>{const c=cl(e.c),J=REDE[e.j];return c?`<div class="rsEnt"><span style="font-size:26px">🎙️</span><div><b>${esc(J[0])} quer falar com você</b><small>${esc(c.nome)} · ${{bom:'clima leve',normal:'clima neutro',ruim:'⚠️ clima pesado'}[e.mom]}</small></div><button type="button" class="go" onclick="abrirEntrev('${e.id}')">Responder</button></div>`:''}).join('')}
  <div class="rsF">${Object.entries(fil).map(([k,n])=>`<button type="button" class="${resF===k?'on':''}" onclick="resF='${k}';render()">${n}</button>`).join('')}</div>
- ${prom.length&&resF==='tudo'?`<details class="card sm"><summary><b>📌 Suas promessas</b></summary>${prom.map(p=>`<div style="margin:6px 0">${p.ok===1?'✅':p.ok===0?'❌':'⏳'} <b>${esc((cl(p.c)||{}).nome||'')}</b>: "${esc(p.txt)}" <span class="mut">(${p.ano})</span></div>`).join('')}</details>`:''}
+ ${prom.length&&resF==='tudo'?`<details class="card sm"><summary><b>📌 Suas promessas de ${s.ano}</b> <span class="mut">(${prom.length})</span></summary>${prom.map(p=>`<div style="margin:6px 0">${p.ok===1?'✅':p.ok===0?'❌':'⏳'} <b>${esc((cl(p.c)||{}).nome||'')}</b>: "${esc(p.txt)}" <span class="mut">(${p.ano})</span></div>`).join('')}</details>`:''}
  ${F.length?F.map(p=>{const A=autorDe(p.au);return `<div class="rsP"><div class="rsH">${A.f}<div style="flex:1;min-width:0"><b>${esc(A.n)}</b>${A.v?' <span class="rsV">✔</span>':''}<span class="rsU"> ${esc(A.u)} · ${esc(p.m)} ${p.a}</span>${(()=>{const sg=seguidores(p.au);return sg?`<div class="rsS">${numK(sg)} seguidores</div>`:''})()}</div></div><div class="rsT">${fmtTx(p.tx)}</div>${cardPost(p.cd)}<div class="rsA"><span>💬 ${numK(p.c)}</span><span>🔁 ${numK(p.r)}</span><span>❤️ ${numK(p.l)}</span></div>${comsHtml(p)}</div>`}).join('')
   :`<div class="card" style="text-align:center;padding:24px"><div style="font-size:40px">📱</div><p class="mut">A resenha começa quando a bola rolar: resultados, títulos, mercado e as suas entrevistas aparecem aqui.</p></div>`}`}
 /* comentários no estilo Instagram: avatar, nome em negrito, texto e curtidas */
@@ -2874,7 +2874,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=48,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=49,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
