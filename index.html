@@ -701,7 +701,7 @@ function simularAno(evMsg){
   if(s.negSeq===2)log(`🚨 2ª temporada seguida com caixa negativo! Se terminar a próxima no vermelho, ${s.nome} vai à falência e perde todos os clubes.`);
   if(s.negSeq>=3&&!s.falido)quebrar(log,`${s.nome} fechou 3 temporadas seguidas com caixa negativo`)}
  else s.negSeq=0;
- rep.valz=cotas().map(c=>{const a=vIni[c.id]||valor(c),b=valor(c);c.valorTempAnt=a;c.valorTempFim=b;c.vh=(c.vh||[{ano:c.anoCompra||s.ano,v:c.valorCompra||a}]).concat([{ano:s.ano+1,v:b}]).slice(-12);return{c:c.nome,a,b}});
+ rep.valz=cotas().map(c=>{const a=vIni[c.id]||valor(c),b=valor(c);c.valorTempAnt=a;c.valorTempFim=b;c.vh=(c.vh||[{ano:c.anoCompra||s.ano,v:c.valorCompra||a}]).concat([{ano:s.ano+1,v:b}]).slice(-12);c.dvh=(c.dvh&&c.dvh.length?c.dvh:[{ano:s.ano,v:c.divIniTemp!=null?c.divIniTemp:(c.divida||0)}]).filter(x=>x.ano!==s.ano+1).concat([{ano:s.ano+1,v:Math.max(0,c.divida||0)}]).slice(-12);c.divIniTemp=Math.max(0,c.divida||0);return{c:c.nome,a,b}});
  try{presAno(log)}catch(e){console.error(e)}try{resenhaFimAno(log)}catch(e){console.error(e)}rep.premios=premiosTemporada(log);devolverEmprestados(log);
  enxugar();envelhecer();s.ano++;s.clubes.forEach(c=>{if(c.temps&&c.temps.length&&c.elenco)syncF(c)});checaConq();checaDesafio(rep);
  s.clubes.forEach(c=>{if(!c.cota&&c.socios&&c.socios.some(h=>h.tipo!=='assoc'&&h.pct>0)&&R()<.12){c.revOf=s.ano;const f=c.socios.find(h=>h.tipo!=='assoc'&&h.pct>0);rep.linhas.push(`💼 ${f.nome} topa revender o ${c.nome} pra você nesta temporada. Veja em Meus.`)}});meus().forEach(c=>{if(c.master&&c.master.fim===s.ano-1){const m=`👕 Acabou o patrocínio máster do ${c.nome} com ${c.master.marca}. Veja as novas propostas.`;rep.linhas.push(m);addLog(m)}});s.ultRep=rep;return rep}
@@ -1210,7 +1210,7 @@ function jogarBloco(umJogo){const T=s.temp;if(estAtual(T).length){jogarEst(umJog
  T.rodada=fim;try{lesoes(ini,fim,res)}catch(e){console.error(e)}['A','B','C','D'].forEach(ordenar);Object.keys(LIGAS).forEach(ordLiga);
  if(mensal&&fim>=8&&fim<T.total)meus().forEach(c=>{const st=metaStatus(c);if(st==='nao')mudaHumor(c,-4,'time fora da meta');else if(st==='ok')mudaHumor(c,+2)});
  if(fim>=T.total){s.copasUlt=T.copas||null;const rep=simularAno(s.evMsg||null);rep.res=res;s.evMsg=null;s.temp=null;save();render();showReport(rep);setTimeout(()=>salvarSlot(true),300)}
- else{window._jn=[];try{saidasPendentes(res)}catch(e){}if(mensal){try{ofertasEuropa(res);ofertasBanco(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{resenhaMesPre()}catch(e){}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}try{resenhaMes(window._jn)}catch(e){console.error(e)}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}try{resenhaRes(res);resenhaOutros();resenhaSync()}catch(e){console.error(e)}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
+ else{window._jn=[];try{saidasPendentes(res)}catch(e){}if(mensal){try{evoMes(res)}catch(e){console.error(e)}try{ofertasEuropa(res);ofertasBanco(res)}catch(e){}try{avisoEmp(res)}catch(e){}try{window._tr=mercadoIA(30)}catch(e){window._tr=[]}try{resenhaMesPre()}catch(e){}try{window._jn=jornal(ini+1,fim,mRes,logAntes)}catch(e){}try{resenhaMes(window._jn)}catch(e){console.error(e)}T.mRes=[];T.mLog=null}else{T.mRes=mRes;T.mLog=logAntes}try{resenhaRes(res);resenhaOutros();resenhaSync()}catch(e){console.error(e)}showBloco(ini+1,fim,res);requestAnimationFrame(()=>{render();setTimeout(save,60)})}}
 function showBloco(a,b,res){const T=s.temp,meusBR=cotas().filter(c=>c.tb);res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
  const lid=['A','B','C','D'].map(d=>{const l=ordenar(d)[0];return l?`Série ${d}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''}).concat([...new Set(cotas().filter(c=>c.liga!=='BR').map(c=>c.liga))].map(k=>{const l=ordLiga(k)[0];return l?`${LIGAS[k]}: <b>${esc(l.nome)}</b> (${l.tb.p} pts)`:''})).filter(Boolean).join('<br>');
  openModal(`<h2>${mesDe(b)[0]} · ${a===b?`rodada ${a}`:`rodadas ${a}–${b}`}</h2><p class="sm mut">Temporada ${s.ano} · faltam ${T.total-b} rodadas${b===18?' · 🔓 a janela de transferências abriu (até agosto)!':b===26||b===7?' · 🔒 a janela de transferências fechou':''}</p>${blocoVivo(res)}${quadroJornal(window._jn)}${T.jogos.QA&&b>=T.jogos.C.length&&meuNaC()?tabQuad():''}
@@ -1572,6 +1572,16 @@ function statsVivo(j){const h=clPorNome(j.h)||{},a=clPorNome(j.a)||{},fh=(h.f||6
 function confete(el){const cores=['#f5c542','#22e39a','#5aa9ff','#ff5d73','#fff'];const box=document.createElement('div');box.className='confete';
  for(let i=0;i<60;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=cores[i%5];p.style.animationDelay=(Math.random()*.6)+'s';p.style.animationDuration=(1.6+Math.random()*1.4)+'s';p.style.transform=`rotate(${Math.random()*360}deg)`;box.appendChild(p)}
  el.appendChild(box);setTimeout(()=>box.remove(),3600);try{navigator.vibrate&&navigator.vibrate([80,60,120])}catch(_){}}
+/* ---------- gráfico da dívida (vermelho) ---------- */
+function sparkDivida(c){const d=Math.max(0,c.divida||0);if(c.divIniTemp==null)c.divIniTemp=d;let h=(c.dvh||[]).filter(x=>x.ano<s.ano);h=h.concat([{ano:s.ano,v:h.length?(c.dvh.find(x=>x.ano===s.ano)||{v:c.divIniTemp}).v:c.divIniTemp}]);
+ const atual={ano:s.ano,v:d,ag:1};if(Math.abs(h[h.length-1].v-d)>1)h.push(atual);else h[h.length-1]=atual;
+ if(h.length<2)return `<p class="sm mut" style="margin:6px 0 0">📉 O gráfico da dívida aparece quando ela mudar (pagamento ou fim da temporada).</p>`;
+ const vs=h.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs),W=280,H=56,sp=mx-mn||1,cor='#ff5d73',pts=h.map((x,i)=>[i/(h.length-1)*W,H-6-(x.v-mn)/sp*(H-14)]),caiu=vs[vs.length-1]<vs[0];
+ return `<div style="margin-top:8px"><div class="sm" style="display:flex;justify-content:space-between"><span class="mut">📉 Evolução da dívida</span><b class="${caiu?'pos':'neg'}">${caiu?'▼ caiu':'▲ subiu'} ${fmt(Math.abs(vs[vs.length-1]-vs[0]))}</b></div>
+ <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:56px;margin-top:4px"><defs><linearGradient id="dv${c.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".35"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>
+  <path d="M0 ${H} ${pts.map(p=>`L${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')} L${W} ${H} Z" fill="url(#dv${c.id})"/><polyline points="${pts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="${cor}" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="3.5" fill="${cor}"/></svg>
+ <div class="sm mut" style="display:flex;justify-content:space-between"><span>${h[0].ano} · ${fmt(vs[0])}</span><span>agora · ${fmt(d)}</span></div></div>`}
 /* ---------- gráfico de valor ---------- */
 function sparkValor(c){const h0=(c.vh||[]).slice(),h=h0.length&&h0[h0.length-1].ano===s.ano?h0.slice(0,-1).concat([{ano:s.ano,v:valor(c)}]):h0.concat([{ano:s.ano,v:valor(c)}]);if(h.length<2)return '';const vs=h.map(x=>x.v),mn=Math.min(...vs),mx=Math.max(...vs),W=280,H=56,sp=mx-mn||1;
  const pts=h.map((x,i)=>[i/(h.length-1)*W,H-6-(x.v-mn)/sp*(H-14)]),up=vs[vs.length-1]>=vs[0],cor=up?'#22e39a':'#ff5d73';
@@ -2392,12 +2402,19 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  if(negJ.tent>=3){p.fechado=s.ano;negJ=null;fecharModal();return feito(`🚫 O ${c.nome} encerrou a conversa por ${p.nome}. Só ano que vem.`)}
  negJ.msg=of>=p.pedido*.85?`Chegou perto! O ${c.nome} aceita por ${fmt(p.pedido)}. Já deixei esse valor na oferta.`:`O ${c.nome} recusou: oferta muito baixa. Eles querem ${fmt(p.pedido)}, já deixei esse valor na oferta.`;
  negJ.sug=p.pedido;negJ.buy=b.id;negJ.modo=modo;renderProposta();const sb=document.getElementById('pBuy'),sp=document.getElementById('pPag');if(sb){sb.value=negJ.buy;sb.onchange()}if(sp)sp.value=negJ.modo}
+/* evolução durante a temporada (todo mês, nos seus clubes): o garoto que joga vai subindo aos poucos; o resto vem no fim do ano */
+function evoMes(res){if(!s.temp||s.temp.ano!==s.ano)return;meus().forEach(c=>{if(!c.elenco)return;const tit=titulares(c).set,jjo=p=>p.st&&p.st.ano===s.ano?p.st.j:0,mxJ=Math.max(1,...c.elenco.map(jjo)),sub=[];
+ c.elenco.forEach(p=>{const q=potDe(p),i=p.idade;if(i>26||p.over>=q||lesionado(p))return;if((p.evoAno||0)!==s.ano){p.evoAno=s.ano;p.evoTemp=0;p.evoAcc=0}
+  const taxa=(i<=20?.35:i<=23?.3:.25)*(tit.has(p)?1.25:jjo(p)/mxJ>=.5?1.0:jjo(p)/mxJ>=.25?.8:.65)*(1+.2*(c.ct||0)),E=(q-p.over)*taxa;
+  p.evoAcc=(p.evoAcc||0)+E*.06+rnd(-.05,.12);if(p.evoAcc>=1&&p.over<q){p.evoAcc-=1;p.over++;p.evoTemp=(p.evoTemp||0)+1;sub.push(p)}});
+ if(sub.length){syncF(c);res.push({c:c.nome,rod:s.temp.rodada||0,txt:`📈 Evolução do mês no ${c.nome}: ${sub.slice(0,5).map(p=>`${p.nome} → over ${p.over}`).join(', ')}${sub.length>5?` e mais ${sub.length-5}`:''}.`,r:'📈'})}})}
 function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob=[];c.baseJ.forEach(p=>{const g=p.pot-p.over,d=g>0?clamp(Math.round(g*.3*(1+.1*(c.ct||0)+.15*(c.cfb||0))+rnd(-1,1.5)),0,g):0;p.idade++;p.over=clamp(p.over+d,38,95);p.dOver=d});
   c.baseJ=c.baseJ.filter(p=>{if(p.idade>=20){sob.push(p);elenco(c).push(p);return false}return true});if(sob.length){cortar(c);if(c.cota>0)addLog(`⬆️ ${c.nome}: ${sob.map(p=>p.nome).join(', ')} ${sob.length>1?'completaram':'completou'} 20 anos e ${sob.length>1?'subiram':'subiu'} pro profissional.`)}}
  if(!c.elenco)return;const meu=c.cota>=51,tit=titulares(c).set,ant={},jjo=p=>p.st&&p.st.ano===s.ano?p.st.j:0,mxJ=Math.max(1,...c.elenco.map(jjo));
- c.elenco.forEach(p=>{ant[p.id]=[p.over,vj(p)];const q=potDe(p),i=p.idade;let d;
-  if(i<=26&&p.over<q){const ev=p.evoEmp,taxa=(i<=20?.35:i<=23?.3:.25)*(ev?(ev.tit>=.6?1.4:ev.tit>=.3?1:.6):tit.has(p)?1.25:jjo(p)/mxJ>=.5?1.0:jjo(p)/mxJ>=.25?.8:.65)*(1+.2*(ev?ev.ct:(c.ct||0)));d=clamp(Math.round((q-p.over)*taxa+rnd(-1,1.5)),0,q-p.over)}
+ c.elenco.forEach(p=>{const e0=p.evoAno===s.ano?(p.evoTemp||0):0;ant[p.id]=[p.over-e0,vj(p)];const q=potDe(p),i=p.idade;let d;
+  if(i<=26&&p.over<q){const ev=p.evoEmp,taxa=(i<=20?.35:i<=23?.3:.25)*(ev?(ev.tit>=.6?1.4:ev.tit>=.3?1:.6):tit.has(p)?1.25:jjo(p)/mxJ>=.5?1.0:jjo(p)/mxJ>=.25?.8:.65)*(1+.2*(ev?ev.ct:(c.ct||0)));d=clamp(Math.round((q-p.over+e0)*taxa+rnd(-1,1.5)),0,q-p.over+e0)-e0;if(d<0)d=0}
   else d=i<=29?ri(-1,1):i<=32?-ri(0,2):-ri(1,3);
+  if(p.evoAno===s.ano){p.evoTemp=0;p.evoAcc=0}
   if(p.estouro){d+=1;p.estouro=false}delete p.evoEmp;
   p.idade++;p.over=clamp(Math.round(p.over+d),40,97);if(p.over>p.pot)p.pot=p.over;p.dOver=p.over-ant[p.id][0]});
  if(c.cota>0){const up=c.elenco.map(p=>({p,dv:vj(p)-ant[p.id][1],dO:p.over-ant[p.id][0]})).filter(x=>x.dO>=2).sort((a,b)=>b.dv-a.dv).slice(0,3);
@@ -2710,7 +2727,7 @@ function opcoesDivida(c){if(c.cota<51||!(c.divida>0))return '';const rn=c.renegA
  ${it('⚖️','Recuperação judicial','Corta 40% da dívida e baixa os juros, mas o time perde over por um tempo, o clube perde valor e os patrocínios ficam mais baratos. Uma vez só.',`<button type="button" class="btn sec mini" onclick="recuperacaoJudicial('${c.id}')">Pedir</button>`,c.rjFeita)}
  <p class="sm mut" style="margin:4px 0 0">Também ajudam: usar o lucro pra abater (acima), vender jogadores e fechar um bom patrocínio máster.</p>`}
 function quadroDivida(c){const d=c.divida||0,RB=receitaBase(c);
- const disp=c.cota>=51&&d>0?antDisp(c):0;return `<div style="margin-top:12px"><b class="sm">🏦 Dívida do clube: <span class="${d>0?'neg':'pos'}">${fmt(d)}</span></b>
+ const disp=c.cota>=51&&d>0?antDisp(c):0;return `<div style="margin-top:12px"><b class="sm">🏦 Dívida do clube: <span class="${d>0?'neg':'pos'}">${fmt(d)}</span></b>${(c.cota||0)>0&&(d>0||(c.dvh||[]).length)?sparkDivida(c):''}
  ${d>0&&c.cota>=51?`<div class="card sm" style="margin:6px 0"><div>🏛️ <b>Dívida antiga</b> (de antes da sua compra): <b>${fmt(divH(c))}</b> · juros ${pctTx(jurosHx(c))} · parcela ${fmt(parcH(c))}/ano (parcelada em ${ANOS_H} anos)</div><div style="margin-top:4px">🔥 <b>Dívida nova</b> (da sua gestão): <b class="${divN(c)>0?'neg':''}">${fmt(divN(c))}</b>${divN(c)>0?` · juros ${pctTx(jurosN(c))} · parcela ${fmt(parcN(c))}/ano (15%)`:''}</div><div class="mut" style="margin-top:4px">No fim da temporada, o lucro paga a parcela (ou a % que você escolher em 💰 Finanças), usando no máximo 75% do lucro. Com o dinheiro do dono ou o caixa do clube dá pra pagar o quanto quiser.</div></div>`:''}
  <p class="sm mut" style="margin:2px 0 4px">${d>0?`Juros de ${pctTx(jurosDe(c))} ao ano${c.jurosAte>=s.ano?` (renegociado até ${c.jurosAte})`:''}: ${fmt(d*jurosDe(c))} saem das despesas. `:'Clube sem dívida! '}Se a temporada der prejuízo, ele vira dívida. Dívida acima de 2,5× a receita causa crise (over −1 por ano). A dívida diminui o preço das cotas.</p>
  ${d>RB*2.5?'<p class="sm neg" style="margin:0 0 4px">⚠️ Clube em crise financeira!</p>':''}
@@ -2985,7 +3002,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=74,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=75,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
