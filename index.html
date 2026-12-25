@@ -145,6 +145,7 @@ input[type=range]{accent-color:var(--gold)}
  --head:'Twemoji Country Flags','Barlow Condensed','Roboto Condensed','Arial Narrow',system-ui,sans-serif}
 html,body{font-family:'Twemoji Country Flags',Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
 body{background:#0a0e14;min-height:100vh}
+html,body{overflow-x:clip;max-width:100%}
 h1,h2,h3,.who b,.ano,.sec-t{font-family:var(--head);letter-spacing:.3px}
 h2{font-size:26px;text-transform:uppercase;margin:4px 0 2px}
 .card h3{font-size:19px;text-transform:uppercase;letter-spacing:.5px}
@@ -3565,10 +3566,10 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=117,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=118,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
-  const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
+  const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
 function baixarAtu(){const j=window._novaV;if(!j)return;try{saveNow()}catch(e){}
  openModal(`<h2>⬇️ Baixando a atualização</h2><p>O download aparece na <b>barra de notificações</b> e o arquivo fica salvo na pasta <b>Download</b> do celular, com o nome <b>DonoDaSAF.apk</b>.</p><p>Quando terminar, abra o app <b>Arquivos</b> (ou Gerenciador de arquivos) → <b>Downloads</b> → toque em <b>DonoDaSAF.apk</b> → <b>Instalar</b>.</p><p class="sm mut">Dica: apague o DonoDaSAF.apk antigo da pasta antes, senão o novo vem com outro nome (ex.: DonoDaSAF-1.apk).</p><p class="sm mut">Na primeira vez, o Android pode pedir pra permitir instalar apps desta fonte: é só permitir. Seus jogos salvos continuam.</p><button type="button" class="btn" style="width:100%" onclick="fecharModal()">Entendi</button>`);
  const b=document.querySelector('.atuBar');if(b)b.remove();setTimeout(()=>{const f=document.createElement('iframe');f.style.display='none';f.src=j.apk+'?v='+j.v;document.body.appendChild(f);setTimeout(()=>f.remove(),60000)},400)}
