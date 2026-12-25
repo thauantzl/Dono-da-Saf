@@ -1034,12 +1034,13 @@ function montarEstaduais(){const E={},por={};s.clubes.forEach(c=>{const u=ufDe(c
 function jogoEst(e,h,a,res,fase,vivo){const[gh,ga]=golsCopa(h,a),sc=statsJogo(h,a,gh,ga,false);avisoSusp(h,a,sc,res,0);efeitoClassico(h,a,gh,ga,res,0);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;
  if(fase==='1ª fase'){const H=e.tb[h.id],A=e.tb[a.id];H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}}
  [[h,gh,ga,sc.h],[a,ga,gh,sc.a]].forEach(([c,m,o,g])=>{if(c.cota)res.push({c:c.nome,txt:`${e.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${fase!=='1ª fase'?` (${fase})`:''}`,gols:g,r:m>o?'✅':m<o?'❌':'➖'})});
- if(porJogo&&fase==='1ª fase')vivoComum(res,`${e.nome} · 1ª fase`,h,a,gh,ga);
- return[gh,ga]}
+ if(porJogo&&fase==='1ª fase'){const n0=res.length;vivoComum(res,`${e.nome} · 1ª fase`,h,a,gh,ga);if(res.length>n0)metaCopa(res,h,a,gh,ga,sc,0,[1.2*fatorCasa(h),1.15*fatorViagem(h,a)*(1+.03*(a.hot||0))],{estN:e.nome,grupo:1})}
+ window._scEst=sc;return[gh,ga]}
 function mataEst(e,pares,fase,res){const nx=[],lin=[];pares.forEach(([a,b])=>{const h=cl(a),x=cl(b);let[gh,ga]=jogoEst(e,h,x,res,fase);
   let w=gh>ga?h:ga>gh?x:null,pen=false;if(!w){w=R()<.5+(h.f-x.f)*.01?h:x;pen=true}const l=w===h?x:h;
   lin.push(`${h.nome} ${gh} x ${ga} ${x.nome}${pen?` (pênaltis: ${w.nome})`:''}`);nx.push(w.id);
-  if(h.cota||x.cota)res.push({vivo:{titulo:`${e.nome} · ${fase}`,jogos:[jv(h,x,gh,ga)],pen:pen?disputaPen([h.nome,x.nome],w===h?0:1):null,fim:`${pen?'Decisão nos pênaltis: ':''}${w.nome} ${fase==='Final'?'é CAMPEÃO! 🏆':'vai pra final.'}`,ganhou:!!w.cota}});
+  const sc=window._scEst;if(h.cota||x.cota){res.push({vivo:{titulo:`${e.nome} · ${fase}`,jogos:[jv(h,x,gh,ga)],pen:pen?disputaPen([h.nome,x.nome],w===h?0:1):null,fim:`${pen?'Decisão nos pênaltis: ':''}${w.nome} ${fase==='Final'?'é CAMPEÃO! 🏆':'vai pra final.'}`,ganhou:!!w.cota}});
+   if(sc)metaCopa(res,h,x,gh,ga,sc,0,[1.2*fatorCasa(h),1.15*fatorViagem(h,x)*(1+.03*(x.hot||0))],{estN:e.nome,fase,ab:[h.id,x.id],w:w.id})}
   if(fase==='Final'){e.camp=w.id;e.vice=l.id}});
  e.hist.push({fase,linhas:lin});return nx}
 const EST_BL=3;const blEst=(e,k)=>[Math.floor(k*e.fx.length/EST_BL),Math.floor((k+1)*e.fx.length/EST_BL)];
@@ -1144,28 +1145,48 @@ function narrar(h,a,gh,ga){const ev=[],sc=(window._sc||{})[h.nome+'|'+a.nome];co
  ev.sort((x,y)=>x.m-y.m||(x.sub?1:0)-(y.sub?1:0));let sh=0,sa=0;return ev.map(e=>{if(e.t.startsWith('⚽')){if(e.k)sh++;else sa++;return `${e.m}' ${e.t} (${sh}x${sa})`}return `${e.m}' ${e.t}`})}
 function avisoSusp(h,a,sc,res,rod){if(!sc||!sc.susp)return;[[h,'h'],[a,'a']].forEach(([c,k])=>{if(c.cota>=51&&sc.susp[k].length)res.push({rod,c:c.nome,txt:`🚫 Suspenso no próximo jogo: ${sc.susp[k].map(([n,w])=>`${n} (${w})`).join(', ')}`,r:'🚫'})})}
 function golsCopa(h,a){const g=simJogo(h,a,1.2*fatorCasa(h),1.15*fatorViagem(h,a)*(1+.03*(a.hot||0)));return[g[0],g[1]]}
-function resCopa(cp,h,a,gh,ga,res,rod,extra){const sc=statsJogo(h,a,gh,ga,false);avisoSusp(h,a,sc,res,rod);if(!h.fake&&!a.fake)efeitoClassico(h,a,gh,ga,res,rod);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;[[h,gh,ga],[a,ga,gh]].forEach(([c,m,o])=>{if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${extra||''}`,gols:c===h?sc.h:sc.a,r:m>o?'✅':m<o?'❌':'➖'})})}
+function resCopa(cp,h,a,gh,ga,res,rod,extra){const sc=statsJogo(h,a,gh,ga,false);avisoSusp(h,a,sc,res,rod);if(!h.fake&&!a.fake)efeitoClassico(h,a,gh,ga,res,rod);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;[[h,gh,ga],[a,ga,gh]].forEach(([c,m,o])=>{if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${extra||''}`,gols:c===h?sc.h:sc.a,r:m>o?'✅':m<o?'❌':'➖'})});return sc}
 function faseCopa(cp,i,res,rod){window._rodAtual=rod;const fase=cp.fases[i];
  if(fase.startsWith('Grupos')){const md=+fase.split(' ')[1]-1;cp.fx.forEach(f=>(f[md]||[]).forEach(([hi,ai])=>{if(!hi||!ai)return;const h=ent(hi),a=ent(ai),[gh,ga]=golsCopa(h,a),H=cp.tb[hi],A=cp.tb[ai];
-   H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}resCopa(cp,h,a,gh,ga,res,rod);if(porJogo)vivoComum(res,`${cp.nome} · Grupos, jogo ${md+1} de 6`,h,a,gh,ga)}));
+   H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}const sc=resCopa(cp,h,a,gh,ga,res,rod);if(porJogo){const n0=res.length;vivoComum(res,`${cp.nome} · Grupos, jogo ${md+1} de 6`,h,a,gh,ga);if(res.length>n0)metaCopa(res,h,a,gh,ga,sc,rod,[1.2*fatorCasa(h),1.15*fatorViagem(h,a)*(1+.03*(a.hot||0))],{id:cp.id,grupo:1})}}));
   if(md===5){const ord=cp.G.map(g=>grupoOrd(cp,g)),n=ord.length,v=[];for(let g=0;g<n;g++)v.push(ord[g][0],ord[(g+1)%n][1]);cp.vivos=v;
    v.forEach(id=>{const c=ent(id);if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome}: classificado pras oitavas!`,r:'🏁'})});
    cp.ids.filter(x=>!v.includes(x)).forEach(id=>{const c=ent(id);if(!c.fake&&c.cota)res.push({rod,c:c.nome,txt:`${cp.nome}: eliminado na fase de grupos.`,r:'❌'})})}
   return}
  if(fase==='Semifinal'&&cp.semis)cp.semis=cp.vivos.slice();
  const P=PREMCOPA[cp.id]||{},v=cp.vivos,nx=[],linhas=[];
- for(let k=0;k+1<v.length;k+=2){const a=ent(v[k]),b=ent(v[k+1]),legs=[];let ga=0,gb=0,txt;
+ for(let k=0;k+1<v.length;k+=2){const a=ent(v[k]),b=ent(v[k+1]),legs=[],scs=[];let ga=0,gb=0,txt;
   const fUnica=fase==='Final'&&['lib','sul','ucl','cb'].includes(cp.id);
-  if(i>=cp.ida2[0]&&i<=cp.ida2[1]&&!fUnica){/* finais de Libertadores, Sul-Americana, Champions e Copa do Brasil: jogo único em campo neutro */const[x1,y1]=golsCopa(a,b),[x2,y2]=golsCopa(b,a);ga=x1+y2;gb=y1+x2;legs.push([a,b,x1,y1,'ida'],[b,a,x2,y2,'volta']);resCopa(cp,a,b,x1,y1,res,rod,` (ida, ${fase})`);resCopa(cp,b,a,x2,y2,res,rod,` (volta, ${fase})`);txt=`${a.nome} ${x1}x${y1} / ${y2}x${x2} ${b.nome}`}
-  else{[ga,gb]=fUnica?simJogo(a,b,1.15,1.15).slice(0,2):golsCopa(a,b);legs.push([a,b,ga,gb,fUnica?'final · campo neutro':'']);resCopa(cp,a,b,ga,gb,res,rod,` (${fase})`);txt=`${a.nome} ${ga} x ${gb} ${b.nome}`}
+  if(i>=cp.ida2[0]&&i<=cp.ida2[1]&&!fUnica){/* finais de Libertadores, Sul-Americana, Champions e Copa do Brasil: jogo único em campo neutro */const[x1,y1]=golsCopa(a,b),[x2,y2]=golsCopa(b,a);ga=x1+y2;gb=y1+x2;legs.push([a,b,x1,y1,'ida'],[b,a,x2,y2,'volta']);scs.push(resCopa(cp,a,b,x1,y1,res,rod,` (ida, ${fase})`),resCopa(cp,b,a,x2,y2,res,rod,` (volta, ${fase})`));txt=`${a.nome} ${x1}x${y1} / ${y2}x${x2} ${b.nome}`}
+  else{[ga,gb]=fUnica?simJogo(a,b,1.15,1.15).slice(0,2):golsCopa(a,b);legs.push([a,b,ga,gb,fUnica?'final · campo neutro':'']);scs.push(resCopa(cp,a,b,ga,gb,res,rod,` (${fase})`));txt=`${a.nome} ${ga} x ${gb} ${b.nome}`}
   let w=ga>gb?a:gb>ga?b:null,pen=false;if(!w){w=R()<.5+(a.f-b.f)*.01?a:b;txt+=` (pênaltis: ${w.nome})`;pen=true}const l=w===a?b:a;
-  if((!a.fake&&a.cota)||(!b.fake&&b.cota))res.push({vivo:{titulo:`${cp.nome} · ${fase}`,jogos:legs.map(([h,x,gh,gx,lg])=>jv(h,x,gh,gx,lg)),pen:pen?(()=>{const L=legs[legs.length-1];return disputaPen([L[0].nome,L[1].nome],w===L[0]?0:1)})():null,fim:`${legs.length>1?`Agregado: ${a.nome} ${ga} x ${gb} ${b.nome}. `:''}${pen?`Decisão nos pênaltis: `:''}${w.nome} ${cp.id==='pb'?'SOBE PRA SÉRIE A! ⬆️':fase==='Final'?'é CAMPEÃO! 🏆':'avança.'}`,ganhou:!w.fake&&w.cota}})
+  if((!a.fake&&a.cota)||(!b.fake&&b.cota))res.push({vivo:{titulo:`${cp.nome} · ${fase}`,jogos:legs.map(([h,x,gh,gx,lg])=>jv(h,x,gh,gx,lg)),pen:pen?(()=>{const L=legs[legs.length-1];return disputaPen([L[0].nome,L[1].nome],w===L[0]?0:1)})():null,fim:`${legs.length>1?`Agregado: ${a.nome} ${ga} x ${gb} ${b.nome}. `:''}${pen?`Decisão nos pênaltis: `:''}${w.nome} ${cp.id==='pb'?'SOBE PRA SÉRIE A! ⬆️':fase==='Final'?'é CAMPEÃO! 🏆':'avança.'}`,ganhou:!w.fake&&w.cota}});
+  {const V=res[res.length-1]&&res[res.length-1].vivo;if(V&&V.jogos&&V.jogos.length===legs.length)legs.forEach(([h,x,gh,gx],li)=>{if(scs[li])metaCopa(res,h,x,gh,gx,scs[li],rod,fUnica?[1.15,1.15]:[1.2*fatorCasa(h),1.15*fatorViagem(h,x)*(1+.03*(x.hot||0))],{id:cp.id,fase,i,ab:[a.id,b.id],w:w.id},V.jogos[li])})}
   nx.push(w.id);linhas.push(txt);
   if(cp.id==='pb'){if(!w.fake&&w.cota)res.push({rod,c:w.nome,txt:'⬆️ Venceu o playoff e SUBIU pra Série A!',r:'⬆️'})}
   if(!l.fake&&l.cota)res.push({rod,c:l.nome,txt:cp.id==='pb'?'Perdeu o playoff e fica na Série B.':`${cp.nome}: eliminado ${fase==='Final'?'na final':fase.startsWith('1')||fase.startsWith('2')?'na '+fase:'nas '+fase.toLowerCase()} para o ${w.nome}.`,r:'❌'});
   if(fase!=='Final'){const av=Array.isArray(P.av)?P.av[i]:P.av&&P.av[cp.fases[i+1]];pagaCopa(w.id,av||0)}
   else{cp.camp=w.id;cp.vice=l.id;pagaCopa(w.id,P.camp||0);pagaCopa(l.id,P.vice||0);addLog(`🏆 ${w.nome} é campeão da ${cp.nome} ${s.ano}!`);if(!w.fake&&w.cota)res.push({rod,c:w.nome,txt:`🏆 CAMPEÃO da ${cp.nome}!`,r:'🏆'})}}
  cp.hist.push({fase,linhas});cp.vivos=nx}
+/* jogo de copa do seu clube: guarda o que precisa pra trocas e tática no meio do jogo */
+function metaCopa(res,h,a,gh,ga,sc,rod,base,copa,jj){if(h.fake||a.fake||!(h.cota>=51||a.cota>=51))return;if(!jj){const v=res[res.length-1];if(!(v&&v.vivo&&v.vivo.jogos&&v.vivo.jogos.length===1))return;jj=v.vivo.jogos[0]}
+ if(jj.h!==h.nome||jj.a!==a.nome)return;jj.meta={hid:h.id,aid:a.id,k:null,rod,gh,ga,gl:sc.hid.concat(sc.aid),subs:[sc.hs||[],sc.as||[]],base,copa,
+  rows:res.filter(x=>(x.rod===rod||(!rod&&x.rod==null))&&!x.vivo&&(x.c===h.nome||x.c===a.nome)&&x.txt&&x.txt.includes(`${h.nome} ${gh} x ${ga} ${a.nome}`))}}
+/* depois das mudanças: corrige a tabela do grupo ou quem passa no mata-mata (vaga, prêmio, título e pênaltis) */
+function corrigeCopa(f,o,n){const M=f.j.meta,C=M.copa,T=s.temp,E=C.estN&&T&&T.est?Object.values(T.est).find(x=>x.nome===C.estN):null,cp=E?{tb:E.tb,vivos:[],nome:E.nome,fases:[],id:'est'}:T&&T.copas&&T.copas[C.id];if(!cp)return;
+ if(C.grupo){const H=cp.tb[M.hid],A=cp.tb[M.aid];if(!H||!A)return;H.gp+=n[0]-o[0];H.gc+=n[1]-o[1];A.gp+=n[1]-o[1];A.gc+=n[0]-o[0];
+  const des=(x,y,s2)=>{if(x>y){H.v+=s2;H.p+=3*s2;A.d+=s2}else if(x<y){A.v+=s2;A.p+=3*s2;H.d+=s2}else{H.e+=s2;A.e+=s2;H.p+=s2;A.p+=s2}};des(o[0],o[1],-1);des(n[0],n[1],1);return}
+ const a=ent(C.ab[0]),b=ent(C.ab[1]),X=f.x;let ga=0,gb=0;X.jogos.forEach(jj=>{const gh=jj===f.j?n[0]:jj.gh,gx=jj===f.j?n[1]:jj.gx;if(jj.h===a.nome){ga+=gh;gb+=gx}else{ga+=gx;gb+=gh}});
+ const L=X.jogos[X.jogos.length-1],velho=ent(C.w);let w=ga>gb?a:gb>ga?b:null,pen=false;
+ if(!w){pen=true;if(X.pen)w=velho;else{w=R()<.5+(a.f-b.f)*.01?a:b;X.pen=disputaPen([L.h,L.a],w.nome===L.h?0:1);X.penOk=0}}else X.pen=null;
+ const l=w===a?b:a,fase=C.fase,fin=fase==='Final';
+ if(w.id!==velho.id){const ix=cp.vivos.indexOf(velho.id);if(ix>=0)cp.vivos[ix]=w.id;const P=PREMCOPA[cp.id]||{};
+  if(E){if(fin){E.camp=w.id;E.vice=l.id;if(E.ord){const i1=E.ord.indexOf(w.id),i2=E.ord.indexOf(l.id);if(i1>=0&&i2>=0){E.ord[i1]=l.id;E.ord[i2]=w.id}}}else if(E.fin){const ix=E.fin.indexOf(velho.id);if(ix>=0)E.fin[ix]=w.id}}
+  else if(fin){cp.camp=w.id;cp.vice=l.id;pagaCopa(w.id,(P.camp||0)-(P.vice||0));pagaCopa(l.id,(P.vice||0)-(P.camp||0))}
+  else{const av=(Array.isArray(P.av)?P.av[C.i]:P.av&&P.av[cp.fases[C.i+1]])||0;pagaCopa(w.id,av);pagaCopa(l.id,-av)}
+  X.jogos.forEach(jj=>{if(jj.meta&&jj.meta.copa)jj.meta.copa.w=w.id});
+  addLog(`🔄 Com as mudanças no jogo, ${w.nome} ${fin?'ficou com o título':'ficou com a vaga'} da ${cp.nome}${fin?'':' ('+fase+')'}.`)}
+ X.fim=`${X.jogos.length>1?`Agregado: ${a.nome} ${ga} x ${gb} ${b.nome}. `:''}${pen?'Decisão nos pênaltis: ':''}${w.nome} ${cp.id==='pb'?'SOBE PRA SÉRIE A! ⬆️':fin?'é CAMPEÃO! 🏆':E?'vai pra final.':'avança.'}`;X.ganhou=!w.fake&&w.cota>0;X.empate=false}
 function grupoOrd(cp,g){return g.slice().sort((x,y)=>{const a=cp.tb[x],b=cp.tb[y];return b.p-a.p||(b.gp-b.gc)-(a.gp-a.gc)||b.gp-a.gp})}
 function tCopa(cp){if(!cp)return '<p class="sm mut">Essa copa começa junto com a temporada.</p>';
  const meu=id=>{const c=ent(id);return !c.fake&&c.cota};
@@ -1678,6 +1699,7 @@ function jogoInterativo(f,gols,linhaFn,meu){const M=f.j.meta;if(!M)return null;c
  return I}
 /* aplica o resultado novo (depois das mudanças) na tabela, nos números dos jogadores e nas mensagens */
 function corrigeJogo(f,I){const M=f.j.meta,h=cl(M.hid),a=cl(M.aid),st=I.st,o=[M.gh,M.ga],n=[f.j.gh,f.j.gx],k=M.k;
+ if(M.copa)try{corrigeCopa(f,o,n)}catch(e){console.error(e)}
  const H=h[k],A=a[k];if(H&&A){H.gp+=n[0]-o[0];H.gc+=n[1]-o[1];A.gp+=n[1]-o[1];A.gc+=n[0]-o[0];
   const des=(x,y,s2)=>{if(x>y){H.v+=s2;H.p+=3*s2;A.d+=s2}else if(x<y){A.v+=s2;A.p+=3*s2;H.d+=s2}else{H.e+=s2;A.e+=s2;H.p+=s2;A.p+=s2}};des(o[0],o[1],-1);des(n[0],n[1],1)}
  const pj=id=>id&&(h.elenco.find(p=>p.id===id)||a.elenco.find(p=>p.id===id));
@@ -3302,7 +3324,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=98,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=99,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
