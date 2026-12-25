@@ -1564,7 +1564,9 @@ function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=d
   const[l,ok]=P.seq[k],x=vestir(l),Cf=P.cfg||{},erro=ok?null:(Cf.erro||(R()<.65?'def':'fora'));
   /* canto: esquerda, direita, meia-altura ou no meio (cavadinha); o goleiro escolhe um lado ou fica */
   let lado=wpick([-1,-.6,0,.6,1],x=>({'-1':3,'-0.6':2,'0':1,'0.6':2,'1':3})[String(x)]);if(Cf.lado!=null)lado=Cf.lado;if(erro==='fora'&&!lado)lado=pick([-1,1]);
-  const alto=Cf.alto!=null?Cf.alto:R()<.35,canhoto=R()<.3,gkLado=erro==='def'?Math.sign(lado)||0:ok?(lado===0?pick([-1,1]):R()<.7?-Math.sign(lado):R()<.5?0:Math.sign(lado)*.4):pick([-1,0,1]);
+  let alto=Cf.alto!=null?Cf.alto:R()<.35;const canhoto=R()<.3,gkLado=erro==='def'?Math.sign(lado)||0:ok?(lado===0?pick([-1,1]):R()<.7?-Math.sign(lado):0):pick([-1,0,1]);
+  /* gol com o goleiro parado: a bola vai no ângulo, longe da mão dele */
+  if(ok&&gkLado===0&&Cf.lado==null){lado=Math.sign(lado)||pick([-1,1]);alto=true}
   const ix=canhoto?240:150;
   cap.textContent=`${x.num?x.num+' · ':''}${x.n||P.t[l]} cobra pelo ${P.t[l]}…`;msg.className='pkMsg';
   T($('.pkK'),`translate(${ix} 412)`);T($('.pkGk'),'translate(195 175)');T($('.pkBola'),'translate(195 314)');
@@ -3287,7 +3289,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=94,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=95,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
