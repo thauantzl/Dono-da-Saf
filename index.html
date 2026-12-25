@@ -2858,7 +2858,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=42,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=43,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -3034,17 +3034,21 @@ function quadroEmpTime(c){let l;try{l=listaEmp(c)}catch(e){c.emp=null;try{l=list
  ${top.map(p=>{const g=gs.get(p);return `<div class="item"><div class="tx"><b>${esc(p.nome)} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span> · pot. ${estrelas(p)} · 🕴️ ${esc(p.emp)}<br>💰 <span style="color:#fff;font-weight:700">${fmt(p.preco)}</span> · <span class="${g>.05?'pos':'mut'}" style="font-weight:700">${g>=0?'+':''}${g.toFixed(1)} over</span></span></div><button type="button" class="btn mini" ${jan?'':'disabled'} onclick="contratarEmp('${c.id}','${p.id}')">${jan?'Contratar':'🔒'}</button></div>`}).join('')}
  <button type="button" class="btn sec" style="width:100%;margin-top:6px" onclick="abrirEmpresarios('${c.id}')">Ver todos (${l.length})</button>`}
 function avisoEmp(res){if(!janelaAberta())return;meus().forEach(c=>{try{const l=listaEmp(c),b=l.slice().sort((x,y)=>y.over-x.over)[0];if(b&&R()<.6)res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:`🕴️ ${b.emp} oferece ${b.nome} (${b.pos}, ${b.idade} anos, over ${b.over}) por ${fmt(b.preco)}. Veja na aba Time.`,r:'🕴️'})}catch(e){}})}
-function listaEmp(c){const k=s.ano+'-'+(s.temp&&s.temp.ano===s.ano?s.temp.rodada:0);if(c.emp&&c.emp.k===k)return c.emp.l;
+function listaEmp(c){const k='v2-'+s.ano+'-'+(s.temp&&s.temp.ano===s.ano?s.temp.rodada:0);if(c.emp&&c.emp.k===k)return c.emp.l;
  const mk=(idade,over,pot)=>{const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade,over:clamp(Math.round(over),45,93),ob:obDe(c),emp:pick(EMPRES)};p.pot=clamp(Math.round(pot!=null?pot:p.over),p.over,95);potDe(p);return p};
- const l=Array.from({length:ri(4,6)},()=>{const idade=ri(20,32),o=c.f+ri(-2,5);return mk(idade,o,idade<=23?o+ri(1,7):null)});
+ /* livres costumam ser abaixo do nível do time; de vez em quando aparece uma boa oportunidade */
+ const l=Array.from({length:ri(4,6)},()=>{const idade=ri(20,33),o=Math.min(c.f+(R()<.15?ri(-1,2):ri(-10,-2)),84)-(idade>=31?ri(0,2):0);return mk(idade,o,idade<=23?o+ri(1,7):null)});
  /* 1 ou 2 promessas: garotos com potencial alto, ainda baratos */
  for(let n=ri(1,2);n>0;n--){const o=c.f+ri(-9,-3);l.push(mk(ri(17,19),o,Math.min(o+ri(6,14),R()<.1?93:88)))}
+ /* de onde ele veio: clube de nível parecido (liberado, rescindiu ou sem renovar); garoto vem da base */
+ const exDe=p=>{const op=s.clubes.filter(x=>x.id!==c.id&&!x.fake&&Math.abs((x.f||60)-p.over)<=5);const x=op.length?pick(op):null;return x?x.nome:null};
+ l.forEach(p=>{p.ex=exDe(p);p.exT=p.idade<=19?'base':pick(['fim de contrato','rescindiu','liberado'])});
  c.emp={k,l:l.map(p=>{const v=vj(p);p.preco=Math.round(v*rnd(.85,1.02)/1e5)*1e5;p.luvas=p.idade<=19?0:Math.round(v*Math.min(.2,luvasPct(interesse(p,c,c,15).v)*.5)/1e5)*1e5;p.preco+=p.luvas;return p}).sort((a,b)=>b.over-a.over)};return c.emp.l}
 function abrirEmpresarios(cid){try{abrirEmp2(cid)}catch(e){const c=cl(cid);if(c){c.emp=null;try{abrirEmp2(cid);return}catch(e2){}}toast('⚠️ Erro ao abrir os empresários: '+(e&&e.message||e))}}
 function abrirEmp2(cid){const c=cl(cid),jan=janelaAberta();elenco(c);const l=listaEmp(c);syncF(c);
  openModal(`<p class="sm mut">${esc(c.nome)} · over ${c.f.toFixed(1)}</p><h2>🕴️ Empresários oferecem</h2>${avisoCheio(c)}<p class="sm mut" style="margin:2px 0 8px">Jogadores sem clube ou liberados. A lista muda a cada bloco de rodadas. Preço já inclui a comissão do empresário.</p>${jan?'':`<div class="alerta sm">🔒 Janela de transferências fechada. Dá pra ver os jogadores, mas só contrata de junho a setembro, ou da pré-temporada até abril.</div>`}
  ${selPag(c,'ePag')}
- ${l.length?l.map(p=>{const ganho=dF(c,()=>{c.elenco.push(p)});c.elenco=c.elenco.filter(x=>x!==p);syncF(c);return `<div class="item"><div class="tx"><b>${esc(p.nome)} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span> · pot. ${estrelas(p)} · vale ${fmt(vj(p))}<br>${esc(p.emp)} pede <b style="color:#fff">${fmt(p.preco)}</b>${p.luvas?` (inclui ${fmt(p.luvas)} de luvas)`:''} · ${ganho>0.05?`<span class="pos">over do time +${ganho.toFixed(1)}</span>`:'não entra de titular'}</span></div>
+ ${l.length?l.map(p=>{const ganho=dF(c,()=>{c.elenco.push(p)});c.elenco=c.elenco.filter(x=>x!==p);syncF(c);return `<div class="item"><div class="tx"><b>${esc(p.nome)} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">${p.ex?`<span style="display:flex;align-items:center;gap:6px;margin:2px 0">${(()=>{const x=clPorNome(p.ex);return x&&x.id?escudo(x,16):''})()}<span><b style="color:#c9d1d9">${p.exT==='base'?'Base do '+esc(p.ex):'Ex-'+esc(p.ex)}</b>${p.exT!=='base'?` · ${p.exT}`:''}</span></span>`:''}${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span> · pot. ${estrelas(p)} · vale ${fmt(vj(p))}<br>${esc(p.emp)} pede <b style="color:#fff">${fmt(p.preco)}</b>${p.luvas?` (inclui ${fmt(p.luvas)} de luvas)`:''} · ${ganho>0.05?`<span class="pos">over do time +${ganho.toFixed(1)}</span>`:'não entra de titular'}</span></div>
   <button type="button" class="btn mini" ${jan?'':'disabled'} onclick="contratarEmp('${c.id}','${p.id}')">${jan?'Contratar':'🔒'}</button></div>`}).join(''):'<p class="sm mut">Ninguém novo por enquanto. Volte depois do próximo bloco de rodadas.</p>'}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
 function contratarEmp(cid,jid){if(!checaJanela())return;const c=cl(cid),p=listaEmp(c).find(x=>x.id===jid);if(!p)return;if(bloqCheio(c))return;const eP=document.getElementById('ePag');
