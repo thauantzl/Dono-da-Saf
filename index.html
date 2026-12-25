@@ -722,7 +722,7 @@ function simularAno(evMsg){
   c.vipVenda=0;const vipCx=(c.vipCx||0)+(c.vendaCx||0);if(c.vipCx)det.push(['💺 Venda antecipada de cadeiras VIP (já foi pro caixa do clube)',c.vipCx]);if(c.vendaCx)det.push(['💸 Venda de jogadores (já foi pro caixa do clube)',c.vendaCx]);c.vipCx=0;c.vendaCx=0;if(c.loja)det.push(['🛍️ Loja e produtos',lojaRec(c)]);if(manutX(c))det.push(['🧩 Manutenção das estruturas',-manutX(c)]);if(pr)det.push(['🏆 Premiações',pr]);
   if(c.premCopa)det.push(['🏆 Copas (premiação por fase)',c.premCopa]);c.premCopa=0;if(c.premEst)det.push(['🏆 Estadual (cota e premiação)',c.premEst]);c.premEst=0;
   if(c.vendasAno)det.push(['💸 Venda de jogadores',c.vendasAno]);c.vendasAno=0;
-  det.push(['👕 Folha salarial',-folhaDe(c,RB)],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços e parcelas)',-c.comprasAno]);c.comprasAno=0;cobrarParcelas(c);if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=c.obrasPend||0;c.obrasPend=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
+  det.push(['👕 Folha salarial',-folhaDe(c,RB)],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços e parcelas)',-c.comprasAno]);c.comprasAno=0;cobrarParcelas(c);if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.cota>=51&&c.tBase)det.push(['🧑‍🏫 Treinador da base',-c.tBase.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=c.obrasPend||0;c.obrasPend=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
   c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0)-Math.round(vipCx);c.lucroUlt=l;
   const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0)-Math.round(vipCx);
   if(c.cota<51)dist=Math.round(recBruta*PART_REC); /* sócio: recebe % da receita, mesmo se o clube der prejuízo */
@@ -961,7 +961,7 @@ function quadroTecnico(c,dono){const t=tecPadrao(c);
 
 /* ===== caixa do clube mês a mês: receitas entram, salários, operação e dívida saem; se não der pra folha, atrasa ===== */
 const fxDe=c=>{if(!c.fx)c.fx={in:(c.vendasAno||0)+(c.premCopa||0)+(c.premEst||0),out:(c.comprasAno||0)+(c.obrasAno||0),liq:0};if(c.fx.in==null){c.fx.in=0;c.fx.out=0}return c.fx};
-const folhaMes=c=>Math.round((folhaDe(c,receitaBase(c))+(c.tec?c.tec.sal||0:0))/12);
+const folhaMes=c=>Math.round((folhaDe(c,receitaBase(c))+(c.tec?c.tec.sal||0:0)+(c.tBase?c.tBase.sal||0:0))/12);
 const reservaCx=c=>folhaMes(c)*2;
 function finMes(res,mes){meus().filter(c=>c.cota>=51).forEach(c=>{try{finMesC(c,res,mes)}catch(e){console.error(e)}})}
 function finMesC(c,res,mes){const f=fxDe(c),RB=receitaBase(c),A=finAtual(c),rec=A.rec.reduce((a,x)=>a+x[1],0)/12,op=(rbCusto(c,RB)*.24+(manutX(c)||0))/12,fm=folhaMes(c);
@@ -1031,9 +1031,9 @@ function quadroEstrutura(c,dono){const t=tecPadrao(c),pag=(tipo,x)=>dono&&(c[tip
 const BASE_MAX=15;
 const PEN=[['local','🔎','Peneira local',.002,3,[5,13],.02],['regional','🗺️','Peneira regional',.006,4,[7,16],.05],['nacional','🇧🇷','Peneira nacional',.015,5,[9,19],.09],['inter','🌍','Olheiros internacionais',.04,5,[11,23],.16]];
 const custoPen=(c,f)=>Math.max(5e4,Math.round(receitaBase(c)*f/5e4)*5e4);
-function novoJovem(c,faixa,joiaP){const B=c.cfb||0,o=clamp(Math.round(Math.min(64+B,c.f-rnd(10,18)+B)),38,66+B),joia=R()<joiaP+.01*(c.ct||0)+.015*B+.015*(c.olh||0);
+function novoJovem(c,faixa,joiaP){const TB=tbN(c),B=c.cfb||0,o=clamp(Math.round(Math.min(64+B,c.f-rnd(10,18)+B)),38,66+B),joia=R()<joiaP+.01*(c.ct||0)+.015*B+.015*(c.olh||0)+.012*TB;
  const p={id:'j'+Math.random().toString(36).slice(2,9),nome:nomeJog(c),pos:pick(Object.keys(POS)),idade:ri(15,18),over:o,base:true,ob:obDe(c)};
- p.pot=clamp(o+ri(faixa[0],faixa[1])+Math.round(.5*(c.ct||0))+B+(joia?ri(8,12):0),o,joia?94:87);return p}
+ p.pot=clamp(o+ri(faixa[0],faixa[1])+Math.round(.5*(c.ct||0))+B+Math.round(TB*.6)+(joia?ri(8,12):0),o,joia?94:87);return p}
 function revelarBase(c,log){c.baseJ=c.baseJ||[];const n=ri(1,3)+((c.cfb||0)>=3?1:0),nov=[];for(let k=0;k<n&&c.baseJ.length<BASE_MAX;k++){const p=novoJovem(c,[6,16],.05);c.baseJ.push(p);nov.push(p)}
  if(c.bex){if(!c.bexP)c.bexP=pick(Object.keys(BEXP));const N=BEXP[c.bexP];for(let k=0;k<(c.bex>=3?2:1)&&c.baseJ.length<BASE_MAX+2;k++){const p=novoJovem(c,[6+2*c.bex,16+2*c.bex],.05+.03*c.bex);p.nome=pick(N[0])+' '+pick(N[1]);p.ext=c.bexP;c.baseJ.push(p);nov.push(p)}}
  c.penAno=null;if(nov.length)log(`🌱 Base do ${c.nome}: ${nov.length} garoto${nov.length>1?'s':''} novo${nov.length>1?'s':''} no sub-20 (${nov.map(p=>`${p.nome}${p.ext?' ('+p.ext.split(' ').pop()+' base no exterior)':''}, ${p.idade} anos${p.pot>=86?' ⭐ joia':''}`).join('; ')}). Veja na aba Base.`)}
@@ -1045,11 +1045,27 @@ function aprovarPen(cid,jid){const c=cl(cid);c.baseJ=c.baseJ||[];if(c.baseJ.leng
  const p=(c.pen&&c.pen.l||[]).find(x=>x.id===jid);if(!p)return;c.pen.l=c.pen.l.filter(x=>x!==p);c.baseJ.push(p);save();render();toast(`✅ ${p.nome} aprovado na peneira e entrou na base.`)}
 function subirBase(cid,jid){const c=cl(cid),p=(c.baseJ||[]).find(x=>x.id===jid);if(!p)return;if(bloqCheio(c))return;c.baseJ=c.baseJ.filter(x=>x!==p);elenco(c).push(p);cortar(c);syncF(c);save();render();toast(`⬆️ ${p.nome} subiu pro profissional do ${c.nome}!`)}
 function dispensarBase(cid,jid){const c=cl(cid);c.baseJ=(c.baseJ||[]).filter(x=>x.id!==jid);save();render()}
+
+/* ===== treinador da base: acelera os garotos e revela gente melhor ===== */
+const tbN=c=>c&&c.cota>=51&&c.tBase?c.tBase.nivel:0;
+const TB_TXT=['','Esforçado','Bom formador','Formador respeitado','Referência em base','Lenda das categorias de base'];
+function tbOps(c){if(c.tbOps&&c.tbOps.ano===s.ano)return c.tbOps.l;const RB=receitaBase(c),l=[];const nv=[ri(1,2),ri(2,4),ri(3,5)];
+ nv.forEach(n=>l.push({nome:'Prof. '+pick(['Márcio','Edson','Cláudio','Valdir','Rogério','Adílson','Sérgio','Paulo','Renato','Wagner','Jair','Osmar','Ney','Luís','Celso','Rui'])+' '+pick(['Silva','Moura','Teixeira','Rocha','Pires','Castro','Lima','Barros','Assis','Prado','Nunes','Freitas','Campos','Vieira']),nivel:n,sal:Math.max(1.2e5,Math.round(RB*.0015*Math.pow(n,1.5)/1e4)*1e4)}));
+ c.tbOps={ano:s.ano,l};return l}
+function contratarTB(cid,i){const c=cl(cid),o=tbOps(c)[i];if(!o)return;const ant=c.tBase;
+ c.tBase=Object.assign({desde:s.ano},o);c.tbOps.l=c.tbOps.l.filter(x=>x!==o);feito(`🧑‍🏫 ${c.nome} contratou ${o.nome} (${'⭐'.repeat(o.nivel)}) pra base: ${salMes(o.sal)}${ant?` (no lugar de ${ant.nome})`:''}.`)}
+function demitirTB(cid){const c=cl(cid);if(!c.tBase)return;confirmar(`Dispensar <b>${esc(c.tBase.nome)}</b> da base? A multa é de 3 meses de salário (${fmt(Math.round(c.tBase.sal/4))}).`,()=>{c.obrasAno=(c.obrasAno||0)+Math.round(c.tBase.sal/4);const n=c.tBase.nome;c.tBase=null;fecharModal();feito(`👋 ${c.nome} dispensou ${n} da base.`)})}
+function quadroTB(c){const t=c.tBase,st=n=>'⭐'.repeat(n)+'<span style="opacity:.25">'+'⭐'.repeat(5-n)+'</span>';
+ let h=`<h3 style="margin:16px 0 4px">🧑‍🏫 Treinador da base</h3>`;
+ if(t)h+=`<div class="item"><div class="tx"><b>${esc(t.nome)}</b><span class="sm">${st(t.nivel)} · ${TB_TXT[t.nivel]}</span><br><span class="sm mut">${salMes(t.sal)} · garotos evoluem ${10*t.nivel}% mais rápido, potencial +${Math.round(t.nivel*.6)} e mais chance de joia</span></div><button type="button" class="btn sec mini" onclick="demitirTB('${c.id}')">Dispensar</button></div>`;
+ else h+=`<p class="sm mut" style="margin:0 0 6px">Sem treinador da base. Um bom formador faz os garotos (até 21 anos) evoluírem mais rápido, revela jovens com mais potencial e aumenta a chance de achar uma joia. O salário sai todo mês do caixa do clube.</p>`;
+ const ops=tbOps(c).filter(o=>!t||o.nivel>t.nivel);if(ops.length)h+=`<p class="sm" style="margin:8px 0 4px"><b>${t?'Disponíveis (melhores que o atual)':'Disponíveis'}</b></p>`+ops.map(o=>`<div class="item"><div class="tx"><b>${esc(o.nome)}</b><span class="sm">${st(o.nivel)} · ${TB_TXT[o.nivel]}</span><br><span class="sm mut">${salMes(o.sal)}</span></div><button type="button" class="btn mini" onclick="contratarTB('${c.id}',${tbOps(c).indexOf(o)})">Contratar</button></div>`).join('');
+ return h}
 function quadroBase(c,dono){const b=(c.baseJ||[]).slice().sort((x,y)=>y.pot-x.pot),pa=c.penAno&&c.penAno.ano===s.ano?c.penAno.n:0;
  const card=(p,acoes)=>`<div class="item"><div class="tx"><b>${esc(p.nome)} <span class="pill">${posTxt(p)}</span>${p.pot>=86?' <span class="pill" style="color:var(--ac);border-color:rgba(var(--acRGB),.4)">⭐ joia</span>':''}</b><span class="sm mut">${p.idade} anos · over <span style="color:#fff;font-weight:700">${p.over}</span>${p.dOver?` <span class="${p.dOver>0?'pos':'neg'}">${p.dOver>0?'▲':'▼'}${Math.abs(p.dOver)}</span>`:''} · pot. ${estrelas(p)} <b style="color:var(--ac)">${p.pot}</b><br>vale ${fmt(vj(p))}</span></div>${acoes}</div>`;
  let h=(dono?avisoCheio(c):'')+`<p class="sm mut" style="margin:0 0 6px">Sub-20 do clube: ${b.length}/${BASE_MAX} garotos. Eles evoluem todo ano (mais rápido com CT melhor). Aos 20 anos sobem sozinhos pro profissional.</p>`;
  h+=b.length?b.map(p=>card(p,dono?`<div style="display:flex;flex-direction:column;gap:5px"><button type="button" class="btn mini" onclick="subirBase('${c.id}','${p.id}')">⬆️ Subir</button><button type="button" class="btn sec mini" onclick="dispensarBase('${c.id}','${p.id}')">Dispensar</button></div>`:'')).join(''):'<p class="sm mut">Nenhum garoto na base ainda. Faça uma peneira ou espere a próxima temporada.</p>';
- if(dono){h+=`<h3 style="margin:16px 0 4px">🔎 Peneiras</h3><p class="sm mut" style="margin:0 0 6px">Até 2 por temporada (${pa}/2 feitas). Quanto mais cara, mais candidatos e maior a chance de achar uma joia. O custo é despesa do clube.</p>
+ if(dono){h+=quadroTB(c);h+=`<h3 style="margin:16px 0 4px">🔎 Peneiras</h3><p class="sm mut" style="margin:0 0 6px">Até 2 por temporada (${pa}/2 feitas). Quanto mais cara, mais candidatos e maior a chance de achar uma joia. O custo é despesa do clube.</p>
   ${PEN.map(([k,ic,n,f,q,fx,jp])=>`<div class="item"><div class="tx"><b>${ic} ${n}</b><span class="sm mut">${q} candidatos · potencial +${fx[0]} a +${fx[1]} · chance de joia ${Math.round((jp+.03*(c.ct||0))*100)}%</span></div><button type="button" class="btn mini" ${pa>=2?'disabled':''} onclick="fazerPeneira('${c.id}','${k}')">${fmt(custoPen(c,f))}</button></div>`).join('')}`;
   if(c.pen&&c.pen.l.length)h+=`<h3 style="margin:16px 0 4px">📋 Aprovados na ${esc(c.pen.tipo.toLowerCase())}</h3><p class="sm mut" style="margin:0 0 6px">Escolha quem entra na base (sem custo extra).</p>${c.pen.l.map(p=>card(p,`<button type="button" class="btn mini" onclick="aprovarPen('${c.id}','${p.id}')">Aprovar</button>`)).join('')}`}
  return h}
@@ -2147,11 +2163,11 @@ function botoesOrdem(c,p){if(!(c.cota>=51))return '';const sim=o=>{const x=p.ord
 /* ============ CONTRATOS ============ */
 const contratoDe=p=>{if(p.contrato==null)p.contrato=s.ano+ri(1,4);return p.contrato};
 const fimContrato=p=>contratoDe(p)<=s.ano;
-function renovar(cid,jid,anos){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;const x=Math.round(vj(p)*(.04*anos)/1e5)*1e5;
+function renovar(cid,jid,anos){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;if(c.cota>=51&&!window._renDireto)return abrirNegJog({tipo:'renov',bid:cid,jid,anos});const x=Math.round(vj(p)*(.04*anos)/1e5)*1e5;
  confirmar(`Renovar <b>${esc(p.nome)}</b> por mais <b>${anos} temporadas</b> (até ${Math.max(contratoDe(p),s.ano)+anos})?<br>Luvas e aumento: <b>${fmt(x)}</b> (despesa do clube).`,()=>{c.obrasAno=(c.obrasAno||0)+x;salDe(c,p);aumentoSal(c,p,1.1);p.contrato=Math.max(contratoDe(p),s.ano)+anos;p.insat=0;fecharModal();feito(`✍️ ${p.nome} renovou com o ${c.nome} até ${p.contrato} (${fmt(x)}).`)})}
 function quadroContrato(c,p){const f=contratoDe(p),meu=c.cota>=51;
  return `<div class="card"><h3>📄 Contrato</h3><p class="sm" style="margin:0 0 6px">Vai até o fim de <b>${f}</b>${f<=s.ano?' · <b class="neg">⚠️ último ano!</b> Se você não renovar, a diretoria renova sozinha por 2 anos no fim da temporada.':f===s.ano+1?' · <span class="neg">termina na próxima temporada</span>':''}</p>
- ${meu?`<div class="chips">${[2,3,4].map(n=>`<button type="button" class="chip" onclick="renovar('${c.id}','${p.id}',${n})">+${n} anos · ${fmt(Math.round(vj(p)*.04*n/1e5)*1e5)}</button>`).join('')}</div>`:f<=s.ano?'<p class="sm pos" style="margin:0">💡 Último ano de contrato: o clube aceita bem menos pra não perder ele de graça.</p>':''}</div>`}
+ ${meu?`<p class="sm" style="margin:0 0 6px">Ganha <b>${salMes(salDe(c,p))}</b>.</p><button type="button" class="btn mini" onclick="renovar('${c.id}','${p.id}',3)">✍️ Negociar renovação</button>`:f<=s.ano?'<p class="sm pos" style="margin:0">💡 Último ano de contrato: o clube aceita bem menos pra não perder ele de graça.</p>':''}</div>`}
 function fimContratos(log){s.clubes.forEach(c=>{if(!c.elenco)return;const meu=c.cota>=51,ren=[];let tot=0;c.elenco.forEach(p=>{if(!fimContrato(p))return;
   if(p.empDe)return;if(!meu){p.contrato=s.ano+ri(2,4);return}const x=Math.round(vj(p)*.08/1e5)*1e5;tot+=x;salDe(c,p);aumentoSal(c,p,1.05);p.contrato=s.ano+2;ren.push(p)});
  /* clubes do dono: a diretoria renova sozinha por 2 anos (luvas entram como despesa da próxima temporada) */
@@ -2772,7 +2788,7 @@ function cortar(c){if(c.cota>=51)return;const t=titulares(c).set,lim=limElenco(c
  if(fora.length&&c.cota>=51){const m=`📋 Elenco do ${c.nome} estava cheio: ${fora.map(p=>`${p.nome} (over ${p.over})`).join(', ')} ${fora.length>1?'foram dispensados':'foi dispensado'}.`;addLog(m);setTimeout(()=>toast(m),900)}}
 function ajustarSave(){try{s.clubes.forEach(c=>{if(c.custom)aplicaCustom(c)})}catch(e){}
  /* vendas de jogador agora são receita da temporada: o que tinha ido direto pro caixa volta pras receitas */
- if(!s.vendaRec){s.vendaRec=1;try{s.clubes.forEach(c=>{if(c.vendaCx>0){const t=Math.min(Math.max(0,c.caixa||0),c.vendaCx);c.caixa=(c.caixa||0)-t;c.vendasAno=(c.vendasAno||0)+t;c.vendaCx=0}})}catch(e){}}if(!s.fxMig){s.fxMig=1;try{s.clubes.forEach(c=>{if(!(c.cota>=51)||c.fx)return;const f=fxDe(c),v=f.in;if(v>0){c.caixa=(c.caixa||0)+v;f.liq+=v}})}catch(e){}}meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
+ if(!s.semBet){s.semBet=1;try{const tr=x=>{if(x&&typeof x==='object'){for(const k in x){const v=x[k];if(typeof v==='string'&&/Bet Norte/.test(v))x[k]=v.replace(/Bet Norte/g,'Gás Rápido');else if(v&&typeof v==='object')tr(v)}}};tr(s.clubes);tr(s.feed);tr(s.log)}catch(e){}}if(!s.vendaRec){s.vendaRec=1;try{s.clubes.forEach(c=>{if(c.vendaCx>0){const t=Math.min(Math.max(0,c.caixa||0),c.vendaCx);c.caixa=(c.caixa||0)-t;c.vendasAno=(c.vendasAno||0)+t;c.vendaCx=0}})}catch(e){}}if(!s.fxMig){s.fxMig=1;try{s.clubes.forEach(c=>{if(!(c.cota>=51)||c.fx)return;const f=fxDe(c),v=f.in;if(v>0){c.caixa=(c.caixa||0)+v;f.liq+=v}})}catch(e){}}meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
  if(gap>3){const t=titulares(c).set,add=Math.round((gap-3)*11/t.size);t.forEach(p=>p.over=clamp(p.over+add,40,97))}
  c.bonus=clamp(c.f-xi(c),-3,3);syncF(c)})}
 /* valor por posição: atacante e meia valem mais, goleiro e zagueiro menos (como no mercado real) */
@@ -2859,6 +2875,47 @@ function interesse(p,de,b,extra){const nv=clamp((b.f-p.over)*5,-60,20),lg=(prest
 const luvasPct=i=>i>=60?0:i>=35?clamp((60-i)/25*.4+.1,.1,.5):.5+(35-i)*.045;
 function intTxt(p,de,b,extra){const I=interesse(p,de,b,extra);const cor=I.v>=60?'pos':I.v>=35?'':'neg';
  return `Interesse em ir pro ${esc(b.nome)}: <b class="${cor}">${I.v}/100</b> · ${I.v>=60?'topa vir':I.v>=35?`topa, mas cobra luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`:`🤔 não está convencido (${esc(I.motivo)}). Só vem com um caminhão de dinheiro: luvas de ${Math.round(luvasPct(I.v)*100)}% (${fmt(vj(p)*luvasPct(I.v))})`}`}
+
+/* ===== negociação com o jogador: salário, luvas e anos de contrato ===== */
+let negP=null;
+function abrirNegJog(o){const b=cl(o.bid),p=o.tipo==='contr'?elenco(cl(o.cid)).find(x=>x.id===o.jid):elenco(b).find(x=>x.id===o.jid);if(!p||!b)return;
+ const pr=persDe(p),renov=o.tipo==='renov',atual=renov?salDe(b,p):0;
+ let sp=renov?Math.max(atual*1.08,salPede(b,p)*1.05):salPede(b,Object.assign({},p,{custo:1}));
+ if(pr==='polem'||pr==='balada')sp*=1.08;if(renov&&fimContrato(p))sp*=1.06;sp=Math.round(sp/1e4)*1e4;
+ let lp=renov?Math.round(vj(p)*.1/1e5)*1e5:Math.max(o.lv||0,Math.round(vj(p)*.05/1e5)*1e5);
+ const ap=p.idade>=31?(renov?2:3):p.idade<=22?5:4;
+ const lim=1-(pr==='prof'?.04:0)+(pr==='polem'?.04:0)-(renov&&p.feliz===s.ano?.04:0)+(o.I!=null?clamp((40-o.I)/400,-.06,.06):0);
+ negP=Object.assign(o,{pNome:p.nome,sp,lp,ap,lim,atual,sal:sp,lv:lp,anos:ap,tent:0,msg:'',pr});renderNegJog()}
+function negNota(n){const fa=1-.12*Math.abs(n.anos-n.ap);return .62*(n.sal/n.sp)+.28*(n.lp?n.lv/n.lp:1)+.1*fa}
+function renderNegJog(){const n=negP,b=cl(n.bid),p=n.tipo==='contr'?elenco(cl(n.cid)).find(x=>x.id===n.jid):elenco(b).find(x=>x.id===n.jid);if(!p)return;
+ const ch=(lst,cur,fn)=>`<div class="chips">${lst.map(([v,t])=>`<button type="button" class="chip ${Math.abs(v-cur)<1?'on':''}" onclick="${fn}(${v})">${t}</button>`).join('')}</div>`;
+ const fs=[.8,.9,1,1.1,1.2].map(f=>Math.round(n.sp*f/1e4)*1e4),fl=[0,.5,1,1.5].map(f=>Math.round(n.lp*f/1e5)*1e5);if(!fs.includes(n.sal))fs.push(n.sal);if(!fl.includes(n.lv))fl.push(n.lv);fs.sort((a,b)=>a-b);fl.sort((a,b)=>a-b);
+ const nota=negNota(n),cor=nota>=n.lim?'pos':nota>=n.lim-.1?'':'neg',humorTx=nota>=n.lim?'😀 Parece que ele vai topar':nota>=n.lim-.1?'🤔 Ele pode pedir um ajuste':'😒 Ele não vai gostar';
+ openModal(`<p class="sm mut">${n.tipo==='contr'?`O ${esc(cl(n.cid).nome)} aceitou ${fmt(n.of)}. Agora é com o jogador.`:`Renovação com o ${esc(b.nome)}`} · conversa ${n.tent+1} de 3</p>
+ <h2>✍️ ${esc(p.nome)}</h2><p class="sm mut" style="margin:2px 0 8px">${posNome(p)} · ${p.idade} anos · over ${p.over} · ${PERS[n.pr][0]} ${PERS[n.pr][1]}${n.atual?` · hoje ganha ${salMes(n.atual)}`:''}</p>
+ <div class="box" style="margin:0 0 10px"><b class="sm">📋 O empresário pede</b><p class="sm" style="margin:4px 0 0">Salário <b>${salMes(n.sp)}</b> · luvas <b>${fmt(n.lp)}</b> · <b>${n.ap} anos</b> de contrato</p></div>
+ ${n.msg?`<div class="card sm">${n.msg}</div>`:''}
+ <p class="sm" style="margin:8px 0 4px"><b>💰 Salário</b> <span class="mut">(sai todo mês do caixa)</span></p>${ch(fs.map(v=>[v,salMes(v)]),n.sal,'negSal')}
+ <p class="sm" style="margin:8px 0 4px"><b>🎁 Luvas</b> <span class="mut">(pago uma vez, pelo clube)</span></p>${ch(fl.map(v=>[v,v?fmt(v):'Sem luvas']),n.lv,'negLv')}
+ <p class="sm" style="margin:8px 0 4px"><b>📄 Contrato</b></p>${ch([1,2,3,4,5].map(v=>[v,v+(v>1?' anos':' ano')]),n.anos,'negAnos')}
+ <p class="sm ${cor}" style="margin:10px 0 0">${humorTx}</p>
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="enviarNegJog()">Fazer a proposta</button><button type="button" class="btn sec" onclick="desistirNegJog()">Desistir</button></div>`)}
+function negSal(v){negP.sal=v;renderNegJog()}function negLv(v){negP.lv=v;renderNegJog()}function negAnos(v){negP.anos=v;renderNegJog()}
+function desistirNegJog(){const n=negP;negP=null;if(n&&n.tipo==='contr'){negJ=null}fecharModal();toast('Negociação encerrada.')}
+function enviarNegJog(){const n=negP;if(!n)return;const nota=negNota(n),b=cl(n.bid);
+ if(nota>=n.lim)return fechaNegJog();
+ n.tent++;
+ if(n.tent>=3){negP=null;if(n.tipo==='contr'){const p=elenco(cl(n.cid)).find(x=>x.id===n.jid);if(p)p.fechado=s.ano;negJ=null}fecharModal();return feito(n.tipo==='contr'?`🚫 ${n.pNome} não aceitou as condições do ${b.nome} e a contratação caiu.`:`😤 ${n.pNome} não gostou da proposta de renovação e encerrou a conversa por agora.`)}
+ /* contraproposta do empresário: cede um pouco no que você menos deu */
+ const fs=n.sal/n.sp,fl=n.lp?n.lv/n.lp:1;if(fs<fl){n.sp=Math.round((n.sp*.97)/1e4)*1e4}else{n.lp=Math.round(n.lp*.85/1e5)*1e5}
+ n.lim=Math.max(.9,n.lim-.01);
+ n.msg=nota>=n.lim-.1?`🤏 Chegou perto. O empresário baixou um pouco o pedido: agora quer ${salMes(n.sp)} e ${fmt(n.lp)} de luvas.`:`🙅 Muito abaixo do que ele quer. O empresário ainda pede ${salMes(n.sp)} e ${fmt(n.lp)} de luvas. Mais ${3-n.tent} conversa${3-n.tent>1?'s':''}.`;
+ renderNegJog()}
+function fechaNegJog(){const n=negP;negP=null;const b=cl(n.bid);
+ if(n.tipo==='contr'){window._negFim={sal:n.sal,lv:n.lv,anos:n.anos};document.body.insertAdjacentHTML('beforeend',`<div id="negTmp" hidden><input id="pVal" value="${n.of}"><select id="pBuy"><option value="${n.bid}" selected></option></select><select id="pPag"><option value="${n.modo}" selected></option></select></div>`);
+  try{enviarProposta()}finally{const t=document.getElementById('negTmp');if(t)t.remove();window._negFim=null}return}
+ const p=elenco(b).find(x=>x.id===n.jid);if(!p)return;c_ren(b,p,n)}
+function c_ren(c,p,n){c.obrasAno=(c.obrasAno||0)+n.lv;p.sal=n.sal;p.salC=c.id;p.contrato=Math.max(contratoDe(p),s.ano)+n.anos;p.insat=0;fecharModal();feito(`✍️ ${p.nome} renovou com o ${c.nome} até ${p.contrato}: ${salMes(n.sal)}${n.lv?` e ${fmt(n.lv)} de luvas`:''}.`)}
 function proposta(cid,jid){if(!checaJanela())return;const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;if(p.empDe)return toast('Esse jogador está emprestado: o clube dono dele não negocia agora.');
  pedidoDe(p,c);
  if(!negJ||negJ.jid!==jid)negJ={cid,jid,tent:0,msg:''};renderProposta()}
@@ -2879,12 +2936,13 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
  const I=interesse(p,c,b);
  const lv=Math.round(vj(p)*luvasPct(I.v)/1e5)*1e5,tot=of+lv;
  if(modo==='eu'&&tot>s.dinheiro)return toast('Dinheiro insuficiente'+(lv?` (oferta + luvas de ${fmt(lv)}).`:'.'));if(false)return toast(`O ${b.nome} só pode gastar mais ${fmt(orcLivre(b))} nesta temporada${lv?` (oferta + luvas de ${fmt(lv)})`:''}.`);
- {const rg=rivalG();if(rg&&!negJ.rv&&of>=p.pedido*.9&&R()<.22){negJ.rv=1;const rc=rg.l.map(([n])=>clPorNome(n)).filter(x=>x&&x.id&&x.id!==c.id)[0];if(rc){p.pedido=Math.round(p.pedido*1.15/1e5)*1e5;negJ.msg=`😈 O ${rc.nome}, do grupo rival (${rg.nome}), entrou na disputa por ${p.nome}! O ${c.nome} agora pede ${fmt(p.pedido)}.`;rivalProvoca('disputa',b,rc,'');save();toast(negJ.msg);return renderProposta()}}}
- if(of>=p.pedido){pagar(b,tot,modo,`${p.nome} (do ${c.nome})`,p.id);c.elenco=c.elenco.filter(x=>x!==p);
+ {const rg=rivalG();if(rg&&!negJ.rv&&!negJ.ok&&of>=p.pedido*.9&&R()<.22){negJ.rv=1;const rc=rg.l.map(([n])=>clPorNome(n)).filter(x=>x&&x.id&&x.id!==c.id)[0];if(rc){p.pedido=Math.round(p.pedido*1.15/1e5)*1e5;negJ.msg=`😈 O ${rc.nome}, do grupo rival (${rg.nome}), entrou na disputa por ${p.nome}! O ${c.nome} agora pede ${fmt(p.pedido)}.`;rivalProvoca('disputa',b,rc,'');save();toast(negJ.msg);return renderProposta()}}}
+ if(of>=p.pedido&&b.cota>=51&&!negJ.ok){negJ.ok=1;negJ.of=of;negJ.buy=b.id;negJ.modo=modo;return abrirNegJog({tipo:'contr',cid:c.id,bid:b.id,jid:p.id,of,modo,lv,I:I.v})}
+ if(of>=p.pedido){const nc=window._negFim;window._negFim=null;const lvF=nc?nc.lv:lv,totF=of+lvF;pagar(b,totF,modo,`${p.nome} (do ${c.nome})`,p.id);c.elenco=c.elenco.filter(x=>x!==p);
   const perda=clamp((p.over-c.f+6)*.12,.2,2),ganho=clamp((p.over-b.f)*.15,.1,3),a=b.f;
   c.f=Math.round((c.f-perda)*10)/10;
-  elenco(b).push({nac:nacDe(p,c),id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:tot,contrato:s.ano+ri(3,5),st:p.st,car:p.car,hist:p.hist});cortar(b);syncF(b);
-  negJ=null;fecharModal();postContrat(b,p.nome,p.pos,p.over,c.nome,of,'');return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lv?` + ${fmt(lv)} de luvas`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
+  elenco(b).push(Object.assign({nac:nacDe(p,c),id:p.id,nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,pot:potDe(p),custo:totF,contrato:s.ano+ri(3,5),st:p.st,car:p.car,hist:p.hist,pers:p.pers},nc?{sal:nc.sal,salC:b.id,contrato:s.ano+nc.anos}:{}));cortar(b);syncF(b);
+  negJ=null;fecharModal();postContrat(b,p.nome,p.pos,p.over,c.nome,of,'');return feito(`✍️ ${b.nome} contratou ${p.nome} (over ${p.over}) do ${c.nome} por ${fmt(of)}${lvF?` + ${fmt(lvF)} de luvas`:''}${nc?` · salário ${salMes(nc.sal)} até ${s.ano+nc.anos}`:''}${I.v<35?' 💰 Convencido pelo caminhão de dinheiro':''}. Over do ${b.nome}: ${a.toFixed(1)} → ${b.f.toFixed(1)}.`)}
  negJ.tent++;
  if(negJ.tent>=3){p.fechado=s.ano;negJ=null;fecharModal();return feito(`🚫 O ${c.nome} encerrou a conversa por ${p.nome}. Só ano que vem.`)}
  negJ.msg=of>=p.pedido*.85?`Chegou perto! O ${c.nome} aceita por ${fmt(p.pedido)}. Já deixei esse valor na oferta.`:`O ${c.nome} recusou: oferta muito baixa. Eles querem ${fmt(p.pedido)}, já deixei esse valor na oferta.`;
@@ -2892,10 +2950,10 @@ function enviarProposta(){const c=cl(negJ.cid),p=elenco(c).find(x=>x.id===negJ.j
 /* evolução durante a temporada (todo mês, nos seus clubes): o garoto que joga vai subindo aos poucos; o resto vem no fim do ano */
 function evoMes(res){if(!s.temp||s.temp.ano!==s.ano)return;meus().forEach(c=>{if(!c.elenco)return;const tit=titulares(c).set,jjo=p=>p.st&&p.st.ano===s.ano?p.st.j:0,mxJ=Math.max(1,...c.elenco.map(jjo)),sub=[];
  c.elenco.forEach(p=>{const q=potDe(p),i=p.idade;if(i>26||p.over>=q||lesionado(p))return;if((p.evoAno||0)!==s.ano){p.evoAno=s.ano;p.evoTemp=0;p.evoAcc=0}
-  const taxa=(i<=20?.35:i<=23?.3:.25)*(tit.has(p)?1.25:jjo(p)/mxJ>=.5?1.0:jjo(p)/mxJ>=.25?.8:.65)*(1+.2*(c.ct||0))*(persDe(p)==='prof'?1.2:persDe(p)==='balada'?.75:1),E=(q-p.over)*taxa;
+  const taxa=(i<=20?.35:i<=23?.3:.25)*(tit.has(p)?1.25:jjo(p)/mxJ>=.5?1.0:jjo(p)/mxJ>=.25?.8:.65)*(1+.2*(c.ct||0))*(persDe(p)==='prof'?1.2:persDe(p)==='balada'?.75:1)*(i<=21?1+.1*tbN(c):1),E=(q-p.over)*taxa;
   p.evoAcc=(p.evoAcc||0)+E*.06+rnd(-.05,.12);if(p.evoAcc>=1&&p.over<q){p.evoAcc-=1;p.over++;p.evoTemp=(p.evoTemp||0)+1;sub.push(p)}});
  if(sub.length){syncF(c);res.push({c:c.nome,rod:s.temp.rodada||0,txt:`📈 Evolução do mês no ${c.nome}: ${sub.slice(0,5).map(p=>`${p.nome} → over ${p.over}`).join(', ')}${sub.length>5?` e mais ${sub.length-5}`:''}.`,r:'📈'})}})}
-function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob=[];c.baseJ.forEach(p=>{const g=p.pot-p.over,d=g>0?clamp(Math.round(g*.3*(1+.1*(c.ct||0)+.15*(c.cfb||0))+rnd(-1,1.5)),0,g):0;p.idade++;p.over=clamp(p.over+d,38,95);p.dOver=d});
+function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob=[];c.baseJ.forEach(p=>{const g=p.pot-p.over,d=g>0?clamp(Math.round(g*.3*(1+.1*(c.ct||0)+.15*(c.cfb||0)+.12*tbN(c))+rnd(-1,1.5)),0,g):0;p.idade++;p.over=clamp(p.over+d,38,95);p.dOver=d});
   c.baseJ=c.baseJ.filter(p=>{if(p.idade>=20){sob.push(p);elenco(c).push(p);return false}return true});if(sob.length){cortar(c);if(c.cota>0)addLog(`⬆️ ${c.nome}: ${sob.map(p=>p.nome).join(', ')} ${sob.length>1?'completaram':'completou'} 20 anos e ${sob.length>1?'subiram':'subiu'} pro profissional.`)}}
  if(!c.elenco)return;const meu=c.cota>=51,tit=titulares(c).set,ant={},jjo=p=>p.st&&p.st.ano===s.ano?p.st.j:0,mxJ=Math.max(1,...c.elenco.map(jjo));
  c.elenco.forEach(p=>{const e0=p.evoAno===s.ano?(p.evoTemp||0):0;ant[p.id]=[p.over-e0,vj(p)];const q=potDe(p),i=p.idade;let d;
@@ -3138,7 +3196,7 @@ function render(){aplicaAcento();vaChecar();const app=document.getElementById('a
 /* ---------- patrocínio máster ----------
  Referência real: Flamengo/Betano ~R$ 268 mi/ano, Corinthians ~R$ 150 mi, Palmeiras ~R$ 100 mi,
  Fluminense ~R$ 86 mi, Vasco ~R$ 70 mi, Bahia ~R$ 19 mi, Vitória ~R$ 10 mi (2025/2026). */
-const MARCAS=['Banco Áureo','Velox Telecom','Nexa Energia','Fly Brasil','Mercado Sol','Atlas Seguros','Tropical Bebidas','Orbit Tech','Rota Logística','Prisma Saúde','Vértice Motors','Azul Petróleo'];
+const MARCAS=['Banco Áureo', 'Velox Telecom', 'Nexa Energia', 'Fly Brasil', 'Mercado Sol', 'Atlas Seguros', 'Tropical Bebidas', 'Orbit Tech', 'Rota Logística', 'Prisma Saúde', 'Vértice Motors', 'Azul Petróleo', 'Banco Horizonte', 'Conecta Fibra', 'Solar Vivo', 'Aerolínea Tucano', 'Magazine Estrela', 'Guardião Seguros', 'Cervejaria Serra Alta', 'Nuvem Digital', 'Transportes Trilha', 'Vida Plena Saúde', 'Montana Veículos', 'Petro Atlântico', 'Banco Raiz', 'Pulse Móvel', 'Ventos do Sul Energia', 'Voa Mais', 'Lojas Constelação', 'Escudo Seguros', 'Refrescos Cristal', 'Quantum Software', 'Expresso Cardeal', 'Rede Bem-Estar', 'Torque Automotiva', 'Grupo Mineral', 'Ipê Investimentos', 'Sinal Forte', 'Hidro Verde', 'Sky Rumo', 'Bazar Central', 'Âncora Previdência', 'Café Montanhês', 'Pixel Labs', 'Carga Certa', 'Hospital Aurora', 'Fênix Pneus', 'Aço Brasil'];
 const MASTER_REAL={'Flamengo':268e6,'Corinthians':150e6,'Palmeiras':100e6,'Fluminense':86e6,'Vasco':70e6,'Bahia':19e6,'Fortaleza':17.5e6,'Vitória':10e6};
 const DIVM={A:1,B:.35,C:.12,D:.05,E:.02};
 function valorMaster(c){return Math.round(valorMaster0(c)*presMult(c)*(c.rjAte&&s.ano<=c.rjAte?.8:1)/1e5)*1e5}
@@ -3161,16 +3219,29 @@ function rescindir(id,k){const c=cl(id),p=k==='master'?masterAtivo(c):patroAtivo
  confirmar(`Rescindir o patrocínio ${nm} com <b>${esc(p.marca)}</b>?<br>Multa: <b>${fmt(x)}</b> (30% do que falta do contrato), que entra nas despesas do clube. Depois chegam propostas novas pelo valor de mercado de hoje.`,()=>{c.obrasAno=(c.obrasAno||0)+x;
   if(k==='master'){c.master=null;c.propM=null}else{c.patro[k]=null;if(c.propP)c.propP[k]=null}fecharModal();feito(`✂️ ${c.nome} rescindiu com ${p.marca} (multa de ${fmt(x)}). Veja as novas propostas na aba Patroc.`)})}
 const btnResc=(c,k,p,mercado)=>c.cota>=51?`<div class="sm mut" style="margin:4px 0 0">${mercado>p.v*1.15?`📈 Hoje o mercado paga ~${fmt(mercado)}/ano. `:''}<button type="button" class="btn sec mini" style="margin-left:4px" onclick="rescindir('${c.id}','${k}')">Rescindir (multa ${fmt(multaPat(p))})</button></div>`:'';
+
+/* contraproposta de patrocínio: pede mais e a marca aceita, rebate no meio do caminho ou desiste */
+function contraPatro(id,k,i){const c=cl(id),l=k==='master'?propostasMaster(c):propostasPatro(c,k),o=l[i];if(!o||o.cp)return;
+ const h=humor(c),fase=h>=70?'em alta, você tem força pra pedir':h>=45?'normal':'em baixa, as marcas estão desconfiadas';
+ openModal(`<p class="sm mut">${k==='master'?'Patrocínio máster':'Patrocínio de '+SLOTS[k].nome.toLowerCase()} · ${esc(c.nome)}</p><h2>🤝 Contraproposta pra ${esc(o.marca)}</h2>
+ <p class="sm">Oferta: <b class="pos">${fmt(o.v)}/ano</b> por ${o.anos} ano${o.anos>1?'s':''}. O clube está ${fase}.</p><p class="sm mut">Quanto mais você pedir, maior o risco da marca desistir. Só dá pra fazer uma contraproposta por marca.</p>
+ ${[[.1,'Pedir 10% a mais','risco baixo'],[.2,'Pedir 20% a mais','risco médio'],[.3,'Pedir 30% a mais','risco alto']].map(([x,t,r])=>`<div class="item"><div class="tx"><b>${t}</b><span class="sm mut">${fmt(Math.round(o.v*(1+x)/5e4)*5e4)}/ano · ${r}</span></div><button type="button" class="btn mini" onclick="enviaContraPatro('${id}','${k}',${i},${x})">Pedir</button></div>`).join('')}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
+function enviaContraPatro(id,k,i,x){const c=cl(id),l=k==='master'?propostasMaster(c):propostasPatro(c,k),o=l[i];if(!o||o.cp)return;o.cp=1;
+ const pa=clamp(.95-x*2.6+(humor(c)-50)/250,.05,.9),r=R(),v0=o.v;
+ if(r<pa){o.v=Math.round(v0*(1+x)/5e4)*5e4;fecharModal();feito(`✅ ${o.marca} aceitou! A proposta subiu pra ${fmt(o.v)}/ano. Agora é só assinar.`)}
+ else if(R()<.55){o.v=Math.round(v0*(1+x/2)/5e4)*5e4;fecharModal();feito(`🤝 ${o.marca} não topou tudo, mas melhorou: ${fmt(o.v)}/ano (era ${fmt(v0)}). É pegar ou largar.`)}
+ else{l.splice(i,1);fecharModal();feito(`🚪 ${o.marca} achou caro demais e desistiu do patrocínio.`)}}
 function quadroMaster(c){const m=masterAtivo(c);
  if(m)return `<p class="sm" style="margin:12px 0 0">👕 <b>Patrocínio máster:</b> ${esc(m.marca)} · <b class="pos">${fmt(m.v)}/ano</b> · contrato até ${m.fim}${m.fim===s.ano?' (último ano)':''}</p>${btnResc(c,'master',m,valorMaster(c))}`;
  if(c.cota<51)return '';
  const l=propostasMaster(c);
  return `<div style="margin-top:12px"><b class="sm">👕 Propostas de patrocínio máster</b><p class="sm mut" style="margin:2px 0 4px">${c.master?'O contrato acabou. ':'Sem patrocinador máster na camisa. '}O valor depende do over, da divisão e do tamanho do clube.</p>
- ${l.map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)}</b><span class="sm mut">${o.anos} ano${o.anos>1?'s':''} · total ${fmt(o.v*o.anos)}</span><br><span class="sm"><span style="font-weight:700" class="pos">${fmt(o.v)}</span> por ano</span></div><button type="button" class="btn mini" onclick="assinarMaster('${c.id}',${i})">Assinar</button></div>`).join('')}
+ ${l.map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)}</b><span class="sm mut">${o.anos} ano${o.anos>1?'s':''} · total ${fmt(o.v*o.anos)}</span><br><span class="sm"><span style="font-weight:700" class="pos">${fmt(o.v)}</span> por ano</span></div><div style="display:flex;flex-direction:column;gap:5px"><button type="button" class="btn mini" onclick="assinarMaster('${c.id}',${i})">Assinar</button>${o.cp?'':`<button type="button" class="btn sec mini" onclick="contraPatro('${c.id}','master',${i})">Pedir mais</button>`}</div></div>`).join('')}
  <p class="sm mut" style="margin:4px 0 0">Contrato padrão de 2 anos. Se o clube subir de divisão durante o contrato, o patrocinador dá um aumento. Se o time melhorar, as próximas propostas também sobem.</p></div>`}
 /* patrocínios de costas e manga: valores menores que o máster */
 const SLOTS={costas:{nome:'Costas',f:.25},manga:{nome:'Manga',f:.15}};
-const MARCAS2=['Casa Forte Materiais','Bet Norte','Sabor da Terra','Clínica Vida','Uni Futuro','Moto Já','Farmácia Popular+','Construtora Alvo','Gela Mais','Pix Fácil','Supermercado Bom Preço','Auto Peças Rápido'];
+const MARCAS2=['Casa Forte Materiais', 'Sabor da Terra', 'Clínica Vida', 'Uni Futuro', 'Moto Já', 'Farmácia Popular+', 'Construtora Alvo', 'Gela Mais', 'Pix Fácil', 'Supermercado Bom Preço', 'Auto Peças Rápido', 'Padaria Pão Dourado', 'Ótica Visão Clara', 'Academia Força Total', 'Colégio Saber', 'Tintas Arco-Íris', 'Açaí da Praça', 'Pet Amigo', 'Imobiliária Lar Doce', 'Laticínios Vale Verde', 'Ferragens União', 'Gás Rápido', 'Escola de Idiomas Fala Aí', 'Churrascaria Brasa Viva', 'Calçados Passo Firme', 'Agro Semente', 'Lavanderia Bolha', 'Doces da Vovó', 'Elétrica Faísca', 'Rádio Onda FM', 'Posto Estrada Real', 'Móveis Cantinho', 'Sorveteria Polo Norte', 'Clínica Sorriso', 'Cooperativa Campo Bom', 'Distribuidora Litoral', 'Pizzaria Forno a Lenha', 'Transporte Vai e Vem', 'Hortifruti Fresquinho', 'Água Mineral Fonte Clara', 'Barbearia Navalha', 'Mecânica Pistão'];
 const patroAtivo=(c,k)=>c.patro&&c.patro[k]&&s.ano<=c.patro[k].fim?c.patro[k]:null;
 function propostasPatro(c,k){c.propP=c.propP||{};if(c.propP[k]&&c.propP[k].ano===s.ano)return c.propP[k].lista;const base=valorMaster(c)*SLOTS[k].f,us=new Set(),lista=[];
  for(let i=0;i<2;i++){let m;do m=pick(MARCAS2);while(us.has(m));us.add(m);const anos=[2,1][i];lista.push({marca:m,anos,v:Math.max(5e4,Math.round(base*(anos===1?1.05:1)*rnd(.85,1.15)/5e4)*5e4)})}
@@ -3182,7 +3253,7 @@ function quadroPatros(c){if(c.cota<51&&!Object.keys(SLOTS).some(k=>patroAtivo(c,
  return Object.keys(SLOTS).map(k=>{const p=patroAtivo(c,k);
   if(p)return `<p class="sm" style="margin:12px 0 0">👕 <b>${SLOTS[k].nome}:</b> ${esc(p.marca)} · <b class="pos">${fmt(p.v)}/ano</b> · até ${p.fim}${p.fim===s.ano?' (último ano)':''}</p>${btnResc(c,k,p,valorMaster(c)*SLOTS[k].f)}`;
   if(c.cota<51)return '';
-  return `<div style="margin-top:12px"><b class="sm">👕 Propostas pra ${SLOTS[k].nome.toLowerCase()}</b>${propostasPatro(c,k).map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)}</b><span class="sm mut">${o.anos} ano${o.anos>1?'s':''} · <span class="pos" style="font-weight:700">${fmt(o.v)}</span>/ano</span></div><button type="button" class="btn mini" onclick="assinarPatro('${c.id}','${k}',${i})">Assinar</button></div>`).join('')}</div>`}).join('')}
+  return `<div style="margin-top:12px"><b class="sm">👕 Propostas pra ${SLOTS[k].nome.toLowerCase()}</b>${propostasPatro(c,k).map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.marca)}</b><span class="sm mut">${o.anos} ano${o.anos>1?'s':''} · <span class="pos" style="font-weight:700">${fmt(o.v)}</span>/ano</span></div><div style="display:flex;flex-direction:column;gap:5px"><button type="button" class="btn mini" onclick="assinarPatro('${c.id}','${k}',${i})">Assinar</button>${o.cp?'':`<button type="button" class="btn sec mini" onclick="contraPatro('${c.id}','${k}',${i})">Pedir mais</button>`}</div></div>`).join('')}</div>`}).join('')}
 /* dinheiro do dono: paga o valor que quiser (sem limite), com multa de 10% por quitar antes do prazo */
 function pagarDividaValor(id){const c=cl(id),inp=document.getElementById('pdv_'+id),v=Math.round(parseFloat(String(inp&&inp.value||'').replace(/\./g,'').replace(',','.'))*1e6);
  if(!(v>0))return toast('Digite quanto quer abater (em milhões).');pagarDivida(id,null,Math.min(v,c.divida))}
@@ -3271,12 +3342,12 @@ function tvDe(c,D){const k=tvLiga(c),L=k&&TVL[k];if(!L)return receitaBase(c)*.32
  let sw=0;for(let i=1;i<=n;i++)sw+=Math.pow(n-i+1,L.cur);
  const ck=k+'|'+s.ano+'|'+n;window._tvA=window._tvA||{};let A=window._tvA[ck];if(!A){const w=l.map(x=>[x.id,Math.pow(receitaBase(x),L.ex||.9)]),S=w.reduce((a,x)=>a+x[1],0)||1;A=window._tvA[ck]=Object.fromEntries(w.map(([id,v])=>[id,v/S]))}
  return L.tot*(L.eq/n+L.pos*Math.pow(n-pos+1,L.cur)/sw+L.aud*(A[c.id]||1/n))}
-function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',tvDe(c,D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipCx?[['💺 Venda antecipada de cadeiras VIP (já foi pro caixa do clube)',c.vipCx]]:[]),...(c.vendaCx?[['💸 Venda de jogadores (já foi pro caixa do clube)',c.vendaCx]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
+function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',tvDe(c,D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipCx?[['💺 Venda antecipada de cadeiras VIP (já foi pro caixa do clube)',c.vipCx]]:[]),...(c.vendaCx?[['💸 Venda de jogadores (já foi pro caixa do clube)',c.vendaCx]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.cota>=51&&c.tBase?[['🧑‍🏫 Treinador da base',-c.tBase.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
 /* finanças da temporada em andamento: receitas e despesas fixas vão entrando aos poucos; vendas, compras, prêmios e obras entram na hora */
 function finAtual(c){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,fr=T?clamp(T.rodada/T.total,0,1):0,RB=receitaBase(c),mA=masterAtivo(c);
  let D=.5;if(c.tb&&c.tb.j&&c.posUlt){const n=s.clubes.filter(x=>c.liga==='BR'?x.liga==='BR'&&x.divUlt===c.divUlt&&x.tb:x.liga===c.liga&&x.tb).length;if(n>1)D=1-(c.posUlt-1)/(n-1)}
  const rec=[['📺 Direitos de TV',tvDe(c,D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]].map(([n,v])=>[n,v*fr,v]);
- const fix=[['👕 Folha salarial',-folhaDe(c,RB)],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,v*fr,v]);
+ const fix=[['👕 Folha salarial',-folhaDe(c,RB)],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.cota>=51&&c.tBase?[['🧑‍🏫 Treinador da base',-c.tBase.sal]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,v*fr,v]);
  const uni=[...(c.premCopa?[['🏆 Copas (premiação por fase)',c.premCopa]]:[]),...(c.premEst?[['🏆 Estadual (cota e premiação)',c.premEst]]:[]),...(c.vendasAno?[['💸 Venda de jogadores',c.vendasAno]]:[]),...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[])].map(([n,v])=>[n,v,v]);
  return{fr,T,rec:rec.map(([n,v,a])=>[n,a]),l:rec.concat(fix,uni).map(([n,v,a])=>[n,Math.round(v),Math.round(a)])}}
 let finVer={};
@@ -3652,7 +3723,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=123,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=124,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
