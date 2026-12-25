@@ -646,12 +646,12 @@ function simularAno(evMsg){
   const RB=receitaBase(c),D=perf,pr=tits.reduce((a,t)=>a+(PREMIO[t]||0),0);
   const mA=masterAtivo(c),mv=mA?mA.v:(c.cota<51?valorMaster(c):0);
   const det=[['📺 Direitos de TV',tvDe(c,D)],...(mv?[[`👕 Patrocínio máster${mA?' ('+mA.marca+')':''}`,mv]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)]];
-  c.vipVenda=0;if(c.loja)det.push(['🛍️ Loja e produtos',lojaRec(c)]);if(manutX(c))det.push(['🧩 Manutenção das estruturas',-manutX(c)]);if(pr)det.push(['🏆 Premiações',pr]);
+  c.vipVenda=0;const vipCx=c.vipCx||0;if(vipCx)det.push(['💺 Venda antecipada de cadeiras VIP (já foi pro caixa do clube)',vipCx]);c.vipCx=0;if(c.loja)det.push(['🛍️ Loja e produtos',lojaRec(c)]);if(manutX(c))det.push(['🧩 Manutenção das estruturas',-manutX(c)]);if(pr)det.push(['🏆 Premiações',pr]);
   if(c.premCopa)det.push(['🏆 Copas (premiação por fase)',c.premCopa]);c.premCopa=0;if(c.premEst)det.push(['🏆 Estadual (cota e premiação)',c.premEst]);c.premEst=0;
   if(c.vendasAno)det.push(['💸 Venda de jogadores',c.vendasAno]);c.vendasAno=0;
   det.push(['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24]);if(c.comprasAno)det.push(['🧾 Contratações (reforços e parcelas)',-c.comprasAno]);c.comprasAno=0;cobrarParcelas(c);if(c.cota>=51&&c.tec)det.push(['🧑‍💼 Salário do técnico',-c.tec.sal]);if(c.obrasAno)det.push(['🏗️ Obras, peneiras e extras',-c.obrasAno]);c.obrasAno=c.obrasPend||0;c.obrasPend=0;if(c.divida>0)det.push([`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]);
-  c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0);c.lucroUlt=l;
-  const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0);
+  c.det=det.map(([n,v])=>[n,Math.round(v)]);const l=c.det.reduce((a,x)=>a+x[1],0)-Math.round(vipCx);c.lucroUlt=l;
+  const dAnt=c.divida;let dist=Math.max(0,l);const recBruta=c.det.filter(x=>x[1]>0).reduce((a,x)=>a+x[1],0)-Math.round(vipCx);
   if(c.cota<51)dist=Math.round(recBruta*PART_REC); /* sócio: recebe % da receita, mesmo se o clube der prejuízo */
   if(l<0){let falta=-l,usou=0;if(c.cota>=51&&(c.caixa||0)>0){usou=Math.min(c.caixa,falta);c.caixa-=usou;falta-=usou}
    if(falta>0)c.divida+=falta;
@@ -671,7 +671,7 @@ function simularAno(evMsg){
    m.ok=ok;if(ok){c.vb*=1.03;mudaHumor(c,+20);log(`🎯 ${c.nome} bateu a meta (${m.desc})${pos?`: terminou em ${m.key==='E'?c.estPos+'º no estadual':pos+'º'}`:''}. Torcida em festa e o clube valoriza 3%.`)}
    else{mudaHumor(c,-25,'meta não cumprida');log(`🎯 ${c.nome} não bateu a meta (${m.desc})${pos?`: terminou em ${m.key==='E'?(c.estPos<99?c.estPos+'º no estadual':'fora do estadual'):pos+'º'}`:''}. A torcida está na bronca: ${humorTxt(c)}.`)}}}
   if(tits.length)c.vb*=1+.04*tits.length;
-  {const recT=c.det.filter(x=>x[1]>0&&!x[0].includes('Venda de jogadores')).reduce((a,x)=>a+x[1],0),mult=c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1,vbImp=recT*(c.liga==='BR'?4.7:7.3)/mult;c.vb=c.vb*.7+vbImp*.3;
+  {const recT=c.det.filter(x=>x[1]>0&&!x[0].includes('Venda de jogadores')&&!x[0].includes('já foi pro caixa')).reduce((a,x)=>a+x[1],0),mult=c.liga==='BR'?MDIV[c.div]/MDIV[c.divIni]:1,vbImp=recT*(c.liga==='BR'?4.7:7.3)/mult;c.vb=c.vb*.7+vbImp*.3;
    const r0=rbIni(c);c.rbase=clamp((c.rbase||r0)*(1+.01+.04*(D-.5)+.02*tits.length),r0*.75,r0*1.35)}
   tits.forEach(t=>{if(s.titulos.some(x=>x.ano===s.ano&&x.clube===c.nome&&x.nome===t))return;s.titulos.push({ano:s.ano,clube:c.nome,nome:t});log(`🏆 ${c.nome} (${c.cota}% seu) foi campeão: ${t}!`)})});
  rep.antes=s.dinheiro;rep.total=rep.fin.reduce((a,b)=>a+b.v,0);s.dinheiro+=rep.total;rep.depois=s.dinheiro;
@@ -812,7 +812,7 @@ function quadroVIP(c){if(!(c.cota>=51)||(c.est||0)<3)return '';const v=vipAtivo(
  <p class="sm" style="margin:10px 0 2px"><b>Contrato antecipado</b> (o dinheiro entra agora no caixa do clube; quanto mais anos, maior o desconto):</p>
  ${[3,5,10].map(a=>`<p class="sm mut" style="margin:6px 0 2px">${a} anos · desconto de ${Math.round((1-VIP_ANOS[a])*100)}%</p><div class="chips">${ops.map(x=>`<button type="button" class="chip" ${pode?'':'disabled'} onclick="vipAnt('${c.id}',${x},${a})">${Math.round(x*100)}% · ${fmt(vipAntecip(c,x,a))}</button>`).join('')}</div>`).join('')}</div>`}
 function setVIP(cid,x){const c=cl(cid);if(!c||c.cota<51)return;if(!vipMuda())return toast('A venda das cadeiras VIP só muda na pré-temporada.');c.vip=x?{pct:x,modo:'temp'}:null;save();render();toast(x?`💺 ${Math.round(x*100)}% da arena virou VIP: ~${fmt(vipTemp(c))} por temporada.`:'Sem cadeiras VIP.')}
-function vipAnt(cid,x,anos){const c=cl(cid);if(!vipMuda())return toast('A venda das cadeiras VIP só muda na pré-temporada.');const v=vipAntecip(c,x,anos),ate=s.ano+anos-1;confirmar(`Vender <b>${Math.round(x*100)}% da arena</b> como cadeiras VIP e camarotes por <b>${anos} anos</b> (até o fim de ${ate}), recebendo <b>${fmt(v)}</b>?<br><span class="sm">O dinheiro entra na hora no caixa do clube. Até ${ate} esses lugares não rendem bilheteria nem VIP, e o contrato não pode ser desfeito.</span>`,()=>{c.vip={pct:x,modo:'ant',ate};c.caixa=(c.caixa||0)+v;fecharModal();feito(`💺 ${c.nome} vendeu ${Math.round(x*100)}% da arena em cadeiras VIP por ${anos} anos: ${fmt(v)} entraram no caixa do clube (agora ${fmt(c.caixa)}).`)})}
+function vipAnt(cid,x,anos){const c=cl(cid);if(!vipMuda())return toast('A venda das cadeiras VIP só muda na pré-temporada.');const v=vipAntecip(c,x,anos),ate=s.ano+anos-1;confirmar(`Vender <b>${Math.round(x*100)}% da arena</b> como cadeiras VIP e camarotes por <b>${anos} anos</b> (até o fim de ${ate}), recebendo <b>${fmt(v)}</b>?<br><span class="sm">O dinheiro entra na hora no caixa do clube. Até ${ate} esses lugares não rendem bilheteria nem VIP, e o contrato não pode ser desfeito.</span>`,()=>{c.vip={pct:x,modo:'ant',ate};c.caixa=(c.caixa||0)+v;c.vipCx=(c.vipCx||0)+v;fecharModal();feito(`💺 ${c.nome} vendeu ${Math.round(x*100)}% da arena em cadeiras VIP por ${anos} anos: ${fmt(v)} entraram no caixa do clube (agora ${fmt(c.caixa)}).`)})}
 const custoLugar=c=>c.liga==='BR'?9000:15000,custoAmpl=c=>c.liga==='BR'?(c.div<=2?3000:2000):5000;
 function ampliar(cid,n,modo){const c=cl(cid);if(!c||c.cota<51)return;const x=n*custoAmpl(c);
  if(modo==='eu'){if(s.dinheiro<x)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=x;c.investido=(c.investido||0)+x}else c.obrasAno=(c.obrasAno||0)+x;
@@ -2424,7 +2424,7 @@ document.addEventListener('click',()=>guarda(),true);
 function showReport(r){const vv=blocoVivo(r.res||[]);const fl=l=>`<tr><td>${esc(l.t)}</td><td class="r ${l.v<0?'neg':'pos'}">${l.v<0?'':'+'}${fmt(l.v)}</td></tr>`;
  openModal(`${vv}<h2>Fim da temporada ${r.ano}</h2>${r.desafio?`<div class="card" style="border-color:${r.desafio.startsWith('🏆')?'#22e39a':'#ff5d73'}"><h3 style="margin:0">${esc(r.desafio)}</h3></div>`:''}${(r.valz||[]).length?`<div class="card"><h3>📈 Valorização na temporada</h3><table>${r.valz.map(v=>`<tr><td><b>${esc(v.c)}</b><br><span class="sm mut">${fmt(v.a)} → ${fmt(v.b)}</span></td><td class="r sm">${varTxt(v.a,v.b)}</td></tr>`).join('')}</table></div>`:''}${(r.res||[]).filter(x=>!x.vivo).length?`<div class="card"><h3>Últimas rodadas</h3>${r.res.filter(x=>!x.vivo).map(x=>`<p class="sm" style="margin:3px 0">${x.r} R${x.rod}: ${esc(x.txt)}</p>`).join('')}</div>`:''}${r.ev?`<div class="card">💭 ${esc(r.ev)}</div>`:''}
  ${r.linhas.length?`<div class="card">${r.linhas.map(x=>`<p style="margin:4px 0">${esc(x)}</p>`).join('')}</div>`:''}
- ${r.det.map(d=>{const rec=d.det.filter(x=>x[1]>=0),des=d.det.filter(x=>x[1]<0),tr=rec.reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0);
+ ${r.det.map(d=>{const rec=d.det.filter(x=>x[1]>=0),des=d.det.filter(x=>x[1]<0),tr=rec.filter(x=>!x[0].includes('já foi pro caixa')).reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0);
  return `<div class="card"><h3>${esc(d.c)} <span class="pill">${d.cota}% seu</span></h3><table>
  <tr><th colspan="2">Receitas</th></tr>${rec.map(([n,v])=>fl({t:n,v})).join('')}
  <tr><td><b>Total de receitas</b></td><td class="r pos"><b>+${fmt(tr)}</b></td></tr>
@@ -2679,7 +2679,7 @@ function tvDe(c,D){const k=tvLiga(c),L=k&&TVL[k];if(!L)return receitaBase(c)*.32
  let sw=0;for(let i=1;i<=n;i++)sw+=Math.pow(n-i+1,L.cur);
  const ck=k+'|'+s.ano+'|'+n;window._tvA=window._tvA||{};let A=window._tvA[ck];if(!A){const w=l.map(x=>[x.id,Math.pow(receitaBase(x),L.ex||.9)]),S=w.reduce((a,x)=>a+x[1],0)||1;A=window._tvA[ck]=Object.fromEntries(w.map(([id,v])=>[id,v/S]))}
  return L.tot*(L.eq/n+L.pos*Math.pow(n-pos+1,L.cur)/sw+L.aud*(A[c.id]||1/n))}
-function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',tvDe(c,D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
+function previsao(c){const RB=receitaBase(c),D=.5,mA=masterAtivo(c);return[...(c.divida>0?[]:[]),['📺 Direitos de TV',tvDe(c,D)],...(mA?[[`👕 Patrocínio máster (${mA.marca})`,mA.v]]:[]),...linhasPatro(c),['🤝 Outros patrocínios',RB*.17],['🎟️ Bilheteria',RB*.23*(.8+.4*D)*humorF(c)*(1+.15*(c.est||0))*fatCap(c)*(1-(vipAtivo(c)?c.vip.pct:0))],...(vipAtivo(c)&&c.vip.modo==='temp'?[['💺 Cadeiras VIP e camarotes',vipTemp(c)]]:[]),...(c.vipCx?[['💺 Venda antecipada de cadeiras VIP (já foi pro caixa do clube)',c.vipCx]]:[]),...(c.vipVenda?[['💺 Venda antecipada de cadeiras VIP',c.vipVenda]]:[]),['💳 Sócio-torcedor',RB*.13*(.8+.4*D)*humorF(c)],['👕 Folha salarial',-rbCusto(c,RB)*.60],['🏟️ Operação e estrutura',-rbCusto(c,RB)*.24],...(c.comprasAno?[['🧾 Contratações (reforços)',-c.comprasAno]]:[]),...(c.cota>=51&&c.tec?[['🧑‍💼 Salário do técnico',-c.tec.sal]]:[]),...(c.obrasAno?[['🏗️ Obras, peneiras e extras',-c.obrasAno]]:[]),...(c.divida>0?[[`🏦 Juros da dívida (${pctTx(jurosDe(c))})`,-c.divida*jurosDe(c)]]:[])].map(([n,v])=>[n,Math.round(v)])}
 /* finanças da temporada em andamento: receitas e despesas fixas vão entrando aos poucos; vendas, compras, prêmios e obras entram na hora */
 function finAtual(c){const T=s.temp&&s.temp.ano===s.ano?s.temp:null,fr=T?clamp(T.rodada/T.total,0,1):0,RB=receitaBase(c),mA=masterAtivo(c);
  let D=.5;if(c.tb&&c.tb.j&&c.posUlt){const n=s.clubes.filter(x=>c.liga==='BR'?x.liga==='BR'&&x.divUlt===c.divUlt&&x.tb:x.liga===c.liga&&x.tb).length;if(n>1)D=1-(c.posUlt-1)/(n-1)}
@@ -2701,7 +2701,7 @@ function quadroFinA(c){const temAt=s.temp&&s.temp.ano===s.ano,ver=finVer[c.id]||
   <tr><td class="mut">📈 Previsão do ano inteiro<br><span class="sm">(sem contar títulos e o que ainda vai vender ou comprar)</span></td><td class="r ${prev<0?'neg':'pos'}"><b>${prev<0?'':'+'}${fmt(prev)}</b></td></tr></table>
   <p class="sm mut" style="margin:6px 0 0">TV, patrocínios, bilheteria, salários e juros entram aos poucos, rodada a rodada. Vendas, contratações, prêmios e obras entram na hora. O acerto final (lucro pro dono ou prejuízo virando dívida) acontece no fim da temporada.</p>`}
  return seg+quadroFin0(c)}
-function quadroFin0(c){const real=c.det&&c.lucroUlt!==null,d=real?c.det:previsao(c),rec=d.filter(x=>x[1]>=0),des=d.filter(x=>x[1]<0),tr=rec.reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0),l=tr+td;
+function quadroFin0(c){const real=c.det&&c.lucroUlt!==null,d=real?c.det:previsao(c),rec=d.filter(x=>x[1]>=0),des=d.filter(x=>x[1]<0),tr=rec.filter(x=>!x[0].includes('já foi pro caixa')).reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0),l=tr+td;
  const ln=([n,v])=>`<tr><td>${n}</td><td class="r ${v<0?'neg':'pos'}">${v<0?'':'+'}${fmt(v)}</td></tr>`;
  return `<p class="sm" style="margin:12px 0 4px"><b>${real?'Finanças da última temporada':'Finanças previstas pro ano'}</b><span class="mut"> · clube inteiro</span></p><table>
  ${rec.map(ln).join('')}<tr><td><b>Total de receitas</b></td><td class="r pos"><b>+${fmt(tr)}</b></td></tr>
@@ -2930,7 +2930,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=62,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=63,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
