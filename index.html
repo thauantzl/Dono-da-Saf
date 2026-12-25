@@ -3134,6 +3134,7 @@ function quadroFinA(c){const temAt=s.temp&&s.temp.ano===s.ano,ver=finVer[c.id]||
   ${des.map(ln).join('')}<tr><td><b>Despesas até agora</b></td><td class="r neg"><b>${fmt(td)}</b></td></tr>
   <tr><td><b>${l<0?'Saldo até agora':'Lucro até agora'}</b></td><td class="r ${l<0?'neg':'pos'}"><b>${l<0?'':'+'}${fmt(l)}</b></td></tr>
   <tr><td class="mut">📈 Previsão do ano inteiro<br><span class="sm">(sem contar títulos e o que ainda vai vender ou comprar)</span></td><td class="r ${prev<0?'neg':'pos'}"><b>${prev<0?'':'+'}${fmt(prev)}</b></td></tr></table>
+  ${c.vendaCx||c.vipCx?`<p class="sm" style="margin:10px 0 4px"><b>Direto pro caixa do clube</b><span class="mut"> · já entrou, não soma no lucro do dono</span></p><table>${c.vendaCx?`<tr><td>💸 Venda de jogadores</td><td class="r pos">+${fmt(c.vendaCx)}</td></tr>`:''}${c.vipCx?`<tr><td>💺 Venda antecipada de cadeiras VIP</td><td class="r pos">+${fmt(c.vipCx)}</td></tr>`:''}</table>`:''}
   <p class="sm mut" style="margin:6px 0 0">TV, patrocínios, bilheteria, salários e juros entram aos poucos, rodada a rodada. Vendas, contratações, prêmios e obras entram na hora. O acerto final (lucro pro dono ou prejuízo virando dívida) acontece no fim da temporada.</p>`}
  return seg+quadroFin0(c)}
 function quadroFin0(c){const real=c.det&&c.lucroUlt!==null,d=real?c.det:previsao(c),rec=d.filter(x=>x[1]>=0),des=d.filter(x=>x[1]<0),tr=rec.filter(x=>!x[0].includes('já foi pro caixa')).reduce((a,x)=>a+x[1],0),td=des.reduce((a,x)=>a+x[1],0),l=tr+td;
@@ -3144,6 +3145,7 @@ function quadroFin0(c){const real=c.det&&c.lucroUlt!==null,d=real?c.det:previsao
  <tr><td><b>${l<0?'❌ Prejuízo (vira dívida)':'✅ Lucro'}</b></td><td class="r ${l<0?'neg':'pos'}"><b>${l<0?'':'+'}${fmt(l)}</b></td></tr>
  ${c.cota<51?`<tr><td><b>💰 Sua participação</b><br><span class="sm mut">${c.cota}% de 8% da receita (${fmt(tr*PART_REC)})</span></td><td class="r pos"><b>+${fmt(tr*PART_REC*c.cota/100)}</b></td></tr>`:l<0?`<tr><td class="mut">Pra você</td><td class="r mut">R$ 0 (o prejuízo vira dívida do clube)</td></tr>`:c.cota<100?`<tr><td class="mut">Sua parte (${c.cota}%)</td><td class="r pos">+${fmt(l*c.cota/100)}</td></tr>`:''}</table>
  ${c.vendasAno?`<p class="sm" style="margin:6px 0 0">💸 Vendas de jogadores nesta temporada: <b class="pos">+${fmt(c.vendasAno)}</b> (entram na receita no fim da temporada)</p>`:''}
+ ${c.vendaCx?`<p class="sm" style="margin:6px 0 0">💸 Vendas de jogadores nesta temporada: <b class="pos">+${fmt(c.vendaCx)}</b> (já entraram no caixa do clube)</p>`:''}
  ${c.comprasAno&&real?`<p class="sm" style="margin:6px 0 0">🧾 Contratações nesta temporada: <b class="neg">−${fmt(c.comprasAno)}</b> (entram como despesa no fim da temporada)</p>`:''}
  <p class="sm mut" style="margin:4px 0 0">${real?'':'Previsão pra quem termina no meio da tabela. '}</p>`}
 /* ===================== RESENHA: rede social do jogo ===================== */
@@ -3488,7 +3490,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=111,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=112,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
