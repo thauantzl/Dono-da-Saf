@@ -2184,22 +2184,22 @@ function verJog(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)r
   ${(p.hist||[]).length?`<table class="tabela" style="margin-top:10px"><tr><th>Ano</th><th>Clube</th><th class="r">J</th><th class="r">G</th><th class="r">A</th><th class="r">Nota</th></tr>${p.hist.slice().reverse().map(h=>`<tr><td>${h.ano}</td><td>${esc(h.c)}</td><td class="r">${h.j}</td><td class="r">${h.g}</td><td class="r">${h.a}</td><td class="r">${fmtN(h.n)}</td></tr>`).join('')}</table>`:'<p class="sm mut" style="margin:8px 0 0">As temporadas anteriores aparecem aqui quando o ano fechar.</p>'}</div>
  ${p.empDe&&!meu?`<p class="sm" style="color:var(--ac)">🔁 Emprestado pelo ${esc((cl(p.empDe.de)||{}).nome||'?')} até o fim de ${p.empDe.ate}.</p>`:''}<div class="btns">${meu&&!p.emp?`<button type="button" class="btn mini" onclick="venderMeu('${c.id}','${p.id}')">Vender</button><button type="button" class="btn sec mini" ${janelaAberta()?'':'disabled'} onclick="emprestarMeu('${c.id}','${p.id}')">${janelaAberta()?'🔁 Emprestar':'🔒 Emprestar (janela fechada)'}</button>`:temClube?`<button type="button" class="btn mini" onclick="proposta('${c.id}','${p.id}')" ${p.fechado===s.ano?'disabled':''}>Fazer proposta</button>`:''}<button type="button" class="btn sec mini" onclick="abrirClube('${c.id}')">← Voltar ao elenco</button></div>`);try{acSheet(c)}catch(e){}}
 function venderMeu(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;if(p.emp)return toast('Jogador emprestado não pode ser vendido.');syncF(c);const v=vVenda(p),perda=Math.max(0,-dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)}));
- const an=p.anuncio&&p.anuncio.ano===s.ano?p.anuncio:null;
+ const an=p.anuncio&&p.anuncio.ano===s.ano&&p.anuncio.m===mesAgora()?p.anuncio:null,esg=an&&an.tent>=2;
  openModal(`<p class="sm mut">${esc(c.nome)} · vender jogador</p><h2>${esc(p.nome)}</h2><p class="sm mut" style="margin:2px 0 0">${posNome(p)} · ${p.idade} anos · over ${p.over}</p>
  <p class="sm">Valor de mercado: <b>${fmt(v)}</b> · se sair, o over do time cai ${perda.toFixed(1)}</p>
- ${an?`<div class="card"><h3>Ofertas (pedido: ${fmt(an.preco)})</h3>${an.ofertas.length?an.ofertas.map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.clube)}</b><span class="sm mut">${o.pais?esc(o.pais)+' · ':''}oferece <span style="color:#fff;font-weight:700">${fmt(o.v)}</span></span></div><button type="button" class="btn mini" onclick="aceitarVenda('${cid}','${jid}',${i})">Aceitar</button></div>`).join(''):'<p class="sm mut">Ninguém quis pagar esse preço. Tente um valor menor.</p>'}</div>`:''}
+ ${an?`<div class="card"><h3>Ofertas (pedido: ${fmt(an.preco)})</h3>${an.ofertas.length?an.ofertas.map((o,i)=>`<div class="item"><div class="tx"><b>${esc(o.clube)}</b><span class="sm mut">${o.pais?esc(o.pais)+' · ':''}oferece <span style="color:#fff;font-weight:700">${fmt(o.v)}</span></span></div><button type="button" class="btn mini" onclick="aceitarVenda('${cid}','${jid}',${i})">Aceitar</button></div>`).join(''):`<p class="sm mut">Ninguém quis pagar esse preço.${esg?'':' Tente um valor menor.'}</p>`}</div>`:''}
  ${!an||!an.ofertas.length?`<label class="f"><span>Preço pedido (R$)</span><input id="vPreco" inputmode="numeric" value="${an?Math.round(an.preco*.8):v}"></label>
  <div class="btns">${[.8,1,1.3,1.6].map(m=>`<button type="button" class="btn sec mini" onclick="document.getElementById('vPreco').value=${Math.round(v*m)}">${fmt(v*m)}</button>`).join('')}</div>
- <p class="sm mut">Quanto mais caro, menos clubes se interessam. ${an?'Última chance nesta temporada.':'Você pode anunciar 2 vezes por temporada.'}</p>
- <div class="btns"><button type="button" class="btn" style="flex:1" onclick="anunciar('${cid}','${jid}')" ${an&&an.tent>=2?'disabled':''}>Anunciar e buscar compradores</button></div>`:''}
+ ${esg?`<div class="alerta sm">⏳ Você já anunciou 2 vezes este mês. No próximo mês (depois de jogar as próximas rodadas) dá pra anunciar de novo.</div>`:`<p class="sm mut">Quanto mais caro, menos clubes se interessam. ${an?'Última tentativa deste mês.':'Você pode anunciar 2 vezes por mês.'}</p>`}
+ <div class="btns"><button type="button" class="btn" style="flex:1" onclick="anunciar('${cid}','${jid}')" ${esg?'disabled':''}>Anunciar e buscar compradores</button></div>`:''}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="abrirClube('${cid}')">Voltar ao elenco</button></div>`)}
 function anunciar(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;
  const preco=parseInt(String(document.getElementById('vPreco').value).replace(/\D/g,''))||0;if(preco<=0)return;
- const ant=p.anuncio&&p.anuncio.ano===s.ano?p.anuncio:null;if(ant&&ant.tent>=2)return;
+ const ant=p.anuncio&&p.anuncio.ano===s.ano&&p.anuncio.m===mesAgora()?p.anuncio:null;if(ant&&ant.tent>=2)return;
  const v=vVenda(p),r=preco/v,n=r<=.9?ri(2,3):r<=1.1?ri(1,2):r<=1.4?(R()<.5?1:0):r<=1.7?(R()<.2?1:0):0;
  const pool=compradores(p,preco*.9,cid).slice(0,10).sort(()=>R()-.5),of=[];
  for(let i=0;i<n&&pool.length;i++){const b=pool.shift(),fora=b.liga!=='BR';of.push({cid:b.id,clube:b.nome,pais:fora?b.liga:'',v:Math.round(preco*(fora?rnd(.95,1.05):rnd(.85,1))/1e5)*1e5})}
- of.sort((a,b)=>b.v-a.v);p.anuncio={ano:s.ano,preco,ofertas:of,tent:(ant?ant.tent:0)+1};save();venderMeu(cid,jid)}
+ of.sort((a,b)=>b.v-a.v);p.anuncio={ano:s.ano,m:mesAgora(),preco,ofertas:of,tent:(ant?ant.tent:0)+1};save();venderMeu(cid,jid)}
 function aceitarVenda(cid,jid,i){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p||!p.anuncio)return;const o=p.anuncio.ofertas[i];if(!o)return;
  const parte=Math.round(o.v*c.cota/100),a=c.f;
  c.vendasAno=(c.vendasAno||0)+o.v;recVenda(p.nome,c.nome,o.v);c.elenco=c.elenco.filter(x=>x!==p);syncF(c);
@@ -2858,7 +2858,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=43,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=44,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
