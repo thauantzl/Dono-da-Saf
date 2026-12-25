@@ -1906,6 +1906,13 @@ async function dbOp(modo,fn){try{return await dbOp2(modo,fn)}catch(e){return lsO
 async function dbOp2(modo,fn){if(!window.indexedDB)throw new Error('sem indexedDB');const d=await db();return new Promise((ok,er)=>{const tx=d.transaction('saves',modo),st=tx.objectStore('saves'),rq=fn(st);tx.oncomplete=()=>ok(rq&&rq.result);tx.onerror=()=>er(tx.error)})}
 const slotsLista=()=>{try{return JSON.parse(localStorage.getItem(SLOTS_K)||'[]')}catch(e){return[]}};
 const slotsGrava=l=>{try{localStorage.setItem(SLOTS_K,JSON.stringify(l))}catch(e){}};
+/* reconstrói a lista de jogos salvos a partir do que está guardado no aparelho (caso a lista tenha sido sobrescrita) */
+async function recuperarSlots(){let ids=[];try{ids=(await dbOp2('readonly',st=>st.getAllKeys()))||[]}catch(e){}
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('donoSAF_slot_'))ids.push(k.slice(13))}
+ const l=slotsLista(),tem=new Set(l.map(x=>x.id));let n=0;
+ for(const id of [...new Set(ids.map(String))]){if(tem.has(id))continue;try{const txt=await dbOp('readonly',st=>st.get(id));if(!txt)continue;const g=JSON.parse(txt);
+  l.push({id,nome:g.nome||'Jogo',ano:g.ano||'?',pat:g.dinheiro||0,clubes:(g.clubes||[]).filter(c=>c.cota>=51).map(c=>c.nome).slice(0,3),em:Date.now()-1e6-n,falido:!!g.falido});n++}catch(e){}}
+ if(n)slotsGrava(l);return n}
 async function salvarSlot(silencioso){if(!s)return;s.slot=s.slot||('g'+Date.now().toString(36));save();
  const meta={id:s.slot,nome:s.nome,ano:s.ano,pat:patrimonio(),clubes:meus().map(c=>c.nome).slice(0,3),em:Date.now(),falido:!!s.falido};
  try{await dbOp('readwrite',st=>st.put(JSON.stringify(s),s.slot));const l=slotsLista().filter(x=>x.id!==meta.id);l.unshift(meta);slotsGrava(l);if(!silencioso)toast('💾 Jogo salvo!');if(tela==='menu'||tela==='saves')render()}
@@ -1944,6 +1951,7 @@ async function unzipTxt(b64){const bin=atob(b64),u=new Uint8Array(bin.length);fo
 async function exportarSave(qual){try{if(s)saveNow();}catch(e){}
  if(!qual)return openModal(`<h2>📤 Exportar jogos</h2><p class="sm">O que você quer levar pro outro aparelho?</p><div class="btns" style="flex-direction:column"><button type="button" class="btn" style="width:100%" onclick="exportarSave('atual')">🎮 Só o jogo aberto agora (código menor)</button><button type="button" class="btn sec" style="width:100%" onclick="exportarSave('todos')">📂 Todos os jogos salvos</button><button type="button" class="btn sec" style="width:100%" onclick="fecharModal()">Cancelar</button></div>`);
  const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('donoSAF_')||k==='donoSAF_som'||k==='donoSAF_vel')continue;if(qual==='atual'&&k!=='donoSAF_v1')continue;d[k]=localStorage.getItem(k)}
+ if(qual==='todos'){try{if(s)await salvarSlot(true)}catch(e){}for(const x of slotsLista()){try{const txt=await dbOp('readonly',st=>st.get(x.id));if(txt)d['idb:'+x.id]=txt}catch(e){}}}
  if(!Object.keys(d).length)return toast(qual==='atual'?'Nenhum jogo aberto pra exportar.':'Nenhum jogo pra exportar ainda.');
  let cod;try{if(typeof CompressionStream!=='undefined'){const u=await gzBytes(JSON.stringify(d));cod='DSAF3:'+u.length+':'+b14(u)}else cod='DSAF1:j:'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}catch(e){return toast('Não deu pra exportar: '+e.message)}
  /* código grande quebra no WhatsApp/área de transferência do Android: divide em partes */
@@ -1979,9 +1987,12 @@ async function fazerImport(){let v=(document.getElementById('impCod').value||'')
   v='';for(let k=1;k<=P.n;k++)v+=P.p[k];localStorage.removeItem('dsafImpPartes')}
  if(!/^DSAF[13]:/.test(v))return toast('Código inválido: ele começa com DSAF1:, DSAF2: ou DSAF3:');
  let d;try{if(v.startsWith('DSAF3:')){const m=v.match(/^DSAF3:(\d+):(.*)$/s);const u=d14(m[2],+m[1]);d=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}else{const r=v.slice(6);d=JSON.parse(r.startsWith('z:')?await unzipTxt(r.slice(2)):decodeURIComponent(escape(atob(r.slice(2)))))}}catch(e){return toast('Código incompleto ou quebrado. Copie de novo.')}
- const ks=Object.keys(d).filter(k=>k.startsWith('donoSAF_'));if(!ks.length)return toast('O código não tem jogos.');
- clearTimeout(_svT);s=null;try{ks.forEach(k=>localStorage.setItem(k,d[k]))}catch(e){return toast('Sem espaço no aparelho pra importar.')}
- fecharModal();toast('✅ Jogos importados!');setTimeout(()=>location.reload(),700)}
+ const ks=Object.keys(d).filter(k=>k.startsWith('donoSAF_')),idb=Object.keys(d).filter(k=>k.startsWith('idb:'));if(!ks.length&&!idb.length)return toast('O código não tem jogos.');
+ /* antes de trocar: guarda o jogo aberto nos Jogos salvos, pra não perder */
+ try{if(s)await salvarSlot(true)}catch(e){}
+ for(const k of idb){try{await dbOp('readwrite',st=>st.put(d[k],k.slice(4)))}catch(e){}}
+ clearTimeout(_svT);s=null;try{ks.forEach(k=>{if(k===SLOTS_K){let novo=[];try{novo=JSON.parse(d[k])||[]}catch(e){}const l=slotsLista(),ids=new Set(l.map(x=>x.id));novo.forEach(x=>{if(!ids.has(x.id))l.push(x)});slotsGrava(l)}else localStorage.setItem(k,d[k])});localStorage.setItem('dsafImpSalvar','1')}catch(e){return toast('Sem espaço no aparelho pra importar.')}
+ fecharModal();toast('✅ Jogo importado! O que estava aberto ficou guardado em Jogos salvos.');setTimeout(()=>location.reload(),900)}
 /* ============ SOM DOS BOTÕES (suave, gerado na hora, sem arquivo) ============ */
 /* ============ TRILHA SONORA: lounge jazz gerado na hora (nunca repete igual), baixinha, some nas partidas ============ */
 const musOn=()=>{try{return localStorage.getItem('donoSAF_mus')!=='0'}catch(e){return true}};
@@ -2965,7 +2976,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=70,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=71,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -3212,6 +3223,7 @@ function tHist(){let h=graficoPat()+jornalHist()+quadroTransf(15)+quadroPremios(
 /* tocar fora da janela volta pra anterior (ex.: ficha do jogador → elenco), igual ao botão voltar */
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!evAtual)voltarModal()});
 load();render();
+setTimeout(async()=>{try{if(localStorage.getItem('dsafImpSalvar')){localStorage.removeItem('dsafImpSalvar');if(s)await salvarSlot(true)}const n=await recuperarSlots();if(n){toast(`📂 ${n} jogo${n>1?'s':''} salvo${n>1?'s':''} recuperado${n>1?'s':''} em Jogos salvos.`);if(tela==='menu'||tela==='saves')render()}}catch(e){}},900);
 </script>
 
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claudeusercontent|127\.0\.0\.1/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
