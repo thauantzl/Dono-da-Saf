@@ -1936,23 +1936,42 @@ function instalarApk(){openModal(`<h2>📲 Instalar o app</h2>
  <div class="btns"><a class="btn" style="flex:1;text-align:center;text-decoration:none" href="DonoDaSAF.apk" download="DonoDaSAF.apk">⬇️ Baixar</a><button type="button" class="btn sec" onclick="fecharModal();exportarSave()">📤 Exportar jogos</button></div>
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
 async function zipTxt(str){const b=new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(b).arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=8192)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));return btoa(bin)}
+/* texto compacto: 14 bits por caractere (ideogramas CJK), ~2,7x menos caracteres que base64 */
+async function gzBytes(str){return new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())}
+function b14(u){let o='',acc=0,n=0;for(let i=0;i<u.length;i++){acc=(acc<<8)|u[i];n+=8;while(n>=14){n-=14;o+=String.fromCharCode(0x4E00+((acc>>n)&0x3FFF))}acc&=(1<<n)-1}if(n>0)o+=String.fromCharCode(0x4E00+((acc<<(14-n))&0x3FFF));return o}
+function d14(s,len){const u=new Uint8Array(len);let acc=0,n=0,j=0;for(let i=0;i<s.length&&j<len;i++){const c=s.charCodeAt(i)-0x4E00;if(c<0||c>0x3FFF)continue;acc=(acc<<14)|c;n+=14;while(n>=8&&j<len){n-=8;u[j++]=(acc>>n)&255}acc&=(1<<n)-1}if(j<len)throw new Error('incompleto');return u}
 async function unzipTxt(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}
-async function exportarSave(){try{if(s)saveNow();}catch(e){}
- const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('donoSAF_')&&k!=='donoSAF_som'&&k!=='donoSAF_vel')d[k]=localStorage.getItem(k)}
- if(!Object.keys(d).length)return toast('Nenhum jogo pra exportar ainda.');
- let cod;try{cod='DSAF1:'+(typeof CompressionStream!=='undefined'?'z:'+await zipTxt(JSON.stringify(d)):'j:'+btoa(unescape(encodeURIComponent(JSON.stringify(d)))))}catch(e){return toast('Não deu pra exportar: '+e.message)}
- openModal(`<h2>📤 Exportar jogos</h2><p class="sm">Copie o código abaixo e cole em <b>Jogos salvos → 📥 Importar jogos</b> no app (ou em outro aparelho). Leva todos os seus jogos salvos.</p>
-  <textarea id="expCod" readonly style="width:100%;height:110px;font-size:11px;background:#0b0d10;color:#9aa4ae;border:1px solid #26282c;border-radius:10px;padding:8px">${cod}</textarea>
-  <p class="sm mut" style="margin:4px 0 8px">${Math.round(cod.length/1024)} KB de texto.</p>
-  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="copiarCod()">📋 Copiar código</button><button type="button" class="btn sec" onclick="fecharModal()">Fechar</button></div>`)}
-function copiarCod(){const el=document.getElementById('expCod');if(!el)return;const ok=()=>toast('✅ Código copiado! Agora cole no app.');
- if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(el.value).then(ok,()=>{el.select();document.execCommand('copy');ok()});else{el.removeAttribute('readonly');el.select();el.setSelectionRange(0,el.value.length);document.execCommand('copy');el.setAttribute('readonly','');ok()}}
-function importarSave(){openModal(`<h2>📥 Importar jogos</h2><p class="sm">Cole aqui o código que você copiou em <b>📤 Exportar jogos</b>.</p>
-  <textarea id="impCod" placeholder="DSAF1:..." style="width:100%;height:110px;font-size:11px;background:#0b0d10;color:#e6e6e6;border:1px solid #26282c;border-radius:10px;padding:8px"></textarea>
+async function exportarSave(qual){try{if(s)saveNow();}catch(e){}
+ if(!qual)return openModal(`<h2>📤 Exportar jogos</h2><p class="sm">O que você quer levar pro outro aparelho?</p><div class="btns" style="flex-direction:column"><button type="button" class="btn" style="width:100%" onclick="exportarSave('atual')">🎮 Só o jogo aberto agora (código menor)</button><button type="button" class="btn sec" style="width:100%" onclick="exportarSave('todos')">📂 Todos os jogos salvos</button><button type="button" class="btn sec" style="width:100%" onclick="fecharModal()">Cancelar</button></div>`);
+ const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('donoSAF_')||k==='donoSAF_som'||k==='donoSAF_vel')continue;if(qual==='atual'&&k!=='donoSAF_v1')continue;d[k]=localStorage.getItem(k)}
+ if(!Object.keys(d).length)return toast(qual==='atual'?'Nenhum jogo aberto pra exportar.':'Nenhum jogo pra exportar ainda.');
+ let cod;try{if(typeof CompressionStream!=='undefined'){const u=await gzBytes(JSON.stringify(d));cod='DSAF3:'+u.length+':'+b14(u)}else cod='DSAF1:j:'+btoa(unescape(encodeURIComponent(JSON.stringify(d))))}catch(e){return toast('Não deu pra exportar: '+e.message)}
+ /* código grande quebra no WhatsApp/área de transferência do Android: divide em partes */
+ const TAM=50000,id=Math.random().toString(36).slice(2,6),n=Math.ceil(cod.length/TAM),partes=n<=1?[cod]:Array.from({length:n},(_,k)=>`DSAF2:${id}:${k+1}/${n}:`+cod.slice(k*TAM,(k+1)*TAM));window._expP=partes;
+ openModal(`<h2>📤 Exportar jogos</h2>${n>1?`<p class="sm">O código ficou grande, então ele foi dividido em <b>${n} partes</b>. Copie e mande uma de cada vez (ex.: WhatsApp pra você mesmo). No outro aparelho, em <b>Jogos salvos → 📥 Importar jogos</b>, cole e importe cada parte, em qualquer ordem.</p>`:`<p class="sm">Copie o código e cole em <b>Jogos salvos → 📥 Importar jogos</b> no outro aparelho.</p>`}
+  ${partes.map((x,k)=>`<div class="item"><div class="tx"><b>${n>1?`Parte ${k+1} de ${n}`:'Código'}</b><span class="sm mut">${Math.round(x.length/1000)} mil caracteres</span></div><button type="button" class="btn mini" onclick="copiarCod(${k},this)">📋 Copiar</button></div>`).join('')}
+  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Fechar</button></div>`)}
+function copiarCod(k,bt){const v=(window._expP||[])[k||0];if(!v)return;const ok=()=>{toast('✅ Copiado! Agora cole no outro aparelho.');if(bt){bt.textContent='✅ Copiado';bt.classList.add('sec')}};
+ const fb=()=>{const ta=document.createElement('textarea');ta.value=v;ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,v.length);try{document.execCommand('copy')}catch(e){}ta.remove();ok()};
+ if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(v).then(ok,fb);else fb()}
+const impPartes=()=>{try{return JSON.parse(localStorage.getItem('dsafImpPartes')||'null')}catch(e){return null}};
+function impStatus(){const P=impPartes();if(!P)return '';const tem=Object.keys(P.p).map(Number),falta=[];for(let k=1;k<=P.n;k++)if(!tem.includes(k))falta.push(k);
+ return `<div class="alerta sm" style="margin:6px 0">📦 Recebidas <b>${tem.length} de ${P.n}</b> partes. Falta${falta.length>1?'m':''}: parte ${falta.join(', ')}. <button type="button" class="btn sec mini" onclick="localStorage.removeItem('dsafImpPartes');importarSave()">Recomeçar</button></div>`}
+function importarSave(){openModal(`<h2>📥 Importar jogos</h2><p class="sm">Cole aqui o código que você copiou em <b>📤 Exportar jogos</b>. Se ele veio em partes, cole e importe uma parte de cada vez. Se você recebeu um <b>código curto de 6 letras</b>, é só digitar ele aqui.</p>${impStatus()}
+  <textarea id="impCod" placeholder="Cole o código aqui" style="width:100%;height:110px;font-size:11px;background:#0b0d10;color:#e6e6e6;border:1px solid #26282c;border-radius:10px;padding:8px"></textarea>
   <p class="sm mut" style="margin:4px 0 8px">⚠️ Os jogos importados substituem os jogos salvos deste aparelho que tiverem o mesmo lugar. O jogo aberto agora é trocado pelo do código.</p>
   <div class="btns"><button type="button" class="btn" style="flex:1" onclick="fazerImport()">📥 Importar</button><button type="button" class="btn sec" onclick="fecharModal()">Cancelar</button></div>`)}
-async function fazerImport(){const v=(document.getElementById('impCod').value||'').trim().replace(/\s+/g,'');if(!v.startsWith('DSAF1:'))return toast('Código inválido: ele começa com DSAF1:');
- let d;try{const r=v.slice(6);d=JSON.parse(r.startsWith('z:')?await unzipTxt(r.slice(2)):decodeURIComponent(escape(atob(r.slice(2)))))}catch(e){return toast('Código incompleto ou quebrado. Copie de novo.')}
+async function fazerImport(){let v=(document.getElementById('impCod').value||'').trim().replace(/\s+/g,'');
+ /* código curto de transferência (6 letras): baixa o save que foi deixado no site */
+ if(/^[a-z0-9]{6}$/i.test(v)){toast('⏳ Baixando o jogo...');try{const r=await fetch((location.protocol==='file:'?URL_SITE:'')+'importar/'+v.toLowerCase()+'.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;v=(await r.text()).trim().replace(/\s+/g,'')}catch(e){return toast('Não achei esse código. Confira as letras e se a internet está ligada.')}}
+ if(v.includes('DSAF2:')){const ps=v.split('DSAF2:').filter(Boolean);let P=impPartes();
+  for(const x of ps){const m=x.match(/^([a-z0-9]{4}):(\d+)\/(\d+):(.*)$/);if(!m)return toast('Parte quebrada. Copie essa parte de novo.');const [,id,k,n,dado]=m;
+   if(!P||P.id!==id)P={id,n:+n,p:{}};P.p[k]=dado}
+  try{localStorage.setItem('dsafImpPartes',JSON.stringify(P))}catch(e){return toast('Sem espaço no aparelho.')}
+  if(Object.keys(P.p).length<P.n){importarSave();return toast(`✅ Parte recebida (${Object.keys(P.p).length} de ${P.n}). Cole a próxima.`)}
+  v='';for(let k=1;k<=P.n;k++)v+=P.p[k];localStorage.removeItem('dsafImpPartes')}
+ if(!/^DSAF[13]:/.test(v))return toast('Código inválido: ele começa com DSAF1:, DSAF2: ou DSAF3:');
+ let d;try{if(v.startsWith('DSAF3:')){const m=v.match(/^DSAF3:(\d+):(.*)$/s);const u=d14(m[2],+m[1]);d=JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}else{const r=v.slice(6);d=JSON.parse(r.startsWith('z:')?await unzipTxt(r.slice(2)):decodeURIComponent(escape(atob(r.slice(2)))))}}catch(e){return toast('Código incompleto ou quebrado. Copie de novo.')}
  const ks=Object.keys(d).filter(k=>k.startsWith('donoSAF_'));if(!ks.length)return toast('O código não tem jogos.');
  clearTimeout(_svT);s=null;try{ks.forEach(k=>localStorage.setItem(k,d[k]))}catch(e){return toast('Sem espaço no aparelho pra importar.')}
  fecharModal();toast('✅ Jogos importados!');setTimeout(()=>location.reload(),700)}
@@ -2939,7 +2958,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=68,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=69,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>${esc(j.notas||'Novidades e correções')}</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
