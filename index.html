@@ -3452,9 +3452,18 @@ function quadroPatros(c){if(c.cota<51&&!Object.keys(SLOTS).some(k=>patroAtivo(c,
 /* dinheiro do dono: paga o valor que quiser (sem limite), com multa de 10% por quitar antes do prazo */
 function pagarDividaValor(id){const c=cl(id),inp=document.getElementById('pdv_'+id),v=Math.round(parseFloat(String(inp&&inp.value||'').replace(/\./g,'').replace(',','.'))*1e6);
  if(!(v>0))return toast('Digite quanto quer abater (em milhões).');pagarDivida(id,null,Math.min(v,c.divida))}
+/* pagar dívida vira notícia (no máximo uma por mês por clube, ou quando quita tudo) */
+const CM_DIV=['Isso que é gestão! 👏','Finalmente alguém cuidando das finanças','Dono pagando dívida, quem diria 😮','Agora sim, clube sério','Menos dívida, mais título 🙏','Respeito, presidente 🫡','Era isso que a gente precisava','Clube saindo do buraco 💪','Pagou a dívida, agora traz reforço 😅','Orgulho dessa gestão','Responsabilidade financeira é tudo','Que venham dias melhores'];
+function postDivida(c,x,ant,grupo){try{if(!c||!(x>0))return;const quitou=(c.divida||0)<=0,mn=s.mesN||0,rel=ant>0?x/ant:1;
+ if(!quitou&&(x<Math.max(5e6,ant*.02)||c.pdM===mn))return;c.pdM=mn;
+ const cm=()=>{const us=new Set();return CM_DIV.slice().sort(()=>R()-.5).slice(0,2).map(t=>{let u;do u=userFake(c);while(us.has(u));us.add(u);return [u,t]})};
+ if(quitou){postar('imp',pick(['EA','PN','BN','MF']),pick([`✅ HISTÓRICO: o ${c.nome} quita toda a dívida! O clube não deve mais nada a ninguém.`,`✅ Dívida zerada: o ${c.nome} pagou os últimos ${fmt(x)} e está livre dos credores.`]),null,{ref:c,peso:1.6,cm:cm()});
+  postar('clube','c:'+c.id,pick([`Dívida zero. Página virada, futuro garantido 💪`,`É oficial: o ${c.nome} não deve nada a ninguém. Obrigado, torcida, pela paciência 🙏`]),null,{ref:c,peso:1.4,cm:cm()});try{mudaHumor(c,5,'dívida quitada')}catch(e){}return}
+ postar('imp',pick(['EA','PN','BN','MF']),pick([`🏦 ${c.nome} paga ${fmt(x)} em dívidas${grupo?' com dinheiro do dono':''}. O passivo cai para ${fmt(c.divida)}.`,`🏦 FINANÇAS: o ${c.nome} abateu ${fmt(x)} da dívida${grupo?', com aporte do dono':' usando o próprio caixa'}. Ainda restam ${fmt(c.divida)}.`,`📉 Dívida do ${c.nome} cai ${Math.round(rel*100)}% depois de pagamento de ${fmt(x)}.`]),null,{ref:c,peso:rel>=.1?1.3:1,cm:cm()});
+ if(rel>=.1)try{mudaHumor(c,2,'dívida paga')}catch(e){}}catch(e){}}
 function pagarDivida(id,pct,valor){const c=cl(id),x=Math.min(c.divida||0,valor!=null?valor:Math.round(c.divida*pct)),custo=x;if(x<=0)return;if(s.dinheiro<custo)return toast(`Dinheiro insuficiente: precisa de ${fmt(custo)}.`);
- s.dinheiro-=custo;abater(c,x);c.investido+=custo;feito(`🏦 Você pagou ${fmt(x)} da dívida do ${c.nome}. Resta ${fmt(c.divida)}.`)}
-function pagarComCaixa(id,v){const c=cl(id),mx=Math.min(c.divida||0,c.caixa||0),x=Math.round(Math.min(mx,v==null?mx:v));if(!(x>0))return toast('Digite um valor.');c.caixa-=x;abater(c,x);feito(`🏦 ${c.nome} usou ${fmt(x)} do próprio caixa pra pagar dívida. Resta ${fmt(c.divida)}.`)}
+ {const ant=c.divida||0;s.dinheiro-=custo;abater(c,x);c.investido+=custo;postDivida(c,x,ant,1)}feito(`🏦 Você pagou ${fmt(x)} da dívida do ${c.nome}. Resta ${fmt(c.divida)}.`)}
+function pagarComCaixa(id,v){const c=cl(id),mx=Math.min(c.divida||0,c.caixa||0),x=Math.round(Math.min(mx,v==null?mx:v));if(!(x>0))return toast('Digite um valor.');{const ant=c.divida||0;c.caixa-=x;abater(c,x);postDivida(c,x,ant,0)}feito(`🏦 ${c.nome} usou ${fmt(x)} do próprio caixa pra pagar dívida. Resta ${fmt(c.divida)}.`)}
 function autoPag(id,v){const c=cl(id);c.autoPag=v;save();render()}
 /* ---------- formas de reduzir a dívida (sem dinheiro do dono) ---------- */
 /* credor desconfiado: quanto maior a dívida perto da receita, mais caro o juro e mais difícil renegociar */
@@ -4028,7 +4037,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=171,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=172,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
