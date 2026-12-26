@@ -1059,7 +1059,7 @@ function atrasoIA(mes){const l=s.clubes.filter(c=>!(c.cota>=51)&&c.liga==='BR'&&
 /* luvas parceladas: o ano tem 10 fechamentos de mês na temporada, então cada um cobra 1,2 parcela (12 por ano) */
 function luvTick(c){if(!c.luvP||!c.luvP.length)return;let tot=0;c.luvP.forEach(l=>{const q=Math.min(l.f,1.2);tot+=l.m*q;l.f-=q});c.luvP=c.luvP.filter(l=>l.f>.01);if(tot)c.obrasAno=(c.obrasAno||0)+Math.round(tot)}
 const luvMesC=c=>(c.luvP||[]).reduce((a,l)=>a+l.m,0);
-function finMesC(c,res,mes){luvTick(c);const f=fxDe(c),RB=receitaBase(c),A=finAtual(c),rec=A.rec.reduce((a,x)=>a+x[1],0)/12,op=(rbCusto(c,RB)*.24+encargos(c,RB)+(manutX(c)||0))/12,fm=folhaMes(c);
+function finMesC(c,res,mes){luvTick(c);divH(c);const dn0=divN(c),dh0=divH(c);const f=fxDe(c),RB=receitaBase(c),A=finAtual(c),rec=A.rec.reduce((a,x)=>a+x[1],0)/12,op=(rbCusto(c,RB)*.24+encargos(c,RB)+(manutX(c)||0))/12,fm=folhaMes(c);
  const vin=Math.max(0,(c.vendasAno||0)+(c.premCopa||0)+(c.premEst||0)-f.in),vout=Math.max(0,(c.comprasAno||0)+(c.obrasAno||0)-f.out);f.in+=vin;f.out+=vout;
  /* vendas já entram no caixa na hora (addVenda); aqui entram prêmios e o resto */
  c.caixa=(c.caixa||0)+Math.round(rec+vin);
@@ -1069,10 +1069,10 @@ function finMesC(c,res,mes){luvTick(c);const f=fxDe(c),RB=receitaBase(c),A=finAt
  /* 2º operação, obras e contratações: o que faltar vira dívida */
  viraDiv+=paga(op)+paga(vout);
  /* 3º dívida: juros e parcela do mês */
- let jur=0,parc=0;if((c.divida||0)>0){jur=Math.round(c.divida*jurosDe(c)/12);parc=Math.round((parcH(c)+parcN(c))/12);const fj=paga(jur);const fp=paga(parc);abater(c,parc-fp);if(fj||fp){const m=Math.round((fj+fp)*.02);c.divida+=fj+m;c.parcAtr=(c.parcAtr||0)+1;addLog(`⚠️ ${c.nome} não pagou ${fmt(fj+fp)} da dívida em ${mes}: multa de ${fmt(m)} (dívida agora ${fmt(c.divida)}).`)}else c.parcAtr=0}
+ let jur=0,parc=0;if((c.divida||0)>0){jur=Math.round(c.divida*jurosDe(c)/12);const phm=Math.round(parcH(c)/12);parc=Math.round((parcH(c)+parcN(c))/12);const fj=paga(jur);const fp=paga(parc);{const pg=parc-fp,ph=Math.min(phm,pg,c.divH||0);c.divida-=pg;c.divH=Math.max(0,(c.divH||0)-ph);c.divH=Math.min(c.divH,c.divida)}if(fj||fp){const m=Math.round((fj+fp)*.02);c.divida+=fj+m;c.parcAtr=(c.parcAtr||0)+1;addLog(`⚠️ ${c.nome} não pagou ${fmt(fj+fp)} da dívida em ${mes}: multa de ${fmt(m)} (dívida agora ${fmt(c.divida)}).`)}else c.parcAtr=0}
  if(viraDiv){c.divida=(c.divida||0)+viraDiv;addLog(`🏦 ${c.nome}: faltou caixa pra pagar ${fmt(viraDiv)} de contas em ${mes}, que viraram dívida.`)}
  f.liq+=rec+vin-fm-op-vout-jur;
- c.finUlt={mes,rec:Math.round(rec+vin),fm,op:Math.round(op+vout),div:jur+parc,cx:Math.round(c.caixa),dev:c.salDev};
+ c.finUlt={mes,rec:Math.round(rec+vin),fm,op:Math.round(op+vout),div:jur+parc,cx:Math.round(c.caixa),dev:c.salDev,dn:Math.round(divN(c)-dn0),dh:Math.round(divH(c)-dh0)};
  atrasoTick(c,res,mes)}
 function atrasoTick(c,res,mes){const dev=c.salDev||0;
  if(dev>0){c.atraso=(c.atraso||0)+1;const n=c.atraso;c.atrHist=(c.atrHist||[]).filter(x=>x.ano>=s.ano-1).concat([{ano:s.ano,mes,v:Math.round(dev)}]);
@@ -3431,7 +3431,7 @@ function opcoesDivida(c){if(c.cota<51||!(c.divida>0))return '';const rn=c.renegA
  <p class="sm mut" style="margin:4px 0 0">Também ajudam: usar o lucro pra abater (acima), vender jogadores e fechar um bom patrocínio máster.</p>`}
 function quadroDivida(c){const d=c.divida||0,RB=receitaBase(c);
  const disp=c.cota>=51&&d>0?antDisp(c):0;return `<div style="margin-top:12px"><b class="sm">🏦 Dívida do clube: <span class="${d>0?'neg':'pos'}">${fmt(d)}</span></b>${(c.cota||0)>0&&(d>0||(c.dvh||[]).length)?sparkDivida(c):''}
- ${d>0&&c.cota>=51?`<div class="card sm" style="margin:6px 0"><div>🏛️ <b>Dívida antiga</b> (de antes da sua compra): <b>${fmt(divH(c))}</b> · juros ${pctTx(jurosHx(c))} · parcela ${fmt(parcH(c))}/ano (parcelada em ${ANOS_H} anos)</div><div style="margin-top:4px">🔥 <b>Dívida nova</b> (da sua gestão): <b class="${divN(c)>0?'neg':''}">${fmt(divN(c))}</b>${divN(c)>0?` · juros ${pctTx(jurosN(c))} · parcela ${fmt(parcN(c))}/ano (15%)`:''}</div><div class="mut" style="margin-top:4px">No fim da temporada, o lucro paga a parcela (ou a % que você escolher em 💰 Finanças), usando no máximo 75% do lucro. Com o dinheiro do dono ou o caixa do clube dá pra pagar o quanto quiser.</div></div>`:''}
+ ${d>0&&c.cota>=51?`<div class="card sm" style="margin:6px 0"><div>🏛️ <b>Dívida antiga</b> (de antes da sua compra): <b>${fmt(divH(c))}</b> · juros ${pctTx(jurosHx(c))} · parcela ${fmt(parcH(c))}/ano (parcelada em ${ANOS_H} anos)</div><div style="margin-top:4px">🔥 <b>Dívida nova</b> (da sua gestão): <b class="${divN(c)>0?'neg':''}">${fmt(divN(c))}</b>${divN(c)>0?` · juros ${pctTx(jurosN(c))} · parcela ${fmt(parcN(c))}/ano (15%)`:''}</div><div class="mut" style="margin-top:4px">Todo mês os juros e a parcela saem do caixa do clube. Se faltar dinheiro, o que faltar vira dívida nova na hora (com multa de 2%). No fim do ano dá pra adiantar mais com o lucro (% em 💰 Finanças), e com o dinheiro do dono ou o caixa do clube dá pra pagar o quanto quiser.${c.finUlt&&c.finUlt.dn!=null?`<br>📅 <b>${esc(c.finUlt.mes)}:</b> dívida nova ${c.finUlt.dn>0?`<b class="neg">+${fmt(c.finUlt.dn)}</b>`:c.finUlt.dn<0?`<b class="pos">−${fmt(-c.finUlt.dn)}</b>`:'sem mudança'} · dívida antiga ${c.finUlt.dh<0?`<b class="pos">−${fmt(-c.finUlt.dh)}</b>`:'sem mudança'}`:''}</div></div>`:''}
  <p class="sm mut" style="margin:2px 0 4px">${d>0?`Juros de ${pctTx(jurosDe(c))} ao ano${c.jurosAte>=s.ano?` (renegociado até ${c.jurosAte})`:''}: ${fmt(d*jurosDe(c))} saem das despesas. `:'Clube sem dívida! '}Se a temporada der prejuízo, ele vira dívida. Dívida acima de 2,5× a receita causa crise (over −1 por ano). A dívida diminui o preço das cotas.</p>
  ${d>RB*2.5?'<p class="sm neg" style="margin:0 0 4px">⚠️ Clube em crise financeira!</p>':''}
  ${c.cota>=51&&d>0?`<div class="btns"><div style="display:flex;gap:6px;align-items:center;width:100%"><span class="sm">R$</span><input id="pdv_${c.id}" type="text" inputmode="decimal" placeholder="valor em milhões" style="flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid #2a2c30;background:#0f1011;color:#fff;font-size:14px"><span class="sm">mi</span><button type="button" class="btn mini" onclick="pagarDividaValor('${c.id}')">Pagar</button></div>
@@ -3938,7 +3938,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=149,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=150,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
