@@ -1286,7 +1286,7 @@ function montarEstaduais(){const E={},por={};s.clubes.forEach(c=>{const u=ufDe(c
   if(!e.cheio){const o=p.slice().sort((a,b)=>(b.f+rnd(-6,6))-(a.f+rnd(-6,6))).map(c=>c.id);e.ord=o;e.camp=o[0];e.vice=o[1];e.semis=o.slice(0,4);e.passo=3;e.sim=1}
   E[u]=e});
  return E}
-function jogoEst(e,h,a,res,fase,vivo){const[gh,ga]=golsCopa(h,a),sc=statsJogo(h,a,gh,ga,false);avisoSusp(h,a,sc,res,0);efeitoClassico(h,a,gh,ga,res,0);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;
+function jogoEst(e,h,a,res,fase,vivo){const[gh,ga]=golsCopa(h,a),sc=statsJogo(h,a,gh,ga,false);avisoSusp(h,a,sc,res,0);efeitoClassico(h,a,gh,ga,res,0);(window._sc=window._sc||{})[h.nome+'|'+a.nome]=sc;try{if(h.id&&a.id)(window._blk=window._blk||[]).push([h.id,a.id,gh,ga,classico(h,a)?1:0])}catch(x){}
  if(fase==='1ª fase'){const H=e.tb[h.id],A=e.tb[a.id];H.j++;A.j++;H.gp+=gh;H.gc+=ga;A.gp+=ga;A.gc+=gh;if(gh>ga){H.v++;H.p+=3;A.d++}else if(gh<ga){A.v++;A.p+=3;H.d++}else{H.e++;A.e++;H.p++;A.p++}}
  [[h,gh,ga,sc.h],[a,ga,gh,sc.a]].forEach(([c,m,o,g])=>{if(c.cota)res.push({c:c.nome,txt:`${e.nome} · ${h.nome} ${gh} x ${ga} ${a.nome}${fase!=='1ª fase'?` (${fase})`:''}`,gols:g,r:m>o?'✅':m<o?'❌':'➖'})});
  if(porJogo&&fase==='1ª fase'){const n0=res.length;vivoComum(res,`${e.nome} · 1ª fase`,h,a,gh,ga);if(res.length>n0)metaCopa(res,h,a,gh,ga,sc,0,[1.2*fatorCasa(h),1.15*fatorViagem(h,a)*(1+.03*(a.hot||0))],{estN:e.nome,grupo:1})}
@@ -1316,11 +1316,11 @@ function fimEstaduais(T,res){const E=T.est;T.estFim=1;s.clubes.forEach(c=>{if(c.
 function estAtual(T){return T&&T.est&&!T.estFim?Object.values(T.est).filter(e=>e.cheio&&e.passo<3):[]}
 /* só os estaduais mais atrasados andam: cada estado tem um número de rodadas */
 const estVez=T=>{const l=estAtual(T);if(!l.length)return l;const p=Math.min(...l.map(e=>e.passo)),x=l.filter(e=>e.passo===p);if(p>0)return x;const k=Math.min(...x.map(e=>e.bl||0));return x.filter(e=>(e.bl||0)===k)};
-function jogarEst(umJogo){window._rodAtual=null;if(s.temp&&!s.temp.mercIni){s.temp.mercIni=1;try{mercadoIA(40)}catch(e){}}const T=s.temp,res=[],chave=()=>estAtual(T).map(e=>e.passo+'.'+(e.bl||0)).join(),ch0=chave();let l=estVez(T),p=l.length?l[0].passo:3;porJogo=!!umJogo;
+function jogarEst(umJogo){window._rodAtual=null;if(s.temp&&!s.temp.mercIni){s.temp.mercIni=1;try{window._tr=mercadoIA(40)}catch(e){}}const T=s.temp,res=[],chave=()=>estAtual(T).map(e=>e.passo+'.'+(e.bl||0)).join(),ch0=chave();let l=estVez(T),p=l.length?l[0].passo:3;porJogo=!!umJogo;
  try{if(!umJogo)l.forEach(e=>passoEst(e,res));else{const vistos=new Set();do{const v=estVez(T);p=v[0].passo;v.forEach(e=>{vistos.add(e);passoEst(e,res)})}while(estAtual(T).length&&!res.some(x=>x.vivo));l=[...vistos]}}finally{porJogo=false}
  if(chave()!==ch0){try{ofertasEuropa([]);ofertasBanco([])}catch(e){}}
  if(!estAtual(T).length)fimEstaduais(T,res);
- try{resenhaRes(res);resenhaSync()}catch(e){console.error(e)}
+ try{resenhaRes(res);resenhaOutros();if(window._tr&&window._tr.length){resenhaMesPre();window._tr=[]}resenhaSync()}catch(e){console.error(e)}
  showEst(p,res,l);requestAnimationFrame(()=>{render();setTimeout(save,60)})}
 function tabEst(e,lim){const o=estOrd(e);return `<table class="tabela"><tr><th>#</th><th>Clube</th><th class="r">P</th><th class="r">J</th><th class="r">SG</th></tr>${o.slice(0,lim||99).map((id,i)=>{const c=cl(id),b=e.tb[id];return `<tr class="lin ${i<4?'liber':''} ${c.cota>=51?'meu':c.cota?'socio':''}" onclick="abrirClube('${c.id}')"><td>${i+1}</td><td><div class="tcl">${escudo(c,20)}<span><b>${esc(c.nome)}</b><br><span class="sm mut">${divNome(c)}</span></span></div></td><td class="r"><b>${b.p}</b></td><td class="r">${b.j}</td><td class="r">${b.gp-b.gc>0?'+':''}${b.gp-b.gc}</td></tr>`}).join('')}</table>`}
 function showEst(p,res,l){const fim=s.temp.estFim;res=res.filter(x=>!x.vivo).concat(res.filter(x=>x.vivo));
@@ -3938,7 +3938,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=147,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=148,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
