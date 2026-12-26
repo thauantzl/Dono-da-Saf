@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* app: se já baixou uma versão mais nova do jogo, abre ela (com volta automática pra versão do APK se der erro) */
-(function(){var DSAF_BV=175;if(location.protocol!=='file:'||window.__dsafCache)return;
+(function(){var DSAF_BV=176;if(location.protocol!=='file:'||window.__dsafCache)return;
  try{localStorage.setItem('dsafShell',DSAF_BV)}catch(e){}
  var cv=0,st='';try{cv=+localStorage.getItem('dsafUpV')||0;st=localStorage.getItem('dsafUpSt')||''}catch(e){return}
  if(!(cv>DSAF_BV))return;
@@ -2948,9 +2948,9 @@ function titulares(c,fx,semEsc){const el=elenco(c),us=new Set(),imp=new Set(),la
   fal.forEach(k=>{const pos=sl[k],r=el.filter(p=>!us.has(p)&&livre(p)&&posOk(p,pos,pa[k])).sort((a,b)=>(b.over-(ladoErr(b,pa[k])?2:0))-(a.over-(ladoErr(a,pa[k])?2:0)))[0]||el.filter(p=>!us.has(p)&&disp(p)).sort((a,b)=>b.over-a.over)[0];if(r){us.add(r);vag[k]=r;if(!posOk(r,pos,pa[k]))imp.add(r);else if(ladoErr(r,pa[k]))lado.add(r)}});return{set:us,imp,lado,vag}}
  /* primeiro as vagas de quem tem função certa, depois o resto; com prioridade pra ordem do dono */
  /* na escolha, lado trocado pesa mais (6) pra preferir lateral/ponta do lado certo; no rendimento continua −2 */
- const ef=(p,k)=>p.over-(ladoErr(p,pa[k])?6:0)-(p.pos===sl[k]?0:.3);
+ const ef=(p,k)=>posOk(p,sl[k],pa[k])?p.over-(ladoErr(p,pa[k])?6:0)-(p.pos===sl[k]?0:.3):-1e6;
  for(const pos of ['GOL','ZAG','VOL','MEI','LAT','ATA']){const ks=sl.map((x,k)=>x===pos?k:-1).filter(k=>k>=0);if(!ks.length)continue;
-  const tod=el.filter(p=>posOk(p,pos)&&!us.has(p)&&livre(p)).sort((a,b)=>pri(b)-pri(a)||b.over-a.over),cand=tod.slice(0,ks.length+2);
+  const tod=el.filter(p=>ks.some(k=>posOk(p,pos,pa[k]))&&!us.has(p)&&livre(p)).sort((a,b)=>pri(b)-pri(a)||b.over-a.over),cand=tod.slice(0,ks.length+2);
   if(pos==='LAT'||pos==='ATA')[...new Set(ks.map(k=>pa[k]))].forEach(fn=>{const x=tod.find(p=>fnOk(p,fn));if(x&&!cand.includes(x))cand.push(x)});
   /* melhor combinação simples: tenta todas as ordens quando são poucas vagas */
   let best=null,bv=-1e9;const perm=(rest,used,acc,val)=>{if(acc.length===ks.length||!rest.length){const v=val+acc.filter(Boolean).reduce((a,p)=>a+pri(p)*100,0);if(v>bv){bv=v;best=acc.slice()}return}
@@ -4053,7 +4053,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=175,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=176,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function idbSalva(h){return new Promise((ok,er)=>{try{const rq=indexedDB.open('dsafUp',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('f');rq.onerror=()=>er(rq.error);
