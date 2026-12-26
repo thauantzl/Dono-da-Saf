@@ -1252,9 +1252,7 @@ function quadroConq(){s.conq=s.conq||{};const n=Object.keys(s.conq).length,r=s.r
 
 /* ---------- decisões do ano ---------- */
 const EVENTOS=[
-{id:'crise',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`O elenco do ${cl(id).nome} está insatisfeito com salários atrasados e ameaça greve.`,op:[
- {t:'Pagar os atrasados',fx:id=>{const c=cl(id),v=Math.round(receitaBase(c)*.05);c.obrasAno=(c.obrasAno||0)+v;c.bonus=(c.bonus||0)+.5;syncF(c);return`O ${c.nome} pagou ${fmt(v)} de atrasados (entra nas despesas do clube) e o elenco abraçou o projeto.`}},
- {t:'Deixar rolar',fx:id=>{const c=cl(id);c.bonus=(c.bonus||0)-2.5;syncF(c);return`O ${cl(id).nome} jogou de cara fechada e perdeu rendimento.`}}]},
+/* 'crise' (salários atrasados aleatórios) saiu: agora o atraso de salário é real, pelo caixa do clube */
 {id:'camisa',cond:()=>meus().length>0,val:()=>pick(meus()).id,txt:id=>`Uma empresa quer um patrocínio pontual na manga da camisa do ${cl(id).nome} nesta temporada.`,op:[
  {t:'Fechar o patrocínio',fx:id=>{const v=Math.round(receitaBase(cl(id))*rnd(.05,.12)*cl(id).cota/100);s.dinheiro+=v;return`Contrato fechado (sua parte): ${fmt(v)}.`}},
  {t:'Manter a camisa limpa',fx:id=>{const c=cl(id);c.bonus=(c.bonus||0)+.3;syncF(c);return'A torcida adorou a camisa limpa e lotou o estádio.'}}]},
@@ -4030,7 +4028,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=170,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=171,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
