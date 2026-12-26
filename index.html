@@ -859,7 +859,7 @@ function simularAno(evMsg){
   if(s.negSeq>=3&&!s.falido)quebrar(log,`${s.nome} fechou 3 temporadas seguidas com caixa negativo`)}
  else s.negSeq=0;
  rep.valz=cotas().map(c=>{const a=vIni[c.id]||valor(c),b=valor(c);c.valorTempAnt=a;c.valorTempFim=b;c.vh=(c.vh||[{ano:c.anoCompra||s.ano,v:c.valorCompra||a}]).concat([{ano:s.ano+1,v:b}]).slice(-12);c.dvh=(c.dvh&&c.dvh.length?c.dvh:[{ano:s.ano,v:c.divIniTemp!=null?c.divIniTemp:(c.divida||0)}]).filter(x=>x.ano!==s.ano+1).concat([{ano:s.ano+1,v:Math.max(0,c.divida||0)}]).slice(-12);c.divIniTemp=Math.max(0,c.divida||0);return{c:c.nome,a,b}});
- try{presAno(log)}catch(e){console.error(e)}try{xBalanco()}catch(e){}try{resenhaFimAno(log)}catch(e){console.error(e)}try{guardaCampeoes(T)}catch(e){console.error(e)}rep.premios=premiosTemporada(log);devolverEmprestados(log);
+ try{presAno(log)}catch(e){console.error(e)}try{xBalanco()}catch(e){}try{xDividasAno()}catch(e){console.error(e)}try{resenhaFimAno(log)}catch(e){console.error(e)}try{guardaCampeoes(T)}catch(e){console.error(e)}rep.premios=premiosTemporada(log);devolverEmprestados(log);
  enxugar();envelhecer();s.ano++;s.clubes.forEach(c=>{if(c.temps&&c.temps.length&&c.elenco)syncF(c)});checaConq();checaDesafio(rep);
  s.clubes.forEach(c=>{if(!c.cota&&c.socios&&c.socios.some(h=>h.tipo!=='assoc'&&h.pct>0)&&R()<.12){c.revOf=s.ano;const f=c.socios.find(h=>h.tipo!=='assoc'&&h.pct>0);rep.linhas.push(`💼 ${f.nome} topa revender o ${c.nome} pra você nesta temporada. Veja em Meus.`)}});meus().forEach(c=>{if(c.master&&c.master.fim===s.ano-1){const m=`👕 Acabou o patrocínio máster do ${c.nome} com ${c.master.marca}. Veja as novas propostas.`;rep.linhas.push(m);addLog(m)}});s.ultRep=rep;return rep}
 
@@ -1050,7 +1050,7 @@ function quadroTecnico(c,dono){const t=tecPadrao(c);
 const fxDe=c=>{if(!c.fx)c.fx={in:(c.vendasAno||0)+(c.premCopa||0)+(c.premEst||0),out:(c.comprasAno||0)+(c.obrasAno||0),liq:0};if(c.fx.in==null){c.fx.in=0;c.fx.out=0}return c.fx};
 const folhaMes=c=>Math.round((folhaDe(c,receitaBase(c))+(c.tec?c.tec.sal||0:0)+(c.tBase?c.tBase.sal||0:0))/12);
 const reservaCx=c=>folhaMes(c)*2;
-function finMes(res,mes){meus().filter(c=>c.cota>=51).forEach(c=>{try{finMesC(c,res,mes)}catch(e){console.error(e)}});try{atrasoIA(mes)}catch(e){}}
+function finMes(res,mes){meus().filter(c=>c.cota>=51).forEach(c=>{try{finMesC(c,res,mes)}catch(e){console.error(e)}});try{atrasoIA(mes)}catch(e){}try{criseFinIA(mes)}catch(e){console.error(e)}}
 /* clubes que não são seus: os endividados às vezes atrasam salário e os portais noticiam */
 function atrasoIA(mes){const l=s.clubes.filter(c=>!(c.cota>=51)&&c.liga==='BR'&&c.tb&&(c.divida||0)>receitaBase(c)*1.6);
  l.forEach(c=>{if(c.atrIA&&c.atrIA.ano===s.ano){if(R()<.45){c.atrIA.n++;postar('imp',pick(['EA','PN','BN','MF']),pick([`💸 ${c.atrIA.n} meses de salário atrasado no ${c.nome}. Elenco cobra a diretoria.`,`🚨 Crise no ${c.nome}: salários seguem atrasados e jogadores falam em greve.`,`⚖️ Jogadores do ${c.nome} estudam ir à Justiça por salários atrasados.`]),null,{ref:c,peso:1.1})}else{c.atrIA=null;postar('imp',pick(['EA','PN','BN']),`✅ ${c.nome} quita os salários atrasados e o clima melhora no CT.`,null,{ref:c,peso:.8})}}
@@ -2194,10 +2194,10 @@ function quadroEmprestimos(){if(!s||s.falido)return '';const l=s.emp||[];if(!l.l
 /* ============ MERCADO ENTRE OS CLUBES DO JOGO (IA) ============ */
 /* durante a janela, clubes que não são seus vendem e compram entre si: craques de clubes menores sobem pra clubes maiores */
 function mercadoIA(n){if(!janelaAberta())return [];const feitos=[],vendeu={},ia=c=>c.elenco&&!(c.cota>=51);
- const cands=[];s.clubes.forEach(c=>{if(!ia(c))return;c.elenco.forEach(p=>{if(p.empDe)return;const destaque=p.over>=c.f+3,joia=p.idade<=22&&potDe(p)>=c.f+8;if((destaque||joia)&&p.over>=55)cands.push([c,p,(p.over-c.f)+(joia?4:0)+rnd(0,6)])})});
+ const cands=[];s.clubes.forEach(c=>{if(!ia(c))return;c.elenco.forEach(p=>{if(p.empDe)return;const destaque=p.over>=c.f+3,joia=p.idade<=22&&potDe(p)>=c.f+8;if((destaque||joia)&&p.over>=55)cands.push([c,p,(p.over-c.f)+(joia?4:0)+(c.liqIA===s.ano?6:0)+rnd(0,6)])})});
  cands.sort((a,b)=>b[2]-a[2]);
  for(const [c,p] of cands){if(feitos.length>=n)break;if((vendeu[c.id]||0)>=2||!c.elenco.includes(p)||R()<.45)continue;
-  const v=Math.round(vj(p)*rnd(.95,1.3)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>ia(b)&&b.f>c.f-1&&b.liga!=='BR'||ia(b)&&b.f>c.f+1).slice(0,8);if(!pool.length)continue;const b=pick(pool);
+  const v=Math.round(vj(p)*rnd(.95,1.3)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>b.banIA!==s.ano&&(ia(b)&&b.f>c.f-1&&b.liga!=='BR'||ia(b)&&b.f>c.f+1)).slice(0,8);if(!pool.length)continue;const b=pick(pool);
   c.elenco=c.elenco.filter(x=>x!==p);const rep=novoJog(c,p.pos,clamp(Math.round(c.f+rnd(-2,1)),45,95),ri(21,30));c.elenco.push(rep);
   p.custo=v;p.contrato=s.ano+ri(3,5);b.elenco.push(p);cortar(b);vendeu[c.id]=(vendeu[c.id]||0)+1;
   feitos.push({ano:s.ano,nome:p.nome,pos:p.pos,over:p.over,idade:p.idade,de:c.nome,para:b.nome,v})}
@@ -3725,6 +3725,25 @@ function xLiga(){const T=s.temp;if(!T)return;
 function xContrat(b,nome,over){if(!b||!(b.cota>=51)||R()<.4)return;const sim=clamp(Math.round(50+(over-b.f)*6+rnd(-8,8)),8,96);postar('clube','c:'+b.id,`🗳️ ENQUETE: você aprova a chegada de ${nome}?`,{t:'barras',l:[['Aprovo',sim],['Não aprovo',100-sim]]},{ref:b,peso:1.2});mudaHumor(b,sim>=65?2:sim<35?-2:0);if(over>=b.f+4&&!s.donoFala)s.donoFala={c:b.id,t:'reforco',ano:s.ano,j:nome,bl:s.feedBl||0,mn:s.mesN||0}}
 /* despedida do jogador vendido */
 function xDespedida(c,nome){if(!c||!c.id)return;postar('clube','p:'+c.id+':'+nome,pick([`Obrigado por tudo, torcida do ${c.nome}. Levo vocês no coração ❤️`,`Ciclo encerrado. Gratidão, ${c.nome}! 🙏`,`Foi uma honra vestir essa camisa. Até sempre, ${c.nome} 💔`]),null,{ref:c,peso:1.2})}
+
+/* outras notícias de crise financeira (clubes que não são seus) */
+function criseFinIA(mes){const port=()=>pick(['EA','PN','BN','MF']);
+ s.clubes.filter(c=>!(c.cota>=51)&&c.liga==='BR'&&c.tb).forEach(c=>{const rb=receitaBase(c),d=c.divida||0,r=d/Math.max(1,rb),atr=c.atrIA&&c.atrIA.ano===s.ano;
+  /* torcida protesta com salário atrasado */
+  if(atr&&c.atrIA.n>=2&&c.protIA!==s.ano+':'+c.atrIA.n&&R()<.5){c.protIA=s.ano+':'+c.atrIA.n;postar('tor','o:'+c.id,pick([`🥁 NOTA OFICIAL: ${c.atrIA.n} meses de salário atrasado é vergonhoso. Fora, diretoria! Protesto na porta do CT do ${c.nome}.`,`🥁 A torcida do ${c.nome} não aceita mais. Diretoria, cadê o salário dos jogadores? Vamos às ruas.`,`🥁 Faixas prontas: "Gestão amadora". Protesto marcado contra a diretoria do ${c.nome}.`]),null,{ref:c,peso:1.2})}
+  /* vende jogador às pressas */
+  if(atr&&c.liqIA!==s.ano&&R()<.3){const pl=(c.elenco||[]).filter(x=>!x.empDe).sort((a,b)=>b.over-a.over)[0];if(pl){c.liqIA=s.ano;postar('imp',port(),pick([`🏷️ Com salários atrasados, ${c.nome} aceita vender ${pl.nome} abaixo do valor pra fazer caixa.`,`🏷️ LIQUIDAÇÃO: ${c.nome} oferece ${pl.nome} a clubes do Brasil e do exterior. Precisa de dinheiro pra folha.`,`🏷️ Bastidores: ${c.nome} já admite negociar ${pl.nome} pra pagar os atrasados.`]),null,{ref:c,peso:1.1})}}
+  /* penhora na Justiça */
+  if(r>1.6&&c.penhIA!==s.ano&&R()<.015){c.penhIA=s.ano;const v=Math.round(rb*rnd(.03,.08)/1e5)*1e5;postar('imp',port(),pick([`⚖️ Justiça bloqueia ${fmt(v)} em receitas do ${c.nome} por dívidas trabalhistas.`,`⚖️ PENHORA: parte das cotas de TV do ${c.nome} fica retida pra pagar credores.`,`⚖️ Credores conseguem na Justiça penhorar a bilheteria do ${c.nome}.`]),null,{ref:c,peso:1.1})}
+  /* transfer ban da FIFA */
+  if(r>1.8&&c.banIA!==s.ano&&R()<.01){c.banIA=s.ano;postar('imp',port(),pick([`🚫 FIFA proíbe o ${c.nome} de registrar reforços por dívida com clube estrangeiro.`,`🚫 TRANSFER BAN: ${c.nome} não pode contratar até quitar dívida de transferência.`]),null,{ref:c,peso:1.2})}
+  /* recuperação judicial */
+  if(r>2.6&&!c.rjIA&&R()<.02){c.rjIA=s.ano;postar('imp',port(),pick([`🏛️ ${c.nome} entra com pedido de recuperação judicial. Dívida chega a ${fmt(d)}.`,`🏛️ URGENTE: ${c.nome} pede recuperação judicial pra renegociar ${fmt(d)} em dívidas.`]),null,{ref:c,peso:1.4});c.divida=Math.round(d*.6)}
+ })}
+/* fim de ano: ranking das dívidas e prejuízos dos outros clubes */
+function xDividasAno(){const port=()=>pick(['EA','PN','BN']);const br=s.clubes.filter(c=>c.liga==='BR'&&c.tb&&(c.divida||0)>0);
+ const top=br.slice().sort((a,b)=>b.divida-a.divida).slice(0,5);if(top.length>=3)postar('imp',port(),`🏦 Maiores dívidas do futebol brasileiro em ${s.ano}: ${top.map((c,i)=>`${i+1}º ${c.nome} (${fmt(c.divida)})`).join(' · ')}`,null,{ref:top[0],peso:1.2});
+ br.filter(c=>!(c.cota>=51)&&c.divida>receitaBase(c)*1.2).sort(()=>R()-.5).slice(0,2).forEach(c=>{const v=Math.round(receitaBase(c)*rnd(.06,.22)/1e5)*1e5;postar('imp',port(),pick([`📊 BALANÇO: ${c.nome} fecha ${s.ano} com prejuízo de ${fmt(v)}.`,`📉 ${c.nome} tem déficit de ${fmt(v)} em ${s.ano} e dívida segue subindo.`]),null,{ref:c,peso:1})})}
 /* balanço do ano */
 function xBalanco(){cotas().filter(c=>c.cota>=51&&c.lucroUlt!=null).forEach(c=>{const l=c.lucroUlt;postar('imp',pick(['EA','PN','BN']),l>=0?`📊 BALANÇO: ${c.nome} fecha ${s.ano} com lucro de ${fmt(l)}.`:`📊 BALANÇO: ${c.nome} fecha ${s.ano} no vermelho: prejuízo de ${fmt(-l)}.`,null,{ref:c,peso:1.1})})}
 /* o dono fala com a torcida */
@@ -3951,7 +3970,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=157,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=158,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
