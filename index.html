@@ -1,18 +1,20 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>/* app: se já baixou uma versão mais nova do jogo, abre ela (com volta automática pra versão do APK se der erro) */
-(function(){var DSAF_BV=178;if(location.protocol!=='file:'||window.__dsafCache)return;
- try{localStorage.setItem('dsafShell',DSAF_BV)}catch(e){}
- var cv=0,st='';try{cv=+localStorage.getItem('dsafUpV')||0;st=localStorage.getItem('dsafUpSt')||''}catch(e){return}
+<script>/* lz-string 1.5.0 (MIT, pieroxy) */
+var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
+window.LZ=window.LZString;
+/* app: se já baixou uma versão mais nova do jogo, abre ela na hora (sem esperar nada). Se der erro, volta pra versão do APK */
+(function(){var DSAF_BV=179;if(location.protocol!=='file:'||window.__dsafCache)return;
+ var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},p=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+ p('dsafShell',DSAF_BV);var cv=+g('dsafUp2V')||0,st=g('dsafUp2St')||'';
  if(!(cv>DSAF_BV))return;
- if(st==='pend'||st==='bad'){try{localStorage.setItem('dsafUpSt','bad')}catch(e){}return}
- try{localStorage.setItem('dsafUpSt','pend')}catch(e){return}
- try{window.stop()}catch(e){}
- var falha=function(){try{localStorage.setItem('dsafUpSt','bad')}catch(e){}location.reload()};
- try{var rq=indexedDB.open('dsafUp',1);rq.onupgradeneeded=function(){rq.result.createObjectStore('f')};rq.onerror=falha;
-  rq.onsuccess=function(){try{var g=rq.result.transaction('f').objectStore('f').get('html');g.onerror=falha;
-   g.onsuccess=function(){var h=g.result;if(!h||h.indexOf('const VERSAO='+cv)<0)return falha();window.__dsafCache=cv;var erro=0;window.addEventListener('error',function(){if(!window._dsafOk&&!erro){erro=1;falha()}});var d=new DOMParser().parseFromString(h,'text/html'),ne=document.importNode(d.documentElement,true);document.replaceChild(ne,document.documentElement);var sc=[].slice.call(document.querySelectorAll('script'));for(var i=0;i<sc.length;i++){var o=sc[i],n=document.createElement('script');for(var k=0;k<o.attributes.length;k++)n.setAttribute(o.attributes[k].name,o.attributes[k].value);n.text=o.text;o.parentNode.replaceChild(n,o)}setTimeout(function(){if(typeof window.render!=='function'&&!erro){erro=1;falha()}},1500)}}catch(e){falha()}}}catch(e){falha()}
+ if(st==='pend'||st==='bad'){p('dsafUp2St','bad');return}
+ var h=null;try{h=LZString.decompressFromUTF16(g('dsafUp2H')||'')}catch(e){}
+ if(!h||h.indexOf('const VERSAO='+cv)<0||h.indexOf('</html>')<0){p('dsafUp2St','bad');return}
+ p('dsafUp2St','pend');window.__dsafCache=cv;var vol=0,volta=function(){if(vol||window._dsafOk)return;vol=1;p('dsafUp2St','bad');location.reload()};
+ window.addEventListener('error',volta);setTimeout(volta,8000);
+ document.write(h.slice(0,h.lastIndexOf('</html>'))+'<plaintext style="display:none">');
 })();</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -4055,22 +4057,22 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=178,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=179,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-function idbSalva(h){return new Promise((ok,er)=>{try{const rq=indexedDB.open('dsafUp',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('f');rq.onerror=()=>er(rq.error);
- rq.onsuccess=()=>{try{const tx=rq.result.transaction('f','readwrite');tx.objectStore('f').put(h,'html');tx.oncomplete=()=>ok();tx.onerror=()=>er(tx.error)}catch(e){er(e)}}}catch(e){er(e)}})}
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
+ /* limpa o sistema antigo (IndexedDB), que deu tela preta em alguns celulares */
+ try{if(lsG('dsafUpV')){['dsafUpV','dsafUpSt','dsafUpN','dsafUpVisto'].forEach(k=>localStorage.removeItem(k));indexedDB.deleteDatabase('dsafUp')}}catch(e){}
+ const avisoApk=()=>{if(document.querySelector('.atuBar'))return;const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão do app</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)};
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j)return;window._novaV=j;
-  const shell=+lsG('dsafShell')||VERSAO;
-  if(j.apkMin&&j.apkMin>shell){const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão do app</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}
-  const cv=+lsG('dsafUpV')||0;if(!(j.v>VERSAO)||j.v<=cv)return;
-  return fetch(URL_SITE+'index.html?v='+j.v,{cache:'no-store'}).then(r=>r.ok?r.text():null).then(h=>{if(!h||h.length<5e5||!/<\/html>\s*$/.test(h))return;
+  const shell=+lsG('dsafShell')||VERSAO;if(j.apkMin&&j.apkMin>shell)avisoApk();
+  const cv=+lsG('dsafUp2V')||0;if(!(j.v>VERSAO)||j.v<=cv||!window.LZString)return;
+  return fetch(URL_SITE+'index.html?v='+j.v,{cache:'no-store'}).then(r=>r.ok?r.text():null).then(h=>{if(!h||h.length<5e5||h.indexOf('</html>')<0)return;
    const m=h.match(/const VERSAO=(\d+)/),hv=m?+m[1]:0;if(!(hv>VERSAO))return;
-   return idbSalva(h).then(()=>{lsS('dsafUpV',hv);lsS('dsafUpSt','');lsS('dsafUpN',j.notas||'')}).catch(()=>{/* celular sem suporte: volta pro aviso de baixar o APK */if(document.querySelector('.atuBar'))return;const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)})})}).catch(()=>{})}
+   setTimeout(()=>{try{const c=LZString.compressToUTF16(h);localStorage.setItem('dsafUp2H',c);lsS('dsafUp2V',hv);lsS('dsafUp2St','');lsS('dsafUpN',j.notas||'')}catch(e){try{localStorage.removeItem('dsafUp2H')}catch(_){}avisoApk()}},1500)})}).catch(()=>{})}
 /* versão baixada abriu bem: confirma (se der erro logo no começo, volta pra versão do APK) */
-if(window.__dsafCache){window.addEventListener('error',function(){if(!window._dsafOk){lsS('dsafUpSt','bad');location.reload()}});
- setTimeout(()=>{if(!window._dsafOk){window._dsafOk=1;lsS('dsafUpSt','ok');if(lsG('dsafUpVisto')!==String(VERSAO)){lsS('dsafUpVisto',VERSAO);const n=lsG('dsafUpN');setTimeout(()=>{try{toast(`✨ Jogo atualizado${n?': '+n:''}`)}catch(e){}},800)}}},4000)}
+if(window.__dsafCache){window.addEventListener('error',function(){if(!window._dsafOk){lsS('dsafUp2St','bad');location.reload()}});
+ setTimeout(()=>{if(!window._dsafOk){window._dsafOk=1;lsS('dsafUp2St','ok');if(lsG('dsafUp2Visto')!==String(VERSAO)){lsS('dsafUp2Visto',VERSAO);const n=lsG('dsafUpN');setTimeout(()=>{try{toast(`✨ Jogo atualizado${n?': '+n:''}`)}catch(e){}},800)}}},4000)}
 function baixarAtu(){const j=window._novaV;if(!j)return;try{saveNow()}catch(e){}
  openModal(`<h2>⬇️ Baixando a atualização</h2><p>O download aparece na <b>barra de notificações</b> e o arquivo fica salvo na pasta <b>Download</b> do celular, com o nome <b>DonoDaSAF.apk</b>.</p><p>Quando terminar, abra o app <b>Arquivos</b> (ou Gerenciador de arquivos) → <b>Downloads</b> → toque em <b>DonoDaSAF.apk</b> → <b>Instalar</b>.</p><p class="sm mut">Dica: apague o DonoDaSAF.apk antigo da pasta antes, senão o novo vem com outro nome (ex.: DonoDaSAF-1.apk).</p><p class="sm mut">Na primeira vez, o Android pode pedir pra permitir instalar apps desta fonte: é só permitir. Seus jogos salvos continuam.</p><button type="button" class="btn" style="width:100%" onclick="fecharModal()">Entendi</button>`);
  const b=document.querySelector('.atuBar');if(b)b.remove();setTimeout(()=>{const f=document.createElement('iframe');f.style.display='none';f.src=j.apk+'?v='+j.v;document.body.appendChild(f);setTimeout(()=>f.remove(),60000)},400)}
@@ -4419,3 +4421,4 @@ setTimeout(async()=>{try{if(localStorage.getItem('dsafImpSalvar')){localStorage.
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!/claudeusercontent|127\.0\.0\.1/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
 </body>
 </html>
+<!--dsaf-->
