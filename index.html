@@ -792,7 +792,7 @@ function gerarOfertas(c,log){c.ofertas=[];const n=R()<.2?0:R()<.65?1:R()<.85?2:3
   const comp=pick(pool),idade=ri(18,32),over=clamp(Math.round(c.f+ri(0,6)),40,97);
   c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:nomeJog({liga:'BR'}),pos:pick(Object.keys(POS)),idade,over,comp:comp.nome,pais:comp.liga==='BR'?'':comp.liga,
    v:0,perda:Math.round(rnd(.8,2)*10)/10})}
- {const top=elenco(c).filter(p=>!p.saida).sort((a,b)=>b.over-a.over).slice(0,10);c.ofertas.forEach(o=>{if(!top.length)return;const p=top.splice(Math.floor(R()*top.length),1)[0];Object.assign(o,{nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,lim:null})})}
+ {const top=elenco(c).filter(p=>!p.saida&&!recemSubiu(p)).sort((a,b)=>b.over-a.over).slice(0,10);c.ofertas.forEach(o=>{if(!top.length)return;const p=top.splice(Math.floor(R()*top.length),1)[0];Object.assign(o,{nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,lim:null})})}
  c.ofertas=c.ofertas.filter(o=>{if(!o.jid)return true;const pj=elenco(c).find(x=>x.id===o.jid),pool=compradores(pj,vj(pj),c.id).slice(0,12);if(!pool.length)return false;const comp=pick(pool);o.comp=comp.nome;o.pais=comp.liga==='BR'?'':comp.liga;return true});
  c.ofertas.forEach(o=>{const fora=c.liga==='BR'&&!['',null].includes(o.pais)&&o.pais!=='Arábia'?rnd(1,1.3):o.pais==='Arábia'?rnd(1.1,1.5):rnd(.8,1.05),pj=o.jid&&elenco(c).find(x=>x.id===o.jid);o.v=Math.round((o.lim!=null?o.lim:(pj?vj(pj):valorJogador(o.over-(o.ob||0),o.idade)*(POSV[o.pos]||1))*fora)/1e5)*1e5});
  {const n2=c.ofertas.length;if(n2)log(`📩 ${c.nome}: ${n2===1?'chegou 1 proposta':`chegaram ${n2} propostas`} por jogadores.`)}}
@@ -1160,7 +1160,9 @@ function fazerPeneira(cid,k){const c=cl(cid),t=PEN.find(x=>x[0]===k);if(!t)retur
  c.pen.l.sort((a,b)=>b.pot-a.pot);save();render();toast(`${t[1]} ${t[2]} feita (${fmt(x)}, despesa do clube). Escolha quem aprovar na aba Base.`)}
 function aprovarPen(cid,jid){const c=cl(cid);c.baseJ=c.baseJ||[];if(c.baseJ.length>=BASE_MAX)return toast(`A base já tem ${BASE_MAX} garotos. Suba ou dispense alguém.`);
  const p=(c.pen&&c.pen.l||[]).find(x=>x.id===jid);if(!p)return;c.pen.l=c.pen.l.filter(x=>x!==p);c.baseJ.push(p);save();render();toast(`✅ ${p.nome} aprovado na peneira e entrou na base.`)}
-function subirBase(cid,jid){const c=cl(cid),p=(c.baseJ||[]).find(x=>x.id===jid);if(!p)return;if(bloqCheio(c))return;c.baseJ=c.baseJ.filter(x=>x!==p);elenco(c).push(p);cortar(c);syncF(c);save();render();toast(`⬆️ ${p.nome} subiu pro profissional do ${c.nome}!`)}
+/* menor de 18 anos não pode ser vendido, e quem acabou de subir da base fica 3 meses sem receber proposta */
+const recemSubiu=p=>!!p&&((p.idade||99)<18||p.subM!=null&&(s.mesN||0)-p.subM<3);
+function subirBase(cid,jid){const c=cl(cid),p=(c.baseJ||[]).find(x=>x.id===jid);if(!p)return;if(bloqCheio(c))return;p.subM=s.mesN||0;c.baseJ=c.baseJ.filter(x=>x!==p);elenco(c).push(p);cortar(c);syncF(c);save();render();toast(`⬆️ ${p.nome} subiu pro profissional do ${c.nome}!`)}
 function dispensarBase(cid,jid){const c=cl(cid);c.baseJ=(c.baseJ||[]).filter(x=>x.id!==jid);save();render()}
 
 /* ===== treinador da base: acelera os garotos e revela gente melhor ===== */
@@ -1478,7 +1480,7 @@ function dlChega(T,umJogo){const cr=dlFecha(T);if(!cr||!janelaAberta()||(T.dl||{
  return umJogo?T.rodada>=cr-2:proxFim(T)>=cr}
 function abreDeadline(T,umJogo){const cr=dlFecha(T);T.dl=T.dl||{};T.dl[cr]=1;window._dlUm=umJogo;const meusC=meus().filter(c=>c.cota>=51&&c.elenco);
  /* propostas de última hora (mais altas que o normal) */
- meusC.forEach(c=>{const top=elenco(c).filter(p=>!p.saida&&!p.emp&&!p.empDe).sort((a,b)=>b.over-a.over).slice(0,12),n=ri(1,2);
+ meusC.forEach(c=>{const top=elenco(c).filter(p=>!p.saida&&!p.emp&&!p.empDe&&!recemSubiu(p)).sort((a,b)=>b.over-a.over).slice(0,12),n=ri(1,2);
   for(let i=0;i<n&&top.length;i++){const pj=top.splice(Math.floor(R()*top.length),1)[0],pool=compradores(pj,vj(pj),c.id).slice(0,10);if(!pool.length)continue;const comp=pick(pool);
    c.ofertas=(c.ofertas||[]).filter(o=>o.jid!==pj.id).concat([{id:'o'+Math.random().toString(36).slice(2,8),nome:pj.nome,pos:pj.pos,idade:pj.idade,over:pj.over,jid:pj.id,comp:comp.nome,pais:comp.liga==='BR'?'':comp.liga,v:Math.round(vj(pj)*rnd(1.15,1.45)/1e5)*1e5,perda:0,dl:1,rv:typeof rivalDono==='function'&&rivalDono(comp)?1:0}])}});
  /* pechinchas: clubes querendo fazer caixa antes de fechar */
@@ -2164,12 +2166,12 @@ function telaDesafio(app,logo){app.innerHTML=`${logo}<div class="card"><h3>🎯 
 /* ============ JOVENS DESTAQUES: clubes europeus fazem proposta e o jogador pede pra sair ============ */
 const LIGAS_EU=['Inglaterra','Espanha','Itália','Alemanha','França','Portugal'];
 const ehJoia=(p,c)=>!p.emp&&p.idade<=23&&(p.over>=Math.max(70,c.f+2)||potDe(p)>=85);
-function ofertasEuropa(res){if(!janelaAberta())return;meus().forEach(c=>{let n=0;elenco(c).filter(p=>!p.saida&&ehJoia(p,c)&&p.feliz!==s.ano&&!c.ofertas.some(o=>o.jid===p.id)).sort((a,b)=>potDe(b)-potDe(a)).forEach(p=>{
+function ofertasEuropa(res){if(!janelaAberta())return;meus().forEach(c=>{let n=0;elenco(c).filter(p=>!p.saida&&!recemSubiu(p)&&ehJoia(p,c)&&p.feliz!==s.ano&&!c.ofertas.some(o=>o.jid===p.id)).sort((a,b)=>potDe(b)-potDe(a)).forEach(p=>{
   if(n>=2||R()>.3*(1-.25*(c.hot||0)))return;const v=Math.round(vj(p)*rnd(1.05,1.4)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>LIGAS_EU.includes(b.liga)).slice(0,10);if(!pool.length)return;const b=pick(pool);n++;
   c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,comp:b.nome,pais:b.liga,v,perda:Math.round(Math.max(.1,dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)})*-1)*10)/10,eur:1});
   const t=`🇪🇺 ${p.nome} (${p.idade} anos, over ${p.over}) recebeu proposta do ${b.nome} (${fmt(v)}) e pede pra ser vendido!`;res.push({c:c.nome,rod:s.temp?s.temp.rodada:0,txt:t,r:'🇪🇺'});addLog(`${c.nome}: ${t}`)})})}
 function ofertasBanco(res){if(!janelaAberta()||!s.temp||s.temp.ano!==s.ano)return;meus().forEach(c=>{const el=elenco(c),maxJ=Math.max(0,...el.map(p=>p.st&&p.st.ano===s.ano?p.st.j:0));if(maxJ<10)return;let n=0;
- el.filter(p=>!p.emp&&!p.saida&&p.feliz!==s.ano&&p.idade>=21&&p.idade<=33&&p.over>=c.f-6&&(p.st&&p.st.ano===s.ano?p.st.j:0)<maxJ*.25&&!c.ofertas.some(o=>o.jid===p.id)).sort((a,b)=>b.over-a.over).forEach(p=>{
+ el.filter(p=>!p.emp&&!p.saida&&!recemSubiu(p)&&p.feliz!==s.ano&&p.idade>=21&&p.idade<=33&&p.over>=c.f-6&&(p.st&&p.st.ano===s.ano?p.st.j:0)<maxJ*.25&&!c.ofertas.some(o=>o.jid===p.id)).sort((a,b)=>b.over-a.over).forEach(p=>{
   if(n>=2||R()>.45*(1-.25*(c.hot||0)))return;const v=Math.round(vj(p)*rnd(.85,1.05)/1e5)*1e5,pool=compradores(p,v,c.id).slice(0,12);if(!pool.length)return;const b=pick(pool);n++;
   c.ofertas.push({id:'o'+Math.random().toString(36).slice(2,8),nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,comp:b.nome,pais:b.liga==='BR'?'':b.liga,v,perda:Math.round(Math.max(.1,dF(c,()=>{c.elenco=c.elenco.filter(x=>x!==p)})*-1)*10)/10,eur:1,bq:1});
   const t=`🪑 ${p.nome} (over ${p.over}) jogou só ${p.st&&p.st.ano===s.ano?p.st.j:0} de ${maxJ} jogos e pede pra sair: o ${b.nome} ofereceu ${fmt(v)}.`;res.push({c:c.nome,rod:s.temp.rodada||0,txt:t,r:'🪑'});addLog(`${c.nome}: ${t}`)})})}
@@ -2202,7 +2204,7 @@ function quadroEmprestimos(){if(!s||s.falido)return '';const l=s.emp||[];if(!l.l
 /* ============ MERCADO ENTRE OS CLUBES DO JOGO (IA) ============ */
 /* durante a janela, clubes que não são seus vendem e compram entre si: craques de clubes menores sobem pra clubes maiores */
 function mercadoIA(n){if(!janelaAberta())return [];const feitos=[],vendeu={},ia=c=>c.elenco&&!(c.cota>=51);
- const cands=[];s.clubes.forEach(c=>{if(!ia(c))return;c.elenco.forEach(p=>{if(p.empDe)return;const destaque=p.over>=c.f+3,joia=p.idade<=22&&potDe(p)>=c.f+8;if((destaque||joia)&&p.over>=55)cands.push([c,p,(p.over-c.f)+(joia?4:0)+(c.liqIA===s.ano?6:0)+rnd(0,6)])})});
+ const cands=[];s.clubes.forEach(c=>{if(!ia(c))return;c.elenco.forEach(p=>{if(p.empDe||(p.idade||99)<18)return;const destaque=p.over>=c.f+3,joia=p.idade<=22&&potDe(p)>=c.f+8;if((destaque||joia)&&p.over>=55)cands.push([c,p,(p.over-c.f)+(joia?4:0)+(c.liqIA===s.ano?6:0)+rnd(0,6)])})});
  cands.sort((a,b)=>b[2]-a[2]);
  for(const [c,p] of cands){if(feitos.length>=n)break;if((vendeu[c.id]||0)>=2||!c.elenco.includes(p)||R()<.45)continue;
   const v=Math.round(vj(p)*rnd(.95,1.3)/1e5)*1e5,pool=compradores(p,v,c.id).filter(b=>b.banIA!==s.ano&&(ia(b)&&b.f>c.f-1&&b.liga!=='BR'||ia(b)&&b.f>c.f+1)).slice(0,8);if(!pool.length)continue;const b=pick(pool);
@@ -2961,7 +2963,7 @@ function venderMeu(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!
  ${esg?`<div class="alerta sm">⏳ Você já anunciou 2 vezes este mês. No próximo mês (depois de jogar as próximas rodadas) dá pra anunciar de novo.</div>`:`<p class="sm mut">Quanto mais caro, menos clubes se interessam. ${an?'Última tentativa deste mês.':'Você pode anunciar 2 vezes por mês.'}</p>`}
  <div class="btns"><button type="button" class="btn" style="flex:1" onclick="anunciar('${cid}','${jid}')" ${esg?'disabled':''}>Anunciar e buscar compradores</button></div>`:''}
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="abrirClube('${cid}')">Voltar ao elenco</button></div>`)}
-function anunciar(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;
+function anunciar(cid,jid){const c=cl(cid),p=elenco(c).find(x=>x.id===jid);if(!p)return;if((p.idade||99)<18)return toast('🔞 Jogador com menos de 18 anos não pode ser vendido.');
  const preco=parseInt(String(document.getElementById('vPreco').value).replace(/\D/g,''))||0;if(preco<=0)return;
  const ant=p.anuncio&&p.anuncio.ano===s.ano&&p.anuncio.m===mesAgora()?p.anuncio:null;if(ant&&ant.tent>=2)return;
  const v=vVenda(p),r=preco/v,n=r<=.9?ri(2,3):r<=1.1?ri(1,2):r<=1.4?(R()<.5?1:0):r<=1.7?(R()<.2?1:0):0;
@@ -3094,7 +3096,7 @@ function evoMes(res){if(!s.temp||s.temp.ano!==s.ano)return;meus().forEach(c=>{if
   p.evoAcc=(p.evoAcc||0)+E*.06+rnd(-.05,.12);if(p.evoAcc>=1&&p.over<q){p.evoAcc-=1;p.over++;p.evoTemp=(p.evoTemp||0)+1;sub.push(p)}});
  if(sub.length){syncF(c);res.push({c:c.nome,rod:s.temp.rodada||0,txt:`📈 Evolução do mês no ${c.nome}: ${sub.slice(0,5).map(p=>`${p.nome} → over ${p.over}`).join(', ')}${sub.length>5?` e mais ${sub.length-5}`:''}.`,r:'📈'})}})}
 function envelhecer(){s.clubes.forEach(c=>{if(c.baseJ&&c.baseJ.length){const sob=[];c.baseJ.forEach(p=>{const g=p.pot-p.over,d=g>0?clamp(Math.round(g*.3*(1+.1*(c.ct||0)+.15*(c.cfb||0)+.12*tbN(c))+rnd(-1,1.5)),0,g):0;p.idade++;p.over=clamp(p.over+d,38,95);p.dOver=d});
-  c.baseJ=c.baseJ.filter(p=>{if(p.idade>=20){sob.push(p);elenco(c).push(p);return false}return true});if(sob.length){cortar(c);if(c.cota>0)addLog(`⬆️ ${c.nome}: ${sob.map(p=>p.nome).join(', ')} ${sob.length>1?'completaram':'completou'} 20 anos e ${sob.length>1?'subiram':'subiu'} pro profissional.`)}}
+  c.baseJ=c.baseJ.filter(p=>{if(p.idade>=20){sob.push(p);p.subM=s.mesN||0;elenco(c).push(p);return false}return true});if(sob.length){cortar(c);if(c.cota>0)addLog(`⬆️ ${c.nome}: ${sob.map(p=>p.nome).join(', ')} ${sob.length>1?'completaram':'completou'} 20 anos e ${sob.length>1?'subiram':'subiu'} pro profissional.`)}}
  if(!c.elenco)return;const meu=c.cota>=51,tit=titulares(c).set,ant={},jjo=p=>p.st&&p.st.ano===s.ano?p.st.j:0,mxJ=Math.max(1,...c.elenco.map(jjo));
  c.elenco.forEach(p=>{const e0=p.evoAno===s.ano?(p.evoTemp||0):0;ant[p.id]=[p.over-e0,vj(p)];const q=potDe(p),i=p.idade;let d;
   if(i<=26&&p.over<q){const ev=p.evoEmp,taxa=(i<=20?.35:i<=23?.3:.25)*(ev?(ev.tit>=.6?1.4:ev.tit>=.3?1:.6):tit.has(p)?1.25:jjo(p)/mxJ>=.5?1.0:jjo(p)/mxJ>=.25?.8:.65)*(1+.2*(ev?ev.ct:(c.ct||0)));d=clamp(Math.round((q-p.over+e0)*taxa+rnd(-1,1.5)),0,q-p.over+e0)-e0;if(d<0)d=0}
@@ -3718,7 +3720,7 @@ function xMes(){cotas().filter(c=>c.cota>=51&&c.elenco).forEach(c=>{try{xMesC(c)
 function xMesC(c){const el=c.elenco.filter(p=>!p.emp),top=el.slice().sort((a,b)=>b.over-a.over).slice(0,6);
  /* especulação que pode virar proposta */
  if(c.esp&&c.esp.ano===s.ano){const p=el.find(x=>x.id===c.esp.jid);if(p&&R()<.45&&janelaAberta()){const v=Math.round(vj(p)*rnd(1,1.2)/1e5)*1e5;c.ofertas=(c.ofertas||[]).concat([{id:'o'+Math.random().toString(36).slice(2,8),nome:p.nome,pos:p.pos,idade:p.idade,over:p.over,jid:p.id,comp:c.esp.comp,pais:'',v,perda:0}]);postar('merc',pick(['MF','EA']),`📩 OFICIAL: o ${c.esp.comp} fez proposta de ${fmt(v)} por ${p.nome}, do ${c.nome}. A especulação era verdade.`,null,{ref:c,peso:1.3})}c.esp=null}
- else if(R()<.3&&top.length){const p=pick(top),comp=pick(s.clubes.filter(x=>x.id!==c.id&&x.liga==='BR'&&x.div==='A'&&x.f>=c.f-2&&!(x.cota>=51)))||null;if(comp){c.esp={jid:p.id,comp:comp.nome,ano:s.ano};postar('merc',pick(['MF','EA','PN']),pick([`👀 Fontes: o ${comp.nome} monitora ${p.nome}, do ${c.nome}.`,`🔎 ESPECULAÇÃO: ${p.nome} (${c.nome}) está na lista do ${comp.nome} pra próxima janela.`,`📡 Bastidores: ${comp.nome} sondou o estafe de ${p.nome}.`]),null,{ref:c,peso:1.1,cm:coms('merc',1,c)})}}
+ else if(R()<.3&&top.some(x=>!recemSubiu(x))){const p=pick(top.filter(x=>!recemSubiu(x))),comp=pick(s.clubes.filter(x=>x.id!==c.id&&x.liga==='BR'&&x.div==='A'&&x.f>=c.f-2&&!(x.cota>=51)))||null;if(comp){c.esp={jid:p.id,comp:comp.nome,ano:s.ano};postar('merc',pick(['MF','EA','PN']),pick([`👀 Fontes: o ${comp.nome} monitora ${p.nome}, do ${c.nome}.`,`🔎 ESPECULAÇÃO: ${p.nome} (${c.nome}) está na lista do ${comp.nome} pra próxima janela.`,`📡 Bastidores: ${comp.nome} sondou o estafe de ${p.nome}.`]),null,{ref:c,peso:1.1,cm:coms('merc',1,c)})}}
  /* empresário pressionando por aumento */
  el.forEach(p=>{if(p.empPress){p.empPress--;if(p.empPress===0){p.insat=(p.insat||0)+1;postar('imp',pick(['EA','PN','BN']),`😤 Sem resposta da diretoria, ${p.nome} fica insatisfeito no ${c.nome}. Empresário já ouve propostas.`,null,{ref:c,peso:1.1})}}});
  if(R()<.15&&top.length){const p=pick(top.filter(x=>!x.empPress&&!(x.feliz===s.ano)));if(p){p.empPress=3;postar('imp',pick(['EA','PN','BN']),pick([`💼 Empresário de ${p.nome} diz que ele "merece salário de seleção" e cobra o ${c.nome}.`,`💼 Estafe de ${p.nome} quer renegociar o contrato com o ${c.nome}. Sem aumento, ele pode forçar a saída.`]),null,{ref:c,peso:1.2});addLog(`💼 O empresário de ${p.nome} (${c.nome}) quer renegociar. Abra a ficha dele e negocie a renovação nos próximos meses, senão ele fica insatisfeito.`)}}
@@ -3990,7 +3992,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=165,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=166,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
