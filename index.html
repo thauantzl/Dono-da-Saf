@@ -3319,7 +3319,7 @@ function render(){aplicaAcento();vaChecar();const app=document.getElementById('a
  const nm=meus().length,nc=cotas().length;
  app.innerHTML=`<div class="top"><div class="row"><button type="button" class="voltar" onclick="abrirMenu()" aria-label="Menu">←</button><div class="who"><b>${esc(s.nome)}</b><span>${mesAgora()} ${s.ano} · ${nc} clube${nc===1?'':'s'}${nm&&nm<nc?` · manda em ${nm}`:''}</span></div>
   <button type="button" class="musBt" onclick="abrirSom()" aria-label="Som e música">${icSom()}</button><div class="money ${s.dinheiro<0?'neg':''}">${fmt(s.dinheiro)}<small>em caixa</small></div></div>
-  <div class="subtop"><span>Patrimônio <b>${fmt(patrimonio())}</b></span><span>${s.temp&&s.temp.ano===s.ano?`${s.temp.rodada?mesDe(s.temp.rodada)[0]+' · ':''}Rodada <b>${s.temp.rodada}/${s.temp.total}</b>`:'Pré-temporada'}</span></div>${s.temp&&s.temp.ano===s.ano?`<div class="prog"><i style="width:${Math.round(s.temp.rodada/s.temp.total*100)}%"></i></div>`:''}${s.dinheiro<0||s.negSeq?`<p class="sm neg" style="margin:6px 0 0">🚨 ${s.dinheiro<0?'Caixa negativo. ':''}${s.negSeq?`${s.negSeq} temporada${s.negSeq>1?'s':''} seguida${s.negSeq>1?'s':''} no vermelho: com 3, a empresa vai à falência.`:'Se terminar a temporada assim, conta 1 de 3 pra falência.'}</p>`:''}</div>
+  <div class="subtop"><span>Patrimônio <b>${fmt(patrimonio())}</b></span><span>${s.temp&&s.temp.ano===s.ano?`Rodada <b>${s.temp.rodada}/${s.temp.total}</b>`:'Pré-temporada'}</span></div>${s.temp&&s.temp.ano===s.ano?`<div class="prog"><i style="width:${Math.round(s.temp.rodada/s.temp.total*100)}%"></i></div>`:''}${s.dinheiro<0||s.negSeq?`<p class="sm neg" style="margin:6px 0 0">🚨 ${s.dinheiro<0?'Caixa negativo. ':''}${s.negSeq?`${s.negSeq} temporada${s.negSeq>1?'s':''} seguida${s.negSeq>1?'s':''} no vermelho: com 3, a empresa vai à falência.`:'Se terminar a temporada assim, conta 1 de 3 pra falência.'}</p>`:''}</div>
   ${({meus:tMeus,brasil:tBrasil,fora:tFora,mercado:tMercado,rank:tRank,hist:tHist,res:tRes})[tab]()}`;
  document.getElementById('nav').innerHTML=navHTML()}
 /* ---------- patrocínio máster ----------
@@ -3941,7 +3941,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=152,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=153,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
