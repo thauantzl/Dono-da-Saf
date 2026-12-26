@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* app: se já baixou uma versão mais nova do jogo, abre ela (com volta automática pra versão do APK se der erro) */
-(function(){var DSAF_BV=177;if(location.protocol!=='file:'||window.__dsafCache)return;
+(function(){var DSAF_BV=178;if(location.protocol!=='file:'||window.__dsafCache)return;
  try{localStorage.setItem('dsafShell',DSAF_BV)}catch(e){}
  var cv=0,st='';try{cv=+localStorage.getItem('dsafUpV')||0;st=localStorage.getItem('dsafUpSt')||''}catch(e){return}
  if(!(cv>DSAF_BV))return;
@@ -3326,7 +3326,7 @@ function pnlTick(){try{if(navigator.webdriver)return;const id=pnlId();if(!id)ret
  const d={jogo:false,comprou:false,partida:false,temps:0,clube:''};
  if(s){if(s.pAno0==null)s.pAno0=(s.trk&&s.trk.ano0)||s.ano;d.jogo=true;const m=(s.clubes||[]).filter(c=>c.cota>=51).sort((a,b)=>(b.cota-a.cota)||(b.f-a.f));d.comprou=m.length>0;d.partida=!!(s.trk&&s.trk['primeira-partida'])||!!(s.temp&&(s.temp.rodada||0)>=1);d.temps=Math.max(0,(s.ano||0)-(s.pAno0||s.ano||0));d.clube=m[0]?m[0].nome:''}
  d.min=+(lsGet('donoSAF_min')||0);const hoje=new Date(Date.now()-3*3600e3).toISOString().slice(0,10),chave=JSON.stringify(Object.assign({},d,{min:Math.floor(d.min/5)}))+hoje;let ult='';try{ult=localStorage.getItem('donoSAF_pnl')||''}catch(e){}
- if(ult===chave||window._pnlB||navigator.onLine===false)return;window._pnlB=1;
+ const vivo=document.visibilityState==='visible'&&Date.now()-(window._pnlT||0)>=120000;if((ult===chave&&!vivo)||window._pnlB||navigator.onLine===false)return;window._pnlB=1;window._pnlT=Date.now();
  fetch(PNL_URL,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify(Object.assign({id,plat,v:VERSAO,lang:typeof LANG!=='undefined'?LANG:'pt'},d))}).then(()=>{try{localStorage.setItem('donoSAF_pnl',chave)}catch(e){}}).catch(()=>{}).finally(()=>{window._pnlB=0})}catch(e){}}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 /* tempo de jogo: conta 1 minuto a cada minuto com o jogo aberto na tela */
@@ -4055,7 +4055,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=177,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=178,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function idbSalva(h){return new Promise((ok,er)=>{try{const rq=indexedDB.open('dsafUp',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('f');rq.onerror=()=>er(rq.error);
