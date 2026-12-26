@@ -1075,7 +1075,7 @@ function finMesC(c,res,mes){luvTick(c);const f=fxDe(c),RB=receitaBase(c),A=finAt
  c.finUlt={mes,rec:Math.round(rec+vin),fm,op:Math.round(op+vout),div:jur+parc,cx:Math.round(c.caixa),dev:c.salDev};
  atrasoTick(c,res,mes)}
 function atrasoTick(c,res,mes){const dev=c.salDev||0;
- if(dev>0){c.atraso=(c.atraso||0)+1;const n=c.atraso;
+ if(dev>0){c.atraso=(c.atraso||0)+1;const n=c.atraso;c.atrHist=(c.atrHist||[]).filter(x=>x.ano>=s.ano-1).concat([{ano:s.ano,mes,v:Math.round(dev)}]);
   mudaHumor(c,-3*Math.min(n,3),'salários atrasados');
   addLog(n===1?`💸 ${c.nome} atrasou os salários de ${mes} (faltaram ${fmt(dev)}). O elenco já começou a reclamar.`:`💸 ${c.nome} está com ${n} meses de salário atrasado (${fmt(dev)}). ${n>=3?'Jogadores ameaçam entrar na Justiça.':'O vestiário está pesado e o time rende menos.'}`);
   try{resenhaAtraso(c,n)}catch(e){}
@@ -2322,7 +2322,7 @@ function quadroCaixa(c){if(!(c.cota>=51))return '';const cx=c.caixa||0,pol=c.div
  return `<div class="box" style="margin-top:10px"><div class="row" style="justify-content:space-between;align-items:baseline"><b>🏦 Caixa do clube</b><b style="font-size:20px" class="${cx>0?'pos':''}">${fmt(cx)}</b></div>
  ${(()=>{const fm=folhaMes(c),u=c.finUlt,dev=c.salDev||0;return `<p class="sm" style="margin:4px 0 4px">👕 Folha + técnico: <b>${fmt(fm)}/mês</b>${(c.recP||[]).length?` · 📥 A receber de vendas: <b class="pos">${fmt(c.recP.reduce((a,r)=>a+r.v*r.falta,0))}</b>`:''}${luvMesC(c)?` · 🎁 Luvas parceladas: <b>${fmt(luvMesC(c))}/mês</b>`:''}${(c.divida||0)>0?` · 🏦 Dívida: <b>${fmt(Math.round(c.divida*jurosDe(c)/12+(parcH(c)+parcN(c))/12))}/mês</b> (juros + parcela)`:''}</p>
  ${dev>0?`<div class="box" style="border-color:#ff5a5a;background:rgba(255,90,90,.08);margin:6px 0"><b class="neg">💸 Salários atrasados: ${fmt(dev)}</b><span class="sm"> · ${c.atraso||1} ${(c.atraso||1)>1?'meses':'mês'}</span><p class="sm mut" style="margin:4px 0 6px">${(c.atraso||1)>=3?'Jogadores podem sair de graça na Justiça. ':(c.atraso||1)>=2?'O time rende menos (over −'+Math.min(3,(c.atraso||1)-1)+'). ':''}A torcida e o elenco estão na bronca.</p><div class="btns" style="margin:0;flex-wrap:wrap">${s.dinheiro>=dev?`<button type="button" class="btn mini" onclick="pagarAtrasados('${c.id}')">Pagar com dinheiro do grupo</button>`:'<span class="sm neg">O grupo não tem dinheiro pra cobrir.</span>'}<button type="button" class="btn sec mini" onclick="empPagaSal('${c.id}')">🏦 Pegar empréstimo e pagar</button></div>${btnAnuncio()}</div>`:(c.caixa||0)<fm?`<p class="sm" style="margin:4px 0;color:#f5a524">⚠️ O caixa está abaixo de 1 mês de folha. Se a receita do mês não cobrir, o salário atrasa.</p>`:''}
- ${u?`<p class="sm mut" style="margin:2px 0 6px">${esc(u.mes)}: entrou <b class="pos">${fmt(u.rec)}</b> · salários <b class="neg">−${fmt(u.fm)}</b> · contas <b class="neg">−${fmt(u.op)}</b>${u.div?` · dívida <b class="neg">−${fmt(u.div)}</b>`:''}</p>`:''}
+ ${(()=>{const h=(c.atrHist||[]).filter(x=>x.ano===s.ano);return h.length?`<p class="sm" style="margin:4px 0 6px"><b class="neg">💸 Salários atrasados em ${s.ano}:</b> ${h.map(x=>`${esc(x.mes)} (${fmt(x.v)})`).join(' · ')}</p>`:''})()}${u?`<p class="sm mut" style="margin:2px 0 6px">${esc(u.mes)}: entrou <b class="pos">${fmt(u.rec)}</b> · salários <b class="neg">−${fmt(u.fm)}</b> · contas <b class="neg">−${fmt(u.op)}</b>${u.div?` · dívida <b class="neg">−${fmt(u.div)}</b>`:''}</p>`:''}
  <p class="sm mut" style="margin:2px 0 6px">Todo mês as receitas entram aqui e saem salários, contas e dívida, nessa ordem. Vendas entram na hora e prêmios no fim do mês. Se não sobrar pra folha, o salário atrasa. No fim do ano, o dividendo sai do lucro, mas o clube sempre guarda 2 meses de folha (${fmt(reservaCx(c))}).</p>`})()}
  <p class="sm" style="margin:0 0 2px"><b>Pra onde vai o lucro do ano</b> <span class="mut">(nessa ordem)</span></p>
  ${(c.divida||0)>0?`<p class="sm" style="margin:6px 0 2px">1️⃣ A parcela da dívida já sai todo mês. Quanto do lucro do ano vai pra adiantar a dívida? (no máximo 75%)</p><div class="chips">${[[0,'Só a parcela'],[.25,'25%'],[.5,'50%'],[.75,'75%']].map(([v,n])=>`<button type="button" class="chip ${(c.autoPag||0)===v?'on':''}" onclick="autoPag('${c.id}',${v})">${n}</button>`).join('')}</div>`:''}
@@ -3314,7 +3314,7 @@ function render(){aplicaAcento();vaChecar();const app=document.getElementById('a
   <table><tr><td>Patrimônio antes de quebrar</td><td class="r">${fmt(f.pat)}</td></tr><tr><td>Caixa no fim</td><td class="r neg">${fmt(f.caixa)}</td></tr><tr><td>Títulos conquistados</td><td class="r">${(s.titulos||[]).length}</td></tr></table>
   <div class="btns"><button type="button" class="btn" style="flex:1" onclick="reiniciar()">🆕 Começar outro jogo</button></div></div>`;return}
  const nm=meus().length,nc=cotas().length;
- app.innerHTML=`<div class="top"><div class="row"><button type="button" class="voltar" onclick="abrirMenu()" aria-label="Menu">←</button><div class="who"><b>${esc(s.nome)}</b><span>${s.ano} · ${nc} clube${nc===1?'':'s'}${nm&&nm<nc?` · manda em ${nm}`:''}</span></div>
+ app.innerHTML=`<div class="top"><div class="row"><button type="button" class="voltar" onclick="abrirMenu()" aria-label="Menu">←</button><div class="who"><b>${esc(s.nome)}</b><span>${mesAgora()} ${s.ano} · ${nc} clube${nc===1?'':'s'}${nm&&nm<nc?` · manda em ${nm}`:''}</span></div>
   <button type="button" class="musBt" onclick="abrirSom()" aria-label="Som e música">${icSom()}</button><div class="money ${s.dinheiro<0?'neg':''}">${fmt(s.dinheiro)}<small>em caixa</small></div></div>
   <div class="subtop"><span>Patrimônio <b>${fmt(patrimonio())}</b></span><span>${s.temp&&s.temp.ano===s.ano?`${s.temp.rodada?mesDe(s.temp.rodada)[0]+' · ':''}Rodada <b>${s.temp.rodada}/${s.temp.total}</b>`:'Pré-temporada'}</span></div>${s.temp&&s.temp.ano===s.ano?`<div class="prog"><i style="width:${Math.round(s.temp.rodada/s.temp.total*100)}%"></i></div>`:''}${s.dinheiro<0||s.negSeq?`<p class="sm neg" style="margin:6px 0 0">🚨 ${s.dinheiro<0?'Caixa negativo. ':''}${s.negSeq?`${s.negSeq} temporada${s.negSeq>1?'s':''} seguida${s.negSeq>1?'s':''} no vermelho: com 3, a empresa vai à falência.`:'Se terminar a temporada assim, conta 1 de 3 pra falência.'}</p>`:''}</div>
   ${({meus:tMeus,brasil:tBrasil,fora:tFora,mercado:tMercado,rank:tRank,hist:tHist,res:tRes})[tab]()}`;
@@ -3519,7 +3519,7 @@ const REDE={EA:['Esporte Agora','@EsporteAgora','#c1121f','EA'],PN:['Placar News
 const TORC=['@torcedor_raiz','@arquibancada_br','@sofredor_fc','@geral_lotada','@camisa12','@resenha_fc','@pe_de_chinelo','@fiel_ate_o_fim','@corneteiro_oficial','@tiozao_do_radinho'];
 const semAc=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]/g,'');
 const userClube=c=>'@'+semAc(c.nome)+(c.liga==='BR'?'Oficial':'');
-function mesAgora(){const T=s.temp&&s.temp.ano===s.ano?s.temp:null;if(!T)return 'Pré-temporada';if(!T.estFim&&T.est)return 'Janeiro';return (T.rodada?mesDe(T.rodada)[0]:'Abril')}
+function mesAgora(){const T=s.temp&&s.temp.ano===s.ano?s.temp:null;if(!T)return 'Pré-temporada';if(!T.estFim&&T.est)return 'Janeiro';return (T.rodada?mesDe(T.rodada)[0]:'Fevereiro')}
 const numK=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mi':n>=1e3?(n/1e3).toFixed(1).replace('.',',').replace(',0','')+' mil':String(n);
 function popul(c){return c?Math.max(.3,(c.liga==='BR'?{A:1,B:.5,C:.3,D:.2,E:.12}[c.div]||.2:.9)*(c.f/70)**3):1}
 function postar(k,au,tx,cd,o){s.feed=s.feed||[];s.feedQ=(s.feedQ||0)+1;o=o||{};const c=au.startsWith('c:')?cl(au.slice(2)):null,pp=popul(c||o.ref);
@@ -3938,7 +3938,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=148,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=149,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
