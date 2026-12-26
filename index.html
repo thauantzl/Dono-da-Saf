@@ -2058,9 +2058,18 @@ const NAC_BEX={'Japão 🇯🇵':'JP','Colômbia 🇨🇴':'CO','Uruguai 🇺�
 let _nacNome=null;
 /* correções de nacionalidade em saves antigos */
 const NAC_FIX={'Jordan Barrera':'CO','Cristian Medina':'AR','Lucas Monzón':'UY','Luciano Villalba':'AR'};
+
+/* nacionalidade pelo nome (jogador gerado): sobrenome árabe = Arábia, sobrenome brasileiro = Brasil etc. */
+let _nomeNac=null;
+let _realNm=null;const nomeReal=n=>{if(!_realNm){_realNm=new Set();try{Object.values(REAIS).forEach(v=>String(v).split(';').forEach(x=>_realNm.add(x.split('|')[0])))}catch(e){}}return _realNm.has(n)};
+function nacPorNome(nome,c){if(nomeReal(nome))return null;if(!_nomeNac){_nomeNac={f:{},l:{}};const ad=(o,x,k)=>{(o[x]=o[x]||new Set()).add(k)};Object.entries(NOMES).forEach(([lg,[a,b]])=>{const k=NAC_LIGA[lg]||'BR';a.forEach(x=>ad(_nomeNac.f,x,k));b.forEach(x=>ad(_nomeNac.l,x,k))});(typeof APELIDOS_BR!=='undefined'?APELIDOS_BR:[]).forEach(x=>ad(_nomeNac.f,x,'BR'))}
+ const w=String(nome).split(' ').filter(Boolean);if(!w.length)return null;const L=w.length>1?_nomeNac.l[w[w.length-1]]:null,F=_nomeNac.f[w[0]];
+ let cand=L&&F?[...L].filter(x=>F.has(x)):null;if(!cand||!cand.length)cand=L?[...L]:F?[...F]:null;if(!cand||!cand.length)return null;
+ const cl0=c?(NAC_LIGA[c.liga==='BR'?'BR':c.liga]||null):null;if(cl0&&cand.includes(cl0))return cl0;if(cand.includes('BR'))return 'BR';return cand[0]}
 function nacDe(p,c){if(p.real&&NAC_FIX[p.nome]&&p.nac!==NAC_FIX[p.nome])p.nac=NAC_FIX[p.nome];if(p.nac&&NAC[p.nac])return p.nac;let n=null;if(p.ext)n=NAC_BEX[p.ext];
  if(!n&&c)n=NAC_REAL[c.nome+'|'+p.nome];
  if(!n&&p.real){if(!_nacNome){_nacNome={};Object.entries(NAC_REAL).forEach(([k,v])=>{const nm=k.split('|')[1];_nacNome[nm]=_nacNome[nm]===undefined?v:(_nacNome[nm]===v?v:null)})}n=_nacNome[p.nome]||null}
+ if(!n&&!p.real)n=nacPorNome(p.nome,c);
  if(!n&&c)n=NAC_LIGA[c.liga==='BR'?'BR':c.liga];p.nac=n||'BR';return p.nac}
 const bandeira=(p,c)=>(NAC[nacDe(p,c)]||NAC.BR)[0];
 const nacNome=(p,c)=>(NAC[nacDe(p,c)]||NAC.BR)[1];
@@ -2909,7 +2918,7 @@ function cortar(c){if(c.cota>=51)return;const t=titulares(c).set,lim=limElenco(c
  if(fora.length&&c.cota>=51){const m=`📋 Elenco do ${c.nome} estava cheio: ${fora.map(p=>`${p.nome} (over ${p.over})`).join(', ')} ${fora.length>1?'foram dispensados':'foi dispensado'}.`;addLog(m);setTimeout(()=>toast(m),900)}}
 function ajustarSave(){try{s.clubes.forEach(c=>{if(c.custom)aplicaCustom(c)})}catch(e){}
  /* vendas de jogador agora são receita da temporada: o que tinha ido direto pro caixa volta pras receitas */
- if(!s.semBet){s.semBet=1;try{const tr=x=>{if(x&&typeof x==='object'){for(const k in x){const v=x[k];if(typeof v==='string'&&/Bet Norte/.test(v))x[k]=v.replace(/Bet Norte/g,'Gás Rápido');else if(v&&typeof v==='object')tr(v)}}};tr(s.clubes);tr(s.feed);tr(s.log)}catch(e){}}if(!s.tbSal3){s.tbSal3=1;s.tbSal2=1;try{s.clubes.forEach(c=>{const R0=receitaBase(c);if(c.tBase)c.tBase.sal=tbSal(R0,c.tBase.nivel);if(c.tbOps)c.tbOps.l.forEach(o=>o.sal=tbSal(R0,o.nivel))})}catch(e){}}if(!s.salV2){s.salV2=1;try{s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{delete p.sal;delete p.salC}))}catch(e){}}if(!s.arrasc83){s.arrasc83=1;try{s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{if(p.nome==='Arrascaeta'&&p.over>83){p.over=Math.max(83,p.over-2);delete p.sal}}));s.clubes.forEach(c=>{if(c.elenco)try{syncF(c)}catch(e){}})}catch(e){}}if(!s.vendaRec){s.vendaRec=1;try{s.clubes.forEach(c=>{if(c.vendaCx>0){const t=Math.min(Math.max(0,c.caixa||0),c.vendaCx);c.caixa=(c.caixa||0)-t;c.vendasAno=(c.vendasAno||0)+t;c.vendaCx=0}})}catch(e){}}if(!s.fxMig){s.fxMig=1;try{s.clubes.forEach(c=>{if(!(c.cota>=51)||c.fx)return;const f=fxDe(c),v=f.in;if(v>0){c.caixa=(c.caixa||0)+v;f.liq+=v}})}catch(e){}}meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
+ if(!s.semBet){s.semBet=1;try{const tr=x=>{if(x&&typeof x==='object'){for(const k in x){const v=x[k];if(typeof v==='string'&&/Bet Norte/.test(v))x[k]=v.replace(/Bet Norte/g,'Gás Rápido');else if(v&&typeof v==='object')tr(v)}}};tr(s.clubes);tr(s.feed);tr(s.log)}catch(e){}}if(!s.tbSal3){s.tbSal3=1;s.tbSal2=1;try{s.clubes.forEach(c=>{const R0=receitaBase(c);if(c.tBase)c.tBase.sal=tbSal(R0,c.tBase.nivel);if(c.tbOps)c.tbOps.l.forEach(o=>o.sal=tbSal(R0,o.nivel))})}catch(e){}}if(!s.salV2){s.salV2=1;try{s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{delete p.sal;delete p.salC}))}catch(e){}}if(!s.arrasc83){s.arrasc83=1;try{s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{if(p.nome==='Arrascaeta'&&p.over>83){p.over=Math.max(83,p.over-2);delete p.sal}}));s.clubes.forEach(c=>{if(c.elenco)try{syncF(c)}catch(e){}})}catch(e){}}if(!s.nacNome){s.nacNome=1;try{s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{if(p.real||NAC_REAL[c.nome+'|'+p.nome])return;const n=nacPorNome(p.nome,c);if(n&&p.nac&&n!==p.nac)p.nac=n}))}catch(e){}}if(!s.vendaRec){s.vendaRec=1;try{s.clubes.forEach(c=>{if(c.vendaCx>0){const t=Math.min(Math.max(0,c.caixa||0),c.vendaCx);c.caixa=(c.caixa||0)-t;c.vendasAno=(c.vendasAno||0)+t;c.vendaCx=0}})}catch(e){}}if(!s.fxMig){s.fxMig=1;try{s.clubes.forEach(c=>{if(!(c.cota>=51)||c.fx)return;const f=fxDe(c),v=f.in;if(v>0){c.caixa=(c.caixa||0)+v;f.liq+=v}})}catch(e){}}meus().forEach(c=>{elenco(c);if(c.bonus!==undefined)return;const gap=c.f-xi(c);
  if(gap>3){const t=titulares(c).set,add=Math.round((gap-3)*11/t.size);t.forEach(p=>p.over=clamp(p.over+add,40,97))}
  c.bonus=clamp(c.f-xi(c),-3,3);syncF(c)})}
 /* valor por posição: atacante e meia valem mais, goleiro e zagueiro menos (como no mercado real) */
@@ -3941,7 +3950,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=153,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=154,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
