@@ -3261,7 +3261,7 @@ function vaMarca(k,mudo){if(s.trk[k])return;s.trk[k]=1;if(!mudo)vaEtapa(k)}
 function vaChecar(){try{if(!VA_ON||!s)return;
  /* save antigo carregado: marca o que já aconteceu sem enviar, pra não contar como jogador novo */
  let mudo=false;if(!s.trk){s.trk={ano0:s.ano};if(window._vaNovo)vaMarca('novo-jogo');else{s.trk['novo-jogo']=1;mudo=true}}window._vaNovo=false;
- if(s.clubes&&s.clubes.some(c=>c.cota>=51))vaMarca('comprou-clube',mudo);if(s.temp&&(s.temp.rodada||0)>=1)vaMarca('primeira-partida',mudo);if((s.ano||0)>(s.trk.ano0||s.ano||0))vaMarca('segunda-temporada',mudo)}catch(e){}}
+ if(s.clubes&&s.clubes.some(c=>c.cota>=51))vaMarca('comprou-clube',mudo);if(s.temp&&(s.temp.rodada||0)>=1)vaMarca('primeira-partida',mudo);if((s.ano||0)>(s.trk.ano0||s.ano||0))vaMarca('segunda-temporada',mudo);if((s.ano||0)>=(s.trk.ano0||s.ano||0)+2)vaMarca('terceira-temporada',mudo)}catch(e){}}
 let vaMin=0;const vaSeg=new Set();
 if(VA_ON)setInterval(()=>{try{if(document.visibilityState!=='visible'||!s)return;vaMin++;[5,15,30,60].forEach(m=>{if(vaMin>=m&&!vaSeg.has(m)){vaSeg.add(m);vaEtapa('jogou-'+m+'-min')}})}catch(e){}},60000);
 /* Microsoft Clarity: só no site da Vercel e só depois que o jogador aceitar os cookies (LGPD) */
@@ -3970,7 +3970,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=158,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=159,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
