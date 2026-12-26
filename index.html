@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* app: se já baixou uma versão mais nova do jogo, abre ela (com volta automática pra versão do APK se der erro) */
-(function(){var DSAF_BV=176;if(location.protocol!=='file:'||window.__dsafCache)return;
+(function(){var DSAF_BV=177;if(location.protocol!=='file:'||window.__dsafCache)return;
  try{localStorage.setItem('dsafShell',DSAF_BV)}catch(e){}
  var cv=0,st='';try{cv=+localStorage.getItem('dsafUpV')||0;st=localStorage.getItem('dsafUpSt')||''}catch(e){return}
  if(!(cv>DSAF_BV))return;
@@ -2501,16 +2501,18 @@ function montarEscal(c){const f=formDe(c),t=titulares(c,f,true);return {f,ids:VA
  document.addEventListener('contextmenu',e=>{if(st)e.preventDefault()});
  document.addEventListener('click',e=>{if(window._semClique&&Date.now()-window._semClique<400&&e.target.closest&&e.target.closest('.arrasta')){e.stopPropagation();e.preventDefault()}},true);
 })();
-function trocaTit(cid,k){const c=cl(cid);if(!c||c.cota<51)return;const f=formDe(c);if(!c.escal||c.escal.f!==f)c.escal=montarEscal(c);
+/* volta pro clube no mesmo ponto da tela (sem subir pro topo) */
+function voltaClube(cid){const sh=document.getElementById('sheet'),y=window._cluY;abrirClube(cid);if(sh&&y!=null)sh.scrollTop=y}
+function trocaTit(cid,k){const c=cl(cid);if(!c||c.cota<51)return;{const sh=document.getElementById('sheet');if(sh&&sh.innerHTML.includes('trocaTit('))window._cluY=sh.scrollTop}const f=formDe(c);if(!c.escal||c.escal.f!==f)c.escal=montarEscal(c);
  const pos=VAGAS(f)[k],papel=PAPEIS(f)[k],el=elenco(c),T=s.temp&&s.temp.ano===s.ano?s.temp:null,disp=p=>!convocado(p),atual=el.find(p=>p.id===c.escal.ids[k]),base=c.f;
  const sim=p=>{const e=c.escal,ids=e.ids.slice(),j=ids.indexOf(p.id);if(j>=0)ids[j]=ids[k];ids[k]=p.id;c.escal={f,ids};syncF(c);const v=c.f;c.escal=e;syncF(c);return v};
  const l=el.filter(p=>p!==atual&&disp(p)).sort((a,b)=>(b.pos===pos)-(a.pos===pos)||(!ladoErr(b,papel))-(!ladoErr(a,papel))||b.over-a.over);
  openModal(`<p class="sm mut">${esc(c.nome)} · vaga de ${FN_NOME[papel]||POS[pos]}</p><h2>🔄 Quem joga aqui?</h2>${atual?`<p class="sm">Hoje: <b>${esc(atual.nome)}</b> (${posTxt(atual)}, over ${atual.over}).</p>`:''}
  ${l.map(p=>{const v=sim(p),d=v-base,tit=c.escal.ids.includes(p.id),fp=!posOk(p,pos,papel);return `<div class="item" style="cursor:pointer" onclick="fazTroca('${cid}',${k},'${p.id}')"><div class="tx"><b>${tit?'⭐ ':''}${p.base?'🌱':''}${esc(p.nome)} <span class="pill">${posTxt(p)}</span></b><span class="sm mut">over ${p.over}${fp?` · <span class="neg">fora de posição (rende ${p.over-5})</span>`:ladoErr(p,papel)?` · <span style="color:#ffb347">${p.pos==='LAT'?'lado trocado':'função trocada'} (rende ${p.over-2})</span>`:''}${tit?' · troca de lugar com ele':''}</span></div><span class="${d>=0?'pos':'neg'}" style="font-weight:700;white-space:nowrap">${d>=0?'+':''}${d.toFixed(1)}</span></div>`}).join('')}
- <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="abrirClube('${cid}')">Voltar</button></div>`)}
+ <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="voltaClube('${cid}')">Voltar</button></div>`)}
 function fazTroca(cid,k,jid){const c=cl(cid),f=formDe(c);if(!c.escal||c.escal.f!==f)c.escal=montarEscal(c);const ids=c.escal.ids,j=ids.indexOf(jid);if(j>=0)ids[j]=ids[k];ids[k]=jid;
- elenco(c).forEach(p=>{if(p.ordem)p.ordem=null});const a=c.f;syncF(c);save();abrirClube(cid);toast(`🔄 Escalação mudou. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}`)}
-function escalarMelhores(cid){const c=cl(cid);if(!c||c.cota<51)return;const a=c.f;delete c.escal;elenco(c).forEach(p=>{if(p.ordem)p.ordem=null});syncF(c);save();abrirClube(cid);toast(`⚡ O técnico escalou os melhores. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}`)}
+ elenco(c).forEach(p=>{if(p.ordem)p.ordem=null});const a=c.f;syncF(c);save();voltaClube(cid);toast(`🔄 Escalação mudou. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}`)}
+function escalarMelhores(cid){const c=cl(cid);if(!c||c.cota<51)return;const a=c.f;delete c.escal;elenco(c).forEach(p=>{if(p.ordem)p.ordem=null});syncF(c);save();{const sh=document.getElementById('sheet'),y=sh?sh.scrollTop:0;abrirClube(cid);if(sh)sh.scrollTop=y}toast(`⚡ O técnico escalou os melhores. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}`)}
 function mudarEsquema(cid,f){const c=cl(cid);if(!c||c.cota<51||!FORM[f])return;const a=c.f;c.formDono=c.tec&&formTec(c.tec)===f?null:f;delete c.escal;syncF(c);save();{const sh=document.getElementById('sheet'),y=sh?sh.scrollTop:0;abrirClube(cid);if(sh)sh.scrollTop=y}
  toast(`📋 Esquema ${f}${c.formDono?' (o técnico prefere '+formTec(c.tec)+': −0,5 de over)':''}. Over: ${a.toFixed(1)} → ${c.f.toFixed(1)}`)}
 /* ============ JOGOS SALVOS (vários saves, guardados no IndexedDB do aparelho) ============ */
@@ -4053,7 +4055,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=176,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=177,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function idbSalva(h){return new Promise((ok,er)=>{try{const rq=indexedDB.open('dsafUp',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('f');rq.onerror=()=>er(rq.error);
