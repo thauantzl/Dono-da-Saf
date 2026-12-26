@@ -558,7 +558,7 @@ const TR_EN_FULL=[
 [/^até a (\d+)ª (?:rodada|round)$/,'until round $1'],[/^em (\d+) parcelas anuais de (.+)$/,'in $1 yearly installments of $2'],
 [/^· torcida (\S+) (em protesto|desconfiada|pressionando|confiante|apaixonada|animada|tranquila) · (hoje (\d+)º ·)?$/,(m,e,w,h,n)=>`· fans ${e} ${{'em protesto':'protesting',desconfiada:'suspicious',pressionando:'pressuring',confiante:'confident',apaixonada:'in love',animada:'excited',tranquila:'calm'}[w]} ·${h?` now ${n}º ·`:''}`],
 [/^· juros de (.+)\/ano$/,'· interest $1/yr'],[/^Proposta ao (.+) · tentativa (\d) de (\d)$/,'Offer to $1 · attempt $2 of $3'],[/^Fim da (?:temporada|season) (\d+)$/,'End of season $1'],[/^(\d+) · (\d+) clube$/,'$1 · $2 club'],
-[/^\(elenco é o (\d+)º mais forte da divisão\)$/,"(the division's $1º strongest squad)"],[/^\(preço de (\d+)%\)$/,'($1% price)'],[/^Interesse em ir pro (.+):$/,'Interest in joining $1:'],[/^Torcida do (.+)$/,'$1 fans'],[/^(.+) Notícias$/,'$1 News'],[/^(.+) · post do dono$/,"$1 · owner's post"]
+[/^\(elenco é o (\d+)º mais forte da divisão\)$/,"(the division's $1º strongest squad)"],[/^\(preço de (\d+)%\)$/,'($1% price)'],[/^Interesse em ir pro (.+):$/,'Interest in joining $1:'],[/^Torcida do (.+)$/,'$1 fans'],[/^(.+) Notícias$/,'$1 News'],[/^(.+) · post do dono$/,"$1 · owner's post"],[/^📺 Ver anúncio e ganhar (.+) pro grupo$/,'📺 Watch an ad and get $1 for your group'],[/^📺 Valeu por assistir! (.+) entraram no caixa do grupo \((\d+)\/(\d+) nesta temporada\)\.$/,'📺 Thanks for watching! $1 added to your group cash ($2/$3 this season).'],[/^📺 Você já usou os (\d+) anúncios desta temporada\.$/,'📺 You have used all $1 ads this season.']
 ];
 
 function trTxt(t){const k=t.replace(/\s+/g,' ').trim();if(!k)return t;const d=TR_EN[k];if(d!=null)return t.replace(k,d);for(const[r,v]of TR_EN_FULL){if(r.test(k)){let o=k.replace(r,v);for(const[r2,v2]of TR_EN_RX)o=o.replace(r2,v2);return t.replace(k,o)}}if(k.length>45)return t;let o=t;for(const[r,v]of TR_EN_RX)o=o.replace(r,v);return o}
@@ -3925,7 +3925,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=139,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=140,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
