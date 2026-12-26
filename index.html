@@ -3263,7 +3263,7 @@ function vaMarca(k,mudo){if(s.trk[k])return;s.trk[k]=1;if(!mudo)vaEtapa(k)}
 /* painel próprio (Netlify): resumo anônimo de cada jogador, sem dados pessoais. Offline: guarda e manda quando conectar */
 const PNL_URL='https://donodasaf-painel.netlify.app/api/ev';
 function pnlId(){let u='';try{u=localStorage.getItem('donoSAF_uid')||'';if(!/^[a-z0-9]{10,40}$/.test(u)){u=(Date.now().toString(36)+Math.random().toString(36).slice(2,12)).replace(/[^a-z0-9]/g,'');localStorage.setItem('donoSAF_uid',u)}}catch(e){}return u}
-function pnlTick(){try{const id=pnlId();if(!id)return;const plat=location.protocol==='file:'?'apk':/gamemonetize/i.test(location.hostname)?'gm':'site';
+function pnlTick(){try{if(navigator.webdriver)return;const id=pnlId();if(!id)return;const plat=location.protocol==='file:'?'apk':/gamemonetize/i.test(location.hostname)?'gm':'site';
  const d={jogo:false,comprou:false,partida:false,temps:0,clube:''};
  if(s){if(s.pAno0==null)s.pAno0=(s.trk&&s.trk.ano0)||s.ano;d.jogo=true;const m=(s.clubes||[]).filter(c=>c.cota>=51).sort((a,b)=>(b.cota-a.cota)||(b.f-a.f));d.comprou=m.length>0;d.partida=!!(s.trk&&s.trk['primeira-partida'])||!!(s.temp&&(s.temp.rodada||0)>=1);d.temps=Math.max(0,(s.ano||0)-(s.pAno0||s.ano||0));d.clube=m[0]?m[0].nome:''}
  const hoje=new Date(Date.now()-3*3600e3).toISOString().slice(0,10),chave=JSON.stringify(d)+hoje;let ult='';try{ult=localStorage.getItem('donoSAF_pnl')||''}catch(e){}
@@ -3982,7 +3982,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=162,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=163,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
