@@ -1122,7 +1122,7 @@ const EX2={med:{ic:'🏥',t:'Departamento médico',n:['Sem departamento médico'
 const lojaRec=(c,l)=>Math.round(receitaBase(c)*.05*(l==null?(c.loja||0):l)*(typeof humorF==='function'?humorF(c):1)/1e5)*1e5;
 /* clube grande não paga proporcional à receita: acima de R$ 300 mi o preço cresce bem mais devagar */
 const rbEx=c=>{const r=receitaBase(c);return r<=3e8?r:3e8*Math.pow(r/3e8,.4)};
-const custoX=(c,k)=>Math.max(2e6,Math.round(rbEx(c)*EX2[k].k*((c[k]||0)+1)*.75/1e5)*1e5);
+const custoX=(c,k)=>Math.max(1e6,Math.round(rbEx(c)*EX2[k].k*((c[k]||0)+1)*.35/1e5)*1e5);
 const manutX=c=>Math.round(Object.keys(EX2).reduce((a,k)=>a+(c[k]||0),0)*rbEx(c)*.008/1e5)*1e5;
 const BEXP={'Japão 🇯🇵':[['Takumi','Haruto','Ren','Sota','Yuki','Kaito','Riku','Daiki'],['Tanaka','Suzuki','Sato','Ito','Watanabe','Kobayashi','Nakamura','Mori']],'Colômbia 🇨🇴':[['Juan','Santiago','Andrés','Camilo','Sebastián','Jhon','Kevin','Yerson'],['Rodríguez','Cuesta','Mosquera','Valencia','Arias','Murillo','Palacios','Castaño']],'Uruguai 🇺🇾':[['Facundo','Agustín','Nicolás','Rodrigo','Maximiliano','Bruno','Diego','Matías'],['Pereira','Suárez','Olivera','Cáceres','Rodríguez','Silva','Núñez','Méndez']],'Nigéria 🇳🇬':[['Chidi','Emeka','Tunde','Samuel','Victor','Ademola','Kelechi','Uche'],['Okafor','Adeyemi','Eze','Nwosu','Balogun','Onyeka','Iheanacho','Okoro']]};
 function obraX(cid,k,modo){const c=cl(cid),lv=c[k]||0;if(lv>=3||!EX2[k])return;const x=custoX(c,k);
@@ -3951,7 +3951,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=156,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=157,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
