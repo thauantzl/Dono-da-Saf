@@ -3012,7 +3012,8 @@ function abrirNegJog(o){const b=cl(o.bid),p=o.tipo==='contr'?elenco(cl(o.cid)).f
  const pr=persDe(p),renov=o.tipo==='renov',atual=renov?salDe(b,p):0;
  let sp=renov?Math.max(atual*1.08,salPede(b,p)*1.05):salPede(b,Object.assign({},p,{custo:1,orig:cl(o.cid)}));
  if(pr==='polem'||pr==='balada')sp*=1.08;if(renov&&fimContrato(p))sp*=1.06;sp=Math.round(sp/1e4)*1e4;
- let lp=renov?Math.round(vj(p)*.1/1e5)*1e5:Math.max(o.lv||0,Math.round(vj(p)*.05/1e5)*1e5);
+ /* contratação com taxa paga ao clube: luvas menores (5% a 15% do valor, mais se ele não tiver muito interesse) */
+ let lp=renov?Math.round(vj(p)*.08/1e5)*1e5:Math.round(vj(p)*clamp(.05+(o.I!=null?luvasPct(o.I)*.2:.03),.05,.15)/1e5)*1e5;
  const ap=p.idade>=31?(renov?2:3):p.idade<=22?5:4;
  const lim=1-(pr==='prof'?.04:0)+(pr==='polem'?.04:0)-(renov&&p.feliz===s.ano?.04:0)+(o.I!=null?clamp((40-o.I)/400,-.06,.06):0);
  negP=Object.assign(o,{pNome:p.nome,sp,lp,ap,lim,atual,sal:sp,lv:lp,anos:ap,tent:0,msg:'',pr});renderNegJog()}
@@ -3950,7 +3951,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=154,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=155,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
