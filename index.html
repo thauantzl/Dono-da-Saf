@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* app: se já baixou uma versão mais nova do jogo, abre ela (com volta automática pra versão do APK se der erro) */
-(function(){var DSAF_BV=173;if(location.protocol!=='file:'||window.__dsafCache)return;
+(function(){var DSAF_BV=174;if(location.protocol!=='file:'||window.__dsafCache)return;
  try{localStorage.setItem('dsafShell',DSAF_BV)}catch(e){}
  var cv=0,st='';try{cv=+localStorage.getItem('dsafUpV')||0;st=localStorage.getItem('dsafUpSt')||''}catch(e){return}
  if(!(cv>DSAF_BV))return;
@@ -4050,7 +4050,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=173,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=174,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function idbSalva(h){return new Promise((ok,er)=>{try{const rq=indexedDB.open('dsafUp',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('f');rq.onerror=()=>er(rq.error);
@@ -4258,7 +4258,27 @@ const parcelasFalta=c=>(c.parcelas||[]).reduce((a,p)=>a+p.v*p.falta,0);
 function cobrarParcelas(c){(c.parcelas||[]).forEach(p=>{if(p.falta>0){if(p.obra)c.obrasPend=(c.obrasPend||0)+p.v;else c.comprasAno=(c.comprasAno||0)+p.v;p.falta--}});c.parcelas=(c.parcelas||[]).filter(p=>p.falta>0)}
 function quitarParcelaJog(c,jid){const p=(c.parcelas||[]).find(x=>x.jid===jid&&x.falta>0);if(!p)return 0;const r=p.v*p.falta;c.comprasAno=(c.comprasAno||0)+r;c.parcelas=c.parcelas.filter(x=>x!==p);return r}
 function quadroParcelas(c){const l=(c.parcelas||[]).filter(p=>p.falta>0);if(!l.length)return '';
- return `<h3 style="margin:16px 0 4px">📅 Parcelas a pagar</h3><p class="sm mut" style="margin:0 0 4px">Entram como despesa do clube, uma por temporada. Total que falta: <b class="neg">${fmt(parcelasFalta(c))}</b></p>${l.map(p=>{const n=Math.max(p.falta,Math.round(p.tot/p.v)),pg=n-p.falta;return `<div style="margin:7px 0;padding:7px 9px;border:1px solid #1f2124;border-radius:10px"><div class="sm" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.desc)}</b><b class="neg" style="white-space:nowrap">falta ${fmt(p.v*p.falta)}</b></div><div class="sm mut" style="margin-top:2px">${n} parcelas de ${fmt(p.v)} · ${pg} paga${pg===1?'':'s'}, falta${p.falta>1?'m':''} <b style="color:#e5e7eb">${p.falta}</b> · custo total ${fmt(p.tot)}</div><div style="height:5px;border-radius:5px;background:#26282c;margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(pg/n*100)}%;background:var(--ac)"></i></div></div>`}).join('')}`}
+ return `<h3 style="margin:16px 0 4px">📅 Parcelas a pagar</h3><p class="sm mut" style="margin:0 0 4px">Entram como despesa do clube, uma por temporada. Total que falta: <b class="neg">${fmt(parcelasFalta(c))}</b></p>${l.map(p=>{if(!p.pid)p.pid='pc'+Math.random().toString(36).slice(2,8);if(!p.n0)p.n0=Math.max(p.falta,Math.round(p.tot/p.v));const n=p.n0,pg=n-p.falta;return `<div style="margin:7px 0;padding:7px 9px;border:1px solid #1f2124;border-radius:10px"><div class="sm" style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.desc)}</b><b class="neg" style="white-space:nowrap">falta ${fmt(p.v*p.falta)}</b></div><div class="sm mut" style="margin-top:2px">${n} parcelas de ${fmt(p.v)} · ${pg} paga${pg===1?'':'s'}, falta${p.falta>1?'m':''} <b style="color:#e5e7eb">${p.falta}</b> · custo total ${fmt(p.tot)}</div><div style="height:5px;border-radius:5px;background:#26282c;margin-top:5px;overflow:hidden"><i style="display:block;height:100%;width:${Math.round(pg/n*100)}%;background:var(--ac)"></i></div>${c.cota>=51?`<button type="button" class="btn sec mini" style="margin-top:7px" onclick="abrirAntecipa('${c.id}','${p.pid}')">⏩ Antecipar parcelas</button>`:''}</div>`}).join('')}`}
+/* antecipar parcelas: o dono escolhe quanto abater (arrastando) e ganha 7% de desconto; as parcelas que faltam ficam menores */
+const DESC_ANT=.07;
+function abrirAntecipa(cid,pid){const c=cl(cid),p=(c.parcelas||[]).find(x=>x.pid===pid);if(!p)return;const tot=p.v*p.falta,mx=Math.max(1,Math.round(tot/1e5));
+ openModal(`<h2>⏩ Antecipar parcelas</h2><p class="sm"><b>${esc(p.desc)}</b> · falta ${fmt(tot)} em ${p.falta} parcela${p.falta>1?'s':''} de ${fmt(p.v)}</p>
+  <p class="sm mut" style="margin:4px 0 10px">Arraste pra escolher quanto abater. Antecipando, você paga ${Math.round(DESC_ANT*100)}% a menos. As parcelas que faltam ficam menores.</p>
+  <input id="antR" type="range" min="0" max="${mx}" step="1" value="${Math.round(mx/2)}" style="width:100%" oninput="antAtualiza('${cid}','${pid}')">
+  <div id="antInfo" class="box sm" style="margin:10px 0"></div>
+  <div class="btns" style="flex-direction:column;gap:8px"><button type="button" class="btn" id="antCx" onclick="antecipar('${cid}','${pid}','clube')"></button><button type="button" class="btn sec" id="antGr" onclick="antecipar('${cid}','${pid}','grupo')"></button></div>`);antAtualiza(cid,pid)}
+function antValor(p){const r=document.getElementById('antR');const tot=p.v*p.falta;const ab=Math.min(tot,(+(r&&r.value)||0)*1e5);return {ab,custo:Math.round(ab*(1-DESC_ANT)/1e5)*1e5,tot}}
+function antAtualiza(cid,pid){const c=cl(cid),p=(c.parcelas||[]).find(x=>x.pid===pid);if(!p)return;const {ab,custo,tot}=antValor(p),resta=tot-ab,cx=c.caixa||0,res=reservaCx(c);
+ const info=document.getElementById('antInfo');if(info)info.innerHTML=`Abate <b>${fmt(ab)}</b> · você paga <b class="pos">${fmt(custo)}</b> <span class="mut">(economia de ${fmt(ab-custo)})</span><br>${resta>0?`Depois: ${p.falta} parcela${p.falta>1?'s':''} de <b>${fmt(Math.round(resta/p.falta))}</b>`:'<b class="pos">Quita tudo ✅</b>'}${cx-custo<res&&custo<=cx?`<br><span style="color:#f5a524">⚠️ Pagando com o caixa do clube, sobram ${fmt(cx-custo)}: menos de 2 meses de folha (${fmt(res)}). Cuidado com o salário.</span>`:''}`;
+ const b1=document.getElementById('antCx'),b2=document.getElementById('antGr');
+ if(b1){b1.textContent=`🏦 Pagar com o caixa do clube (tem ${fmt(cx)})`;b1.disabled=!(custo>0&&cx>=custo)}
+ if(b2){b2.textContent=`💼 Pagar com o dinheiro do grupo (tem ${fmt(s.dinheiro)})`;b2.disabled=!(custo>0&&s.dinheiro>=custo)}}
+function antecipar(cid,pid,de){const c=cl(cid),p=(c.parcelas||[]).find(x=>x.pid===pid);if(!p)return;const {ab,custo,tot}=antValor(p);if(!(custo>0))return;
+ if(de==='clube'){if((c.caixa||0)<custo)return toast('O caixa do clube não tem esse valor.');c.caixa-=custo;const f=fxDe(c);f.out+=custo;f.liq-=custo;if(p.obra)c.obrasAno=(c.obrasAno||0)+custo;else c.comprasAno=(c.comprasAno||0)+custo}
+ else{if(s.dinheiro<custo)return toast('Dinheiro insuficiente no seu caixa.');s.dinheiro-=custo;c.investido=(c.investido||0)+custo}
+ const resta=tot-ab;p.tot=Math.max(0,(p.tot||tot)-(ab-custo));if(resta<1e5){c.parcelas=c.parcelas.filter(x=>x!==p)}else p.v=Math.round(resta/p.falta/1e5)*1e5;
+ try{if(ab>=Math.max(10e6,tot*.2))postar('imp',pick(['EA','PN','BN']),resta<1e5?`✅ ${c.nome} quita antecipadamente: ${p.desc}. Economia de ${fmt(ab-custo)}.`:`⏩ ${c.nome} antecipa ${fmt(ab)} em parcelas (${p.desc}) e alivia as contas dos próximos anos.`,null,{ref:c,peso:1.1})}catch(e){}
+ fecharModal();feito(resta<1e5?`✅ ${p.desc}: quitado por ${fmt(custo)} (economia de ${fmt(ab-custo)}).`:`⏩ ${p.desc}: abateu ${fmt(ab)} pagando ${fmt(custo)}. Agora ${p.falta} parcela${p.falta>1?'s':''} de ${fmt(p.v)}.`)}
 function pagar(c,x,modo,desc,jid){if(/^clube\d$/.test(modo)){const n=+modo.slice(5);parcelar(c,x,n,desc||'Contratação',jid);return true}if(modo==='clube'){if(x>orcLivre(c)){toast(`O ${c.nome} só pode gastar mais ${fmt(orcLivre(c))} nesta temporada. Pague com seu caixa.`);return false}c.comprasAno=(c.comprasAno||0)+x;return true}
  if(s.dinheiro<x){toast('Dinheiro insuficiente no seu caixa.');return false}s.dinheiro-=x;c.investido+=x;c.inv=true;return true}
 /* empresários: oferecem jogadores livres e de outros clubes, renovam a cada bloco de rodadas */
