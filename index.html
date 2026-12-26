@@ -1913,7 +1913,7 @@ function penAnim(card,P,done,rapido,j){const v=card.querySelector('.vfim'),box=d
   box.querySelectorAll('.penC').forEach(e=>e.innerHTML='');box.querySelectorAll('.penL em').forEach(e=>e.textContent='0');g[0]=g[1]=0;P.seq.forEach((_,i)=>marca(i));sc.remove();fimP()};
  try{sc.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}setTimeout(chute,700)}
 
-function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#sheet .vivo[data-vivo]')];if(!cards.length)return;
+function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#sheet .vivo[data-vivo]')];if(!cards.length)return;window._vivoOn=1;
  const sh=document.getElementById('sheet'),kids=[...sh.children],resto=kids.slice(kids.indexOf(cards[cards.length-1])+1),fila=[];
  resto.forEach(e=>e.style.display='none');
  cards.forEach((card,ci)=>{const x=window._vivos[+card.dataset.vivo],body=card.querySelector('.vbody');if(ci)card.style.display='none';
@@ -1924,7 +1924,7 @@ function iniciarVivo(){pararVivo();const cards=[...document.querySelectorAll('#s
  const fecha=f=>{pararVivo();if(f.I&&f.j.alterado&&!f.corr){f.corr=1;try{corrigeJogo(f,f.I)}catch(e){console.error(e)}}if(f.I)setTimeout(flushRes,50);const q=c=>f.el.querySelector(c);{const vp=f.el.querySelector('.vpainel');if(vp)vp.remove()}q('.g1').textContent=f.j.gh;q('.g2').textContent=f.j.gx;q('.min').textContent='FIM';q('.placar').classList.add('acabou');q('.mesa').remove();q('.evs').style.animation='fadeUp .35s ease both';q('.evs').innerHTML=f.j.ev.map(e=>`<p class="sm ev">${esc(e.replace(/ \(\d+x\d+\)$/,''))}</p>`).join('');f.card.style.display=f.el.style.display='';
   if(f.ult){const fin=()=>{const v=f.card.querySelector('.vfim');v.style.display='block';v.className='vfim '+(f.x.ganhou?'pos':f.x.empate?'mut':'neg');v.textContent=f.x.fim;if(f.x.ganhou&&/CAMPEÃO|SOBE/.test(f.x.fim))confete(f.card)};
    if(f.x.pen&&!f.penOk){f.penOk=1;penAnim(f.card,f.x.pen,fin,!!window._pulaTudo,f.j)}else fin()}};
- const acaba=()=>{resto.forEach(e=>{e.style.display='';e.style.animation='fadeUp .35s ease both'})};
+ const acaba=()=>{window._vivoOn=0;resto.forEach(e=>{e.style.display='';e.style.animation='fadeUp .35s ease both'})};
  const roda=i=>{const f=fila[i];if(!f)return acaba();
   {const tp=f.introOk?null:tipoJogo(f);if(tp){f.introOk=1;f.card.style.display=f.el.style.display='';introJogo(tp,f.j,f.x.titulo,()=>{f.jaTocou=1;if(document.body.contains(f.el))roda(i)});return}}f.card.style.display=f.el.style.display='';const q=c=>f.el.querySelector(c),n=fila.length-i,prox=()=>{if(f.fe)return;f.fe=1;fecha(f);roda(i+1)},fimSuave=()=>{const m=q('.mesa');if(!m||window._pulaTudo)return prox();setTimeout(()=>{if(!m.isConnected||f.fe)return;m.style.overflow='hidden';m.style.maxHeight=m.offsetHeight+'px';m.style.transition='opacity .4s ease,max-height .55s ease';requestAnimationFrame(()=>{m.style.opacity='0';m.style.maxHeight='0px'});setTimeout(()=>{if(m.isConnected)prox()},580)},450)};
   const meu=[(clPorNome(f.j.h).cota||0)>0,(clPorNome(f.j.a).cota||0)>0],pl=q('.placar'),gols=[0,0],U=uniformes(f.j);
@@ -3156,7 +3156,9 @@ const tituloM=h=>{const m=/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(h||'');return m?m[1].
 function openModal(h){pararVivo&&pararVivo();{const sh=document.getElementById('sheet'),mo=document.getElementById('modal');window._mStk=window._mStk||[];
   if(mo.classList.contains('on')&&sh.innerHTML&&!sh.innerHTML.includes('data-vivo')){const ant=sh.innerHTML;if(tituloM(ant)!==tituloM(h)){window._mStk.push({h:ant,y:sh.scrollTop});if(window._mStk.length>12)window._mStk.shift()}}else if(!mo.classList.contains('on'))window._mStk=[]}
  {const sh=document.getElementById('sheet');['--ac','--acRGB','--ac2','--acTx'].forEach(k=>sh.style.removeProperty(k))}document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('on');document.getElementById('sheet').scrollTop=0;clearTimeout(window._ivT);if(h.includes('data-vivo'))window._ivT=setTimeout(iniciarVivo,250)}
-function fecharModal(){pararVivo();window._mStk=[];const sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';document.getElementById('modal').classList.remove('on')}
+function fecharModal(){window._vivoOn=0;pararVivo();window._mStk=[];const sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';document.getElementById('modal').classList.remove('on')}
+/* jogo ao vivo rolando: não fecha a janela por toque fora, arrasto ou voltar */
+function vivoTrava(){const sh=document.getElementById('sheet');if(window._vivoOn&&sh&&sh.querySelector('.vivo[data-vivo]')){toast('⚽ O jogo está rolando. Use "⏩ Pular jogo" pra adiantar.');return true}return false}
 /* volta pra janela anterior (ou fecha, se não tiver) */
 function voltarModal(){const st=window._mStk||[],sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';
  const a=st.pop();if(!a){fecharModal();return}pararVivo();sh.innerHTML=a.h;sh.scrollTop=a.y||0}
@@ -3167,7 +3169,7 @@ function voltarModal(){const st=window._mStk||[],sh=document.getElementById('she
  document.addEventListener('touchmove',e=>{if(y0==null)return;if(window._arrastando){y0=null;return}const s=sh();dy=e.touches[0].clientY-y0;if(dy<=0||s.scrollTop>2){if(ativo){s.style.transform='';ativo=false}return}
   if(dy>8){ativo=true;s.style.transition='none';s.style.transform=`translateY(${Math.round(dy*.9)}px)`;if(e.cancelable)e.preventDefault()}},{passive:false});
  document.addEventListener('touchend',()=>{if(y0==null)return;const s=sh();y0=null;if(!ativo)return;ativo=false;
-  if(dy>110){s.style.transition='transform .16s ease-in';s.style.transform='translateY(100%)';setTimeout(()=>{s.style.transition='none';s.style.transform='';voltarModal()},160)}
+  if(dy>110&&!vivoTrava()){s.style.transition='transform .16s ease-in';s.style.transform='translateY(100%)';setTimeout(()=>{s.style.transition='none';s.style.transform='';voltarModal()},160)}
   else{s.style.transition='transform .18s ease-out';s.style.transform='translateY(0)';setTimeout(()=>{s.style.transition='';s.style.transform=''},200)}});})();
 /* botão voltar do celular (e do navegador): fecha a janela aberta, volta pra aba Meus, e só sai do jogo depois de avisar */
 /* O Chrome/WebView pula entradas do histórico criadas sem toque do usuário, então as "guardas" só são criadas
@@ -3175,7 +3177,7 @@ function voltarModal(){const st=window._mStk||[],sh=document.getElementById('she
 let _dep=0,_drena=0;
 function guarda(){if(_dep>=5)return;try{history.pushState({dsaf:1},'');_dep++}catch(e){}}
 addEventListener('popstate',()=>{if(_drena){_drena=0;return}_dep=Math.max(0,_dep-1);const mo=document.getElementById('modal');
- if(mo&&mo.classList.contains('on')){voltarModal();return}
+ if(mo&&mo.classList.contains('on')){if(!vivoTrava())voltarModal();return}
  if(s&&typeof tab!=='undefined'&&tab!=='meus'){irTab('meus');return}
  toast('Aperte voltar de novo pra sair do jogo');if(_dep>0){_drena=1;const n=_dep;_dep=0;history.go(-n)}});
 document.addEventListener('click',()=>guarda(),true);
@@ -3980,7 +3982,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=161,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=162,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
  fetch(URL_SITE+'versao.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{if(!j||!(j.v>VERSAO))return;window._novaV=j;
   const d=document.createElement('div');d.className='atuBar';d.innerHTML=`<span>🆕</span><div><b>Nova versão disponível</b><small>Toque pra baixar a nova versão</small></div><button type="button" onclick="baixarAtu()">Atualizar</button>`;document.body.appendChild(d)}).catch(()=>{})}
@@ -4303,7 +4305,7 @@ function tHist(){let h=graficoPat()+quadroRival()+jornalHist()+quadroMaiores()+q
  <div class="btns"><button type="button" class="btn sec mini" onclick="s.ultRep&&showReport(s.ultRep)" ${s.ultRep?'':'disabled'}>Ver último ano</button><button type="button" class="btn sec mini" onclick="reiniciar()">Recomeçar</button></div>`;
  return h}
 /* tocar fora da janela volta pra anterior (ex.: ficha do jogador → elenco), igual ao botão voltar */
-document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!evAtual)voltarModal()});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!evAtual&&!vivoTrava())voltarModal()});
 load();render();
 setTimeout(async()=>{try{if(localStorage.getItem('dsafImpSalvar')){localStorage.removeItem('dsafImpSalvar');if(s)await salvarSlot(true)}const n=await recuperarSlots();if(n){toast(`📂 ${n} jogo${n>1?'s':''} salvo${n>1?'s':''} recuperado${n>1?'s':''} em Jogos salvos.`);if(tela==='menu'||tela==='saves')render()}}catch(e){}},900);
 </script>
