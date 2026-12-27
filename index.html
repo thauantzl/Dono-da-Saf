@@ -5,7 +5,7 @@
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 window.LZ=window.LZString;
 /* app: se já baixou uma versão mais nova do jogo, abre ela na hora (sem esperar nada). Se der erro, volta pra versão do APK */
-(function(){var DSAF_BV=205;if(location.protocol!=='file:'||window.__dsafCache)return;
+(function(){var DSAF_BV=206;if(location.protocol!=='file:'||window.__dsafCache)return;
  var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},p=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
  p('dsafShell',DSAF_BV);var cv=+g('dsafUp2V')||0,st=g('dsafUp2St')||'';
  if(!(cv>DSAF_BV))return;
@@ -758,9 +758,23 @@ const dividaGrupo=()=>(s.emp||[]).reduce((a,e)=>a+e.saldo,0);
 let _svT=null,_svAviso=false;
 function save(){if(_svT)return;_svT=setTimeout(saveNow,300)}
 function enxugar(){s.clubes.forEach(c=>(c.elenco||[]).forEach(p=>{if(p.hist&&p.hist.length>3&&!(c.cota>0))p.hist=p.hist.slice(-3);if(p.forma)p.forma=Math.round(p.forma*1000)/1000;if(p.st&&p.st.n)p.st.n=Math.round(p.st.n*10)/10}))}
-function saveNow(){clearTimeout(_svT);_svT=null;if(!s)return;try{localStorage.setItem(SAVE,JSON.stringify(s))}catch(e){try{enxugar();s.clubes.forEach(c=>{if(c.elenco&&!(c.cota>0))c.elenco.forEach(p=>{p.hist=(p.hist||[]).slice(-1)})});localStorage.setItem(SAVE,JSON.stringify(s))}catch(e2){if(!_svAviso){_svAviso=true;toast('⚠️ A memória do aparelho está cheia: o jogo pode não salvar. Apague jogos salvos antigos.')}}}}
+/* o jogo cresce a cada temporada: quando não cabe mais no localStorage (~2,5 mi de caracteres), o save principal vai pro IndexedDB, que tem bem mais espaço */
+const MAIN_IDB='__main__',SAVE_IDB=SAVE+'_idb';
+/* jogo novo já nasce com as correções de saves antigos marcadas como feitas (senão, ao reabrir, elas zeravam elencos, salários e receitas do jogo novo) */
+try{const L=JSON.parse(localStorage.getItem('donoSAF_slots')||'[]');if(L.some(x=>x&&x.id==='__main__'))localStorage.setItem('donoSAF_slots',JSON.stringify(L.filter(x=>x&&x.id!=='__main__')))}catch(e){}
+const MIG_NOVO={elencoReal:9,extOk:2,masterFix:1,fatFix:1,estrFix:1,rjFix:1,rjFix2:1,divFix:1,eOk:1,dOk:1,finFix:1,semBet:1,tbSal3:1,tbSal2:1,salV2:1,arrasc83:1,nacNome:1,vendaRec:1,fxMig:1};
+function saveNow(){clearTimeout(_svT);_svT=null;if(!s)return;s.svN=(s.svN||0)+1;let J;try{J=JSON.stringify(s)}catch(e){return}
+ if(J.length<1.2e6&&!lsGet(SAVE_IDB)){try{localStorage.setItem(SAVE,J);return}catch(e){}}
+ /* primeiro libera o espaço do save antigo, depois marca que o save está no IndexedDB (com o localStorage cheio, a marca não cabia) */
+ try{localStorage.removeItem(SAVE)}catch(e){}try{localStorage.setItem(SAVE_IDB,String(Date.now()))}catch(e){}
+ dbOp2('readwrite',st=>st.put(J,MAIN_IDB)).catch(e=>{console.error(e);if(!_svAviso&&!document.hidden){_svAviso=true;toast('⚠️ Não deu pra salvar o jogo agora. Use "Salvar este jogo" no menu.')}})}
 addEventListener('visibilitychange',()=>{if(document.hidden&&_svT)saveNow()});addEventListener('pagehide',()=>{if(_svT)saveNow()});
-function load(){try{const t=localStorage.getItem(SAVE);if(t){s=JSON.parse(t);migrar();completar()}}catch(e){s=null}}
+function load(){try{if(lsGet(SAVE_IDB)){s=null;window._loadIdb=1;return}const t=localStorage.getItem(SAVE);if(t){s=JSON.parse(t);migrar();completar()}}catch(e){s=null}}
+/* depois de abrir: lê o save principal do IndexedDB (se estiver lá) e confere se o "Salvar este jogo" tem uma versão mais nova do mesmo jogo */
+const svMais=(a,b)=>!b||(a.svN||0)>(b.svN||0)||(a.ano||0)>(b.ano||0)||((a.ano||0)===(b.ano||0)&&((a.temp&&a.temp.rodada)||0)>((b.temp&&b.temp.rodada)||0));
+async function loadAsync(){let mudou=false;try{{let t=null;try{t=await dbOp2('readonly',st=>st.get(MAIN_IDB))}catch(e){}if(!t&&window._loadIdb)t=lsGet(SAVE);if(t){const x=JSON.parse(t);if(x&&(!s||svMais(x,s)&&!((x.svN||0)<(s.svN||0)))){s=x;migrar();completar();mudou=true}}}}catch(e){console.error(e)}
+ try{if(s&&s.slot){const t=await dbOp2('readonly',st=>st.get(s.slot));if(t){const x=JSON.parse(t);if(x&&x.slot===s.slot&&svMais(x,s)&&!((x.svN||0)<(s.svN||0))){s=x;migrar();completar();mudou=true;setTimeout(()=>toast(`📂 Recuperamos a versão mais recente do seu jogo (${s.ano}).`),600);save()}}}}catch(e){console.error(e)}
+ if(mudou)try{render()}catch(e){}}
 function completar(){cotas().forEach(c=>{if(c.valorCompra==null)c.valorCompra=c.pago>0?Math.round(c.pago/(c.cota/100)+(c.divida||0)):valor(c)});
 s.clubes.forEach(c=>{if(c.divida==null)c.divida=dividaIni(c)});
 if(!s.recebidoOk){cotas().forEach(c=>{if(c.recebido===undefined&&c.anoCompra){const anos=Math.max(0,s.ano-c.anoCompra);c.recebido=cotas().length===1?s.fin.filter(f=>f.ano>=c.anoCompra).reduce((x,f)=>x+f.res,0):Math.round((c.lucroUlt||0)*c.cota/100*anos)}});s.recebidoOk=1}
@@ -819,7 +833,7 @@ const PERFIS=[{id:'local',ic:'🏘️',nome:'Empresário local',cap:80e6,vant:'t
 let perfilSel='nacional',nomeSel='';
 const perf=()=>PERFIS.find(x=>x.id===(s&&s.perfil))||{};
 function novoJogo(){window._vaNovo=true;tela='jogo';const P=PERFIS.find(x=>x.id===perfilSel)||PERFIS[1],nome=(document.getElementById('cNome').value.trim()||'Meu Grupo').slice(0,30),cap=P.id==='livre'?lerCap():P.cap;if(!(cap>0))return toast('Digite um valor de dinheiro inicial.');nomeSel='';
- s={obFix:1,ovFix:1,argOk:1,nome,perfil:P.id,livre:P.id==='livre',ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
+ s={...MIG_NOVO,obFix:1,ovFix:1,argOk:1,nome,perfil:P.id,livre:P.id==='livre',ano:2027,dinheiro:cap,inicial:cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null};
  addLog(`🏦 ${nome} (${P.ic} ${P.nome}) chegou ao futebol com ${fmt(cap)} pra investir.`);tab='brasil';save();render()}
 
 /* ---------- temporada ---------- */
@@ -2331,7 +2345,7 @@ function escolherDesafio(id){const d=DESAFIOS.find(x=>x.id===id);if(!d)return;if
  <div class="chips" style="margin-top:8px">${nomes.map(n=>`<button type="button" class="chip" onclick="comecarDesafio('${id}','${n.replace(/'/g,"\\'")}')">${esc(n)}</button>`).join('')}</div>
  <div class="btns"><button type="button" class="btn sec" style="flex:1" onclick="fecharModal()">Voltar</button></div>`)}
 function comecarDesafio(id,nomeClube){window._vaNovo=true;const d=DESAFIOS.find(x=>x.id===id);if(!d)return;fecharModal();(s?salvarSlot(true):Promise.resolve()).then(()=>{
- s={obFix:1,ovFix:1,argOk:1,nome:d.nome,ano:2027,dinheiro:d.cap,inicial:d.cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null,desafio:{id:d.id,ate:2027+d.anos-1,clube:nomeClube||null}};
+ s={...MIG_NOVO,obFix:1,ovFix:1,argOk:1,nome:d.nome,ano:2027,dinheiro:d.cap,inicial:d.cap,clubes:buildClubes(),log:[],fin:[],vendas:[],titulos:[],ultRep:null,ultEv:null,desafio:{id:d.id,ate:2027+d.anos-1,clube:nomeClube||null}};
  if(nomeClube){const c=s.clubes.find(x=>x.nome===nomeClube);c.cota=100;c.anoCompra=s.ano;c.valorCompra=valor(c);c.divCompra=c.div;c.dividaCompra=Math.max(0,c.divida||0);if(d.div)c.divida=Math.round(c.divida*d.div);socios(c);elenco(c);syncF(c)}
  const txt=d.txt+(nomeClube?` Seu clube: ${nomeClube}.`:'');addLog(`🎯 Desafio "${d.nome}": ${txt} Prazo: até o fim de ${s.desafio.ate}.`);tela='jogo';tab='meus';save();render();
  openModal(`<h2>${d.ic} ${esc(d.nome)}</h2><p>${esc(txt)}</p><p class="sm">🎯 ${esc(d.meta(nomeClube))}<br>⏳ Prazo: até o fim da temporada <b>${s.desafio.ate}</b> (${d.anos} temporadas).</p><div class="btns"><button type="button" class="btn" style="flex:1" onclick="fecharModal()">Bora!</button></div>`)})}
@@ -2668,14 +2682,14 @@ const slotsGrava=l=>{try{localStorage.setItem(SLOTS_K,JSON.stringify(l))}catch(e
 async function recuperarSlots(){let ids=[];try{ids=(await dbOp2('readonly',st=>st.getAllKeys()))||[]}catch(e){}
  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('donoSAF_slot_'))ids.push(k.slice(13))}
  const l=slotsLista(),tem=new Set(l.map(x=>x.id));let n=0;
- for(const id of [...new Set(ids.map(String))]){if(tem.has(id))continue;try{const txt=await dbOp('readonly',st=>st.get(id));if(!txt)continue;const g=JSON.parse(txt);
+ for(const id of [...new Set(ids.map(String))]){if(tem.has(id)||id===MAIN_IDB)continue;try{const txt=await dbOp('readonly',st=>st.get(id));if(!txt)continue;const g=JSON.parse(txt);
   l.push({id,nome:g.nome||'Jogo',ano:g.ano||'?',pat:g.dinheiro||0,clubes:(g.clubes||[]).filter(c=>c.cota>=51).map(c=>c.nome).slice(0,3),em:Date.now()-1e6-n,falido:!!g.falido});n++}catch(e){}}
  if(n)slotsGrava(l);return n}
 async function salvarSlot(silencioso){if(!s)return;s.slot=s.slot||('g'+Date.now().toString(36));save();
  const meta={id:s.slot,nome:s.nome,ano:s.ano,pat:patrimonio(),clubes:meus().map(c=>c.nome).slice(0,3),em:Date.now(),falido:!!s.falido};
  try{await dbOp('readwrite',st=>st.put(JSON.stringify(s),s.slot));const l=slotsLista().filter(x=>x.id!==meta.id);l.unshift(meta);slotsGrava(l);if(!silencioso)toast('💾 Jogo salvo!');if(tela==='menu'||tela==='saves')render()}
  catch(e){toast('⚠️ Não deu pra salvar: '+(e&&e.message||e))}}
-async function carregarSlot(id){if(s&&s.slot===id){tela='jogo';render();return}
+async function carregarSlot(id){if(s&&s.slot===id){try{const t=await dbOp('readonly',st=>st.get(id));const x=t&&JSON.parse(t);if(x&&svMais(x,s)&&!((x.svN||0)<(s.svN||0))){s=x;migrar();completar();save()}}catch(e){}tela='jogo';render();return}
  try{if(s)await salvarSlot(true);const txt=await dbOp('readonly',st=>st.get(id));if(!txt)return toast('Esse save não foi encontrado.');
   s=JSON.parse(txt);migrar();completar();save();tela='jogo';tab='meus';render();toast(`▶️ ${s.nome} carregado (${s.ano}).`)}catch(e){toast('⚠️ Erro ao carregar: '+(e&&e.message||e))}}
 function apagarSlot(id){confirmar('Apagar este jogo salvo? <b>Não dá pra desfazer.</b>',async()=>{try{await dbOp('readwrite',st=>st.delete(id))}catch(e){}slotsGrava(slotsLista().filter(x=>x.id!==id));
@@ -4428,7 +4442,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=205,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=206,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function checaVersao(){if(location.protocol!=='file:'||window._verOk)return;window._verOk=1;
@@ -4792,7 +4806,7 @@ function tHist(){let h=graficoPat()+quadroRival()+jornalHist()+quadroMaiores()+q
  return h}
 /* tocar fora da janela volta pra anterior (ex.: ficha do jogador → elenco), igual ao botão voltar */
 document.getElementById('modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!evAtual&&!vivoTrava())voltarModal()});
-load();render();
+load();render();loadAsync();
 setTimeout(async()=>{try{if(localStorage.getItem('dsafImpSalvar')){localStorage.removeItem('dsafImpSalvar');if(s)await salvarSlot(true)}const n=await recuperarSlots();if(n){toast(`📂 ${n} jogo${n>1?'s':''} salvo${n>1?'s':''} recuperado${n>1?'s':''} em Jogos salvos.`);if(tela==='menu'||tela==='saves')render()}}catch(e){}},900);
 </script>
 
