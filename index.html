@@ -5,7 +5,7 @@
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 window.LZ=window.LZString;
 /* app: se já baixou uma versão mais nova do jogo, abre ela na hora (sem esperar nada). Se der erro, volta pra versão do APK */
-(function(){var DSAF_BV=242;if(location.protocol!=='file:'||window.__dsafCache)return;
+(function(){var DSAF_BV=243;if(location.protocol!=='file:'||window.__dsafCache)return;
  var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},p=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
  p('dsafShell',DSAF_BV);var cv=+g('dsafUp2V')||0,st=g('dsafUp2St')||'';
  if(!(cv>DSAF_BV))return;
@@ -2037,7 +2037,7 @@ function criarMesa(cv,j,meu,cb){
   conf.forEach(c=>{const[X,Y]=P(c.x,c.y);g.save();g.translate(X,Y);g.rotate(c.g);g.globalAlpha=Math.min(1,c.v*2);g.fillStyle=c.c;g.fillRect(-3,-2,6,4);g.restore()});
   if(faixa){const e=Math.min(1,faixa.t/.15),z=.6+.4*(1-Math.pow(1-e,3));g.save();g.globalAlpha=e;g.translate(SW/2,SH/2);g.scale(z,z);
    const tx=(ICF[faixa.txt]||'')+faixa.txt.charAt(0)+faixa.txt.slice(1).toLowerCase();pilula(0,0,[tx,faixa.sub||''].filter(Boolean),css(faixa.cor[0]));g.restore()}}
- function quadro(t){if(morto)return;const dt=Math.min(.05,(t-(ant||t))/1000);ant=t;let fim=false;for(let i=velBotao();i>0&&!fim&&!morto;i--)fim=passo(dt);if(morto)return;desenha();if(!fim)raf=requestAnimationFrame(quadro)}
+ function quadro(t){if(morto)return;const dt=Math.min(.05,(t-(ant||t))/1000);ant=t;let fim=false;for(let i=(window._mesaVel!=null?window._mesaVel:velBotao());i>0&&!fim&&!morto;i--)fim=passo(dt);if(morto)return;desenha();if(!fim)raf=requestAnimationFrame(quadro)}
  raf=requestAnimationFrame(quadro);desenha();
  return{para(){morto=true;cancelAnimationFrame(raf)},pausar(){pedePausa=true},minuto(){return Math.floor(min)},
   estilo(k,e){const o=EST2[k];EST2[k]=e;dom[k]=dom[k]/(EPOS[o]||1)*(EPOS[e]||1)},
@@ -3465,7 +3465,7 @@ const tituloM=h=>{const m=/<h2[^>]*>([\s\S]*?)<\/h2>/.exec(h||'');return m?m[1].
 function openModal(h){pararVivo&&pararVivo();{const sh0=document.getElementById('sheet');if(sh0&&!window._vivoOn)sh0.style.minHeight=''}{const sh=document.getElementById('sheet'),mo=document.getElementById('modal');window._mStk=window._mStk||[];
   if(mo.classList.contains('on')&&sh.innerHTML&&!sh.innerHTML.includes('data-vivo')){const ant=sh.innerHTML;if(tituloM(ant)!==tituloM(h)){window._mStk.push({h:ant,y:sh.scrollTop});if(window._mStk.length>12)window._mStk.shift()}}else if(!mo.classList.contains('on'))window._mStk=[]}
  {const sh=document.getElementById('sheet');['--ac','--acRGB','--ac2','--acTx'].forEach(k=>sh.style.removeProperty(k))}document.getElementById('sheet').innerHTML=h;document.getElementById('modal').classList.add('on');document.getElementById('sheet').scrollTop=0;clearTimeout(window._ivT);if(h.includes('data-vivo')){window._vivoAcabou=0;window._ivT=setTimeout(iniciarVivo,250)}}
-function fecharModal(){if(window._adPend){window._adPend=0;setTimeout(()=>adPausa('fim-rodada'),400)}const tinhaVivo=!!document.querySelector('#sheet [data-vivo]')&&!window._vivoAcabou;window._vivoOn=0;pararVivo();if(tinhaVivo){window._vivoAcabou=1;setTimeout(()=>{try{render()}catch(e){}},60)}{const sh0=document.getElementById('sheet');if(sh0)sh0.style.minHeight=''}window._mStk=[];const sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';document.getElementById('modal').classList.remove('on')}
+function fecharModal(){if(typeof ONL!=='undefined'&&ONL.cod&&!ONL.acabou){if(ONL.jogo&&!confirm('Sair do amistoso? Se não voltar em 1 minuto, você perde por W.O.'))return;onlFecha()}if(window._adPend){window._adPend=0;setTimeout(()=>adPausa('fim-rodada'),400)}const tinhaVivo=!!document.querySelector('#sheet [data-vivo]')&&!window._vivoAcabou;window._vivoOn=0;pararVivo();if(tinhaVivo){window._vivoAcabou=1;setTimeout(()=>{try{render()}catch(e){}},60)}{const sh0=document.getElementById('sheet');if(sh0)sh0.style.minHeight=''}window._mStk=[];const sh=document.getElementById('sheet');sh.style.transform='';sh.style.transition='';document.getElementById('modal').classList.remove('on')}
 /* jogo ao vivo rolando: não fecha a janela por toque fora, arrasto ou voltar */
 function vivoTrava(){const sh=document.getElementById('sheet');if(window._vivoOn&&sh&&sh.querySelector('.vivo[data-vivo]')){toast('⚽ O jogo está rolando. Use "⏩ Pular jogo" pra adiantar.');return true}return false}
 /* volta pra janela anterior (ou fecha, se não tiver) */
@@ -3653,7 +3653,8 @@ function render(){try{const tl=tela==='jogo'?tab:tela;if(tl&&tl!==window._ultTl)
     ${tile(MIC.desafio,'Modo desafio',"tela='desafio';render()")}
     ${tile(MIC.regras,'Como jogar',"tela='regras';render()")}
    </div>
-   <button type="button" class="mShare mRank" onclick="abrirRanking()"><span>🏆</span> Ranking dos donos</button>
+   <button type="button" class="mShare mRank" style="border-color:var(--ac)" onclick="abrirAmistoso()"><span>⚔️</span> Amistoso online <b style="background:var(--ac);color:#111;border-radius:99px;padding:1px 7px;font-size:11px;margin-left:6px">NOVO</b></button>
+    <button type="button" class="mShare mRank" onclick="abrirRanking()"><span>🏆</span> Ranking dos donos</button>
    <button type="button" class="mShare" onclick="compartilhar('⚽ Tô jogando Dono da SAF: compre clubes de verdade, contrate jogadores e mande no futebol. Joga aí:','menu')"><span>📤</span> Compartilhar o jogo</button>
    <button type="button" class="mShare mInsta" onclick="abrirInsta()"><span>💬</span> Fale com a gente · <b>@donodasaf.oficial</b></button>
    <p class="sm mut" style="text-align:center;margin:16px 0 4px">Da Série D à Champions:<br>mais de 400 clubes esperando um dono.</p>${blocoInstalar()}${(()=>{let sh=0;try{sh=+localStorage.getItem('dsafShell')||0}catch(e){}return `<p class="verJogo">Versão 1.${VERSAO}${location.protocol==='file:'&&sh&&sh!==VERSAO?` · app 1.${sh}`:''}</p>`})()}`;return}
@@ -4534,14 +4535,14 @@ function comsHtml(p){if(!p.cm||!p.cm.length)return '';const tot=Math.max(p.c||0,
   return `<div class="rsCi"><span class="rsCa" style="background:${cor}">${esc(n.replace(/[^a-z0-9]/gi,'')[0]||'?')}</span><div class="rsCt"><b>${esc(n)}</b> ${esc(tx)}</div><span class="rsCh2">♡ ${numK(lk)}</span></div>`}).join('')})()}</div>`}
 function abrirMais(){const pm=paisMeu(),ext=Object.keys(LIGAS).find(k=>k!==pm)||'Inglaterra';
  const it=[['fora','🌍','Exterior','Ligas de fora e Champions',`filtroExt='${pm==='BR'?(LIGAS[filtroExt]?filtroExt:'Inglaterra'):ext}';`],...(pm!=='BR'?[['brasil','🇧🇷','Brasil','Séries, estaduais e copas','']]:[]),['rank','🏅','Ranking','Clubes mais valiosos e grupos',''],['hist','📜','Histórico','Títulos, recordes e conquistas','']];
- openModal(`<h2>☰ Mais</h2><div class="maisG">${it.map(([k,ic,n,d,pre])=>`<button type="button" onclick="fecharModal();${pre}irTab('${k}')"><i>${ic}</i><b>${n}</b><small>${d}</small></button>`).join('')}<button type="button" onclick="fecharModal();tela='menu';render()"><i>🏠</i><b>Menu inicial</b><small>Jogos salvos, desafio e som</small></button><button type="button" data-notr onclick="setLang(LANG==='en'?'pt':'en')"><i>🌐</i><b>${LANG==='en'?'Português':'English'}</b><small>${LANG==='en'?'Jogar em português':'Play in English'}</small></button><button type="button" onclick="abrirRanking()"><i>🏆</i><b>Ranking dos donos</b><small>Quem mais lucrou e ganhou títulos</small></button><button type="button" onclick="abrirInsta()"><i>💬</i><b>Fale com a gente</b><small>Instagram @donodasaf.oficial</small></button></div>`)}
+ openModal(`<h2>☰ Mais</h2><div class="maisG">${it.map(([k,ic,n,d,pre])=>`<button type="button" onclick="fecharModal();${pre}irTab('${k}')"><i>${ic}</i><b>${n}</b><small>${d}</small></button>`).join('')}<button type="button" onclick="fecharModal();tela='menu';render()"><i>🏠</i><b>Menu inicial</b><small>Jogos salvos, desafio e som</small></button><button type="button" data-notr onclick="setLang(LANG==='en'?'pt':'en')"><i>🌐</i><b>${LANG==='en'?'Português':'English'}</b><small>${LANG==='en'?'Jogar em português':'Play in English'}</small></button><button type="button" onclick="abrirAmistoso()"><i>⚔️</i><b>Amistoso online</b><small>Jogue ao vivo contra um amigo</small></button><button type="button" onclick="abrirRanking()"><i>🏆</i><b>Ranking dos donos</b><small>Quem mais lucrou e ganhou títulos</small></button><button type="button" onclick="abrirInsta()"><i>💬</i><b>Fale com a gente</b><small>Instagram @donodasaf.oficial</small></button></div>`)}
 function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'&&filtroExt===pm),maisOn=!pon&&['brasil','fora','rank','hist'].includes(tab),nr=resNovos(),pe=(s.entrev||[]).length;
  const b=(on,click,ic,n,cls,ex)=>`<button type="button" class="${on?'on ':''}${cls||''}" onclick="${click}"><i>${ic}</i>${n}${ex||''}</button>`;
  return b(tab==='meus',"irTab('meus')",'🏟️','Meus')+b(pon,pm==='BR'?"irTab('brasil')":`filtroExt='${pm}';irTab('fora')`,BAND[pm],PAISN[pm])
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=242,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=243,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function lzWorker(h){return new Promise((ok,ruim)=>{try{const sc=[...document.scripts].map(x=>x.textContent).find(t=>t.indexOf('var LZString')>=0);if(!sc||typeof Worker==='undefined')return ruim();
@@ -4594,13 +4595,16 @@ async function migGrava(p){for(const [k,v] of Object.entries(p.ls||{}))try{local
 function migVelho(){if(!ehVelho())return;let feito=null;try{feito=localStorage.getItem('donoSAF_migrado')}catch(e){}
  const temAqui=!!(lsGet(SAVE)||lsGet(SAVE_IDB)||slotsLista().length);
  if(feito||!temAqui){location.replace(SITE_NOVO+location.search+location.hash);return}
- const bar=document.createElement('div');bar.id='migBar';bar.innerHTML=`<div style="position:fixed;inset:0;z-index:99999;background:rgba(4,7,12,.92);display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:380px;text-align:center"><h2 style="margin:0 0 8px">🏠 O Dono da SAF mudou de endereço!</h2><p>Agora o jogo fica em <b>donodasaf.com</b>. Toque no botão pra abrir o endereço novo e <b>levar seu jogo salvo</b> junto.</p><button type="button" class="btn" id="migBtn" style="width:100%">➡️ Levar meu jogo pro donodasaf.com</button><p class="sm mut" id="migMsg" style="margin:10px 0 0">Seus jogos salvos vão junto, inclusive os de "Jogos salvos".</p></div></div>`;document.body.appendChild(bar);
+ const bar=document.createElement('div');bar.id='migBar';bar.innerHTML=`<div style="position:fixed;inset:0;z-index:99999;background:rgba(4,7,12,.92);display:flex;align-items:center;justify-content:center;padding:20px"><div class="card" style="max-width:380px;text-align:center"><h2 style="margin:0 0 8px">🏠 O Dono da SAF mudou de endereço!</h2><p>Agora o jogo fica em <b>donodasaf.com</b>. Toque no botão pra abrir o endereço novo e <b>levar seu jogo salvo</b> junto.</p><button type="button" class="btn" id="migBtn" style="width:100%">➡️ Levar meu jogo pro donodasaf.com</button><p class="sm mut" id="migMsg" style="margin:10px 0 0">Seus jogos salvos vão junto, inclusive os de "Jogos salvos".</p><p class="sm" style="margin:12px 0 0">Não funcionou? <a href="#" onclick="migCodigo();return false"><b>Levar pelo código do jogo</b></a></p></div></div>`;document.body.appendChild(bar);
  document.getElementById('migBtn').onclick=async()=>{const msg=document.getElementById('migMsg');msg.textContent='Abrindo o endereço novo…';const pac=await migPacote();const w=window.open(SITE_NOVO+'/?importar=1','_blank');
   if(!w){msg.textContent='O navegador bloqueou a janela nova. Toque de novo ou libere pop-ups.';return}
   const fim=e=>{if(e.origin!==SITE_NOVO)return;const d=e.data||{};
    if(d.migPronto)w.postMessage({migDados:pac},e.origin);
    if(d.migOk){removeEventListener('message',fim);try{localStorage.setItem('donoSAF_migrado',String(Date.now()))}catch(e){}msg.innerHTML='✅ Jogo transferido! Pode continuar jogando no <b>donodasaf.com</b>.';setTimeout(()=>location.replace(SITE_NOVO),1500)}};
   addEventListener('message',fim)}}
+/* plano B (ex.: atalho na tela inicial, onde a janela nova abre sem ligação com esta): gera o código do jogo pra importar no endereço novo */
+function migCodigo(){const b=document.getElementById('migBar');if(b)b.style.display='none';try{exportarSave()}catch(e){}setTimeout(()=>{try{const sh=document.getElementById('sheet');if(sh)sh.insertAdjacentHTML('afterbegin','<div class="alerta" style="margin-bottom:10px"><b>Como levar pro endereço novo:</b> escolha abaixo, copie o código que aparecer, abra <b>donodasaf.com</b>, vá em <b>Jogos salvos → 📥 Importar</b> e cole.</div>')}catch(e){}},300);
+ const t=setInterval(()=>{const m=document.getElementById('modal');if(!m||!m.classList.contains('on')){clearInterval(t);if(b)b.style.display=''}},600)}
 /* endereço novo: recebe o jogo de quem veio do endereço velho */
 function migNovo(){if(!ehNovo()||!/importar=1/.test(location.search)||!window.opener)return;
  const ok=e=>{try{return SITE_VELHO.test(new URL(e.origin).hostname)||!!window._migTeste}catch(x){return false}};
@@ -4611,6 +4615,161 @@ function migNovo(){if(!ehNovo()||!/importar=1/.test(location.search)||!window.op
   try{history.replaceState(null,'',location.pathname)}catch(x){}location.reload()});
  try{window.opener.postMessage({migPronto:1},'*')}catch(e){}}
 setTimeout(()=>{try{migVelho()}catch(e){console.error(e)}try{migNovo()}catch(e){console.error(e)}},300);
+
+/* ===================== AMISTOSO ONLINE AO VIVO =====================
+   Dois donos, cada um com o clube principal da carreira. Quem cria a sala roda o motor (simJogo + mesa) e manda
+   os lances pro outro pela sala na Cloudflare (online.donodasaf.com). Nada aqui mexe na carreira. */
+const ONL_URL=()=>window._onlURL||'https://online.donodasaf.com';
+const ONL={};
+function onlTime(){const c=clubePrincipal();if(!c)return null;elenco(c);const F=formDe(c),t=titulares(c,F),vag=t.vag||[...t.set];
+ const pl=p=>({id:String(p.id),nome:p.nome,pos:p.pos,pos2:p.pos2||null,fn:fnDe(p),fn2:fns(p).slice(1),fn2pos:p.fn2pos||null,fnOk:1,over:p.over,conf:p.conf||0,num:numDe(c,p)||null});
+ const on=vag.slice(0,11).map(p=>p?String(p.id):null),top=c.elenco.slice().sort((a,b)=>b.over-a.over).slice(0,40);vag.slice(0,11).forEach(p=>{if(p&&!top.includes(p))top.push(p)});const el=top.map(pl);if(on.some(x=>!x)||on.length<11)return null;
+ return {nome:c.nome,grupo:String(s.nome||'').slice(0,30),f:Math.round(c.f||60),est:estiloDe(c),form:F,cores:CORES[c.nome]||corNome(c.nome),el,on,v:+(window.VERSAO||0)||0}}
+/* clube "de mentira" pro motor: não está em s.clubes, então nada vai pra carreira */
+function onlClube(T,k,nome){return{id:'ONL'+k,nome,f:T.f,cota:51,estilo:T.est,formDono:T.form,elenco:T.el.map(p=>Object.assign({},p)),mor:0,tec:null,onl:1}}
+function onlFecha(){const o=ONL;try{o.mesa&&o.mesa.para()}catch(e){}clearInterval(o.sync);clearInterval(o.ping);clearInterval(o.relog);clearTimeout(o.pausaT);o.fim=1;try{o.ws&&o.ws.close()}catch(e){}window._mesaVel=null;window._vivoOn=0;Object.keys(o).forEach(k=>delete o[k])}
+function abrirAmistoso(){onlFecha();const c=s&&clubePrincipal();if(typeof stInc==='function')stInc('tl','Amistoso online');
+ const hist=(s&&s.amis||[]).slice(-6).reverse();
+ openModal(`<h2>⚔️ Amistoso online</h2><p class="sm mut" style="margin:0 0 8px">Jogue ao vivo contra o time de um amigo. Cada um mexe no próprio time durante o jogo. Não vale nada na carreira.</p>
+ ${c?`<div class="card" style="margin:10px 0"><div class="row" style="align-items:center;gap:10px">${escudo(c,40)}<div><b>${esc(c.nome)}</b><div class="sm mut">${esc(s.nome||'')} · força ${Math.round(c.f||0)}</div></div></div>
+  <button type="button" class="btn" style="width:100%;margin-top:10px" onclick="onlCriar()">⚔️ Criar partida</button><p class="sm mut" style="margin:6px 0 0">Gera um código que vale por 10 minutos pra mandar pro seu amigo.</p></div>
+ <div class="card" style="margin:10px 0"><b>🎮 Entrar numa partida</b><p class="sm mut" style="margin:4px 0 8px">Digite o código que seu amigo mandou</p>
+  <div style="display:flex;gap:8px"><input id="onlCod" maxlength="6" autocomplete="off" placeholder="EX: K7Q2XB" style="flex:1;min-width:0;padding:10px;border-radius:8px;border:1px solid #334;background:#0b1220;color:#fff;font-size:16px;letter-spacing:3px;text-transform:uppercase" onkeydown="if(event.key==='Enter')onlEntrar()"><button type="button" class="btn" onclick="onlEntrar()">Entrar</button></div></div>`
+ :`<div class="alerta">Você precisa comandar um clube (51% das cotas) pra jogar amistosos online.</div>`}
+ ${hist.length?`<div class="card" style="margin:10px 0"><b>📋 Seus últimos amistosos</b><div class="sm" style="margin-top:8px;display:grid;gap:6px">${hist.map(h=>`<div>${h.gp>h.gc?'✅':h.gp<h.gc?'❌':'➖'} <b>${esc(h.eu)} ${h.gp} x ${h.gc} ${esc(h.ele)}</b> <span class="mut">· ${esc(h.grupo||'')}${h.wo?' · W.O.':''}</span></div>`).join('')}</div></div>`:''}`);
+ try{const q=new URLSearchParams(location.search).get('amistoso');if(q){const i=document.getElementById('onlCod');if(i)i.value=q}}catch(e){}}
+async function onlPost(rota,b){const r=await fetch(ONL_URL()+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.erro||'Sem conexão');return d}
+async function onlCriar(){const T=onlTime();if(!T)return toast('Não deu pra montar seu time. Confira a escalação.');
+ openModal('<h2>⚔️ Criando partida…</h2><p class="sm mut">Conectando…</p>');
+ try{const d=await onlPost('/criar',{t:T});Object.assign(ONL,{papel:'h',cod:d.cod,tok:d.tok,exp:d.exp,meu:T,lado:0});onlSalaTela();onlConecta()}
+ catch(e){openModal(`<h2>⚔️ Amistoso online</h2><p class="sm">Não deu pra criar a partida: ${esc(e.message)}. O amistoso precisa de internet.</p><div class="btns"><button type="button" class="btn" onclick="abrirAmistoso()">Voltar</button></div>`)}}
+async function onlEntrar(cod){cod=String(cod||(document.getElementById('onlCod')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(cod.length!==6)return toast('O código tem 6 letras.');
+ const T=onlTime();if(!T)return toast('Não deu pra montar seu time. Confira a escalação.');
+ openModal('<h2>⚔️ Entrando…</h2><p class="sm mut">Procurando a partida…</p>');
+ try{const d=await onlPost('/entrar?c='+cod,{t:T});Object.assign(ONL,{papel:'g',cod,tok:d.tok,meu:T,ele:d.th,lado:1});onlSalaTela();onlConecta()}
+ catch(e){openModal(`<h2>⚔️ Amistoso online</h2><p class="sm">${esc(e.message)}</p><div class="btns"><button type="button" class="btn" onclick="abrirAmistoso()">Voltar</button></div>`)}}
+function onlTimeCard(T,txt){if(!T)return `<div class="card" style="margin:8px 0;text-align:center"><p class="sm mut" style="margin:6px 0">⏳ ${txt||'Esperando o adversário…'}</p></div>`;onlCores(T,T.nome);
+ return `<div class="card" style="margin:8px 0"><div class="row" style="align-items:center;gap:10px">${escudo({nome:T.nome},36)}<div><b>${esc(T.nome)}</b><div class="sm mut">${esc(T.grupo||'')} · força ${T.f} · ${esc(T.form)}</div></div></div></div>`}
+function onlCores(T,nome){if(T&&T.cores&&!CORES[nome])CORES[nome]=T.cores}
+function onlSalaTela(){const o=ONL;if(o.jogo)return;const h=o.papel==='h',eu=o.meu,ele=o.ele,link=`https://donodasaf.com/?amistoso=${o.cod}`;
+ const zap=`https://wa.me/?text=${encodeURIComponent(`⚔️ Bora um amistoso no Dono da SAF? Meu ${eu.nome} te espera! Código: ${o.cod}\n${link}`)}`;
+ openModal(`<h2>⚔️ Amistoso online</h2>
+ ${h?`<div class="card" style="margin:8px 0"><p class="sm" style="margin:0 0 6px">Mande o código pro seu amigo:</p><div style="text-align:center;font-size:28px;font-weight:900;letter-spacing:6px;background:#0b1220;border:1px dashed var(--ac);border-radius:10px;padding:10px">${o.cod}</div>
+  <div class="row" style="gap:8px;margin-top:8px"><a class="btn" style="flex:1;text-align:center" href="${zap}" target="_blank" rel="noopener">📲 WhatsApp</a><button type="button" class="btn sec" style="flex:1" onclick="try{navigator.clipboard.writeText('${o.cod}');toast('Código copiado!')}catch(e){}">📋 Copiar</button></div>
+  <p class="sm mut" style="margin:6px 0 0" id="onlRel">Vale por 10 minutos</p></div>`:''}
+ <p class="sm mut" style="margin:10px 0 2px">Você</p>${onlTimeCard(eu)}<p style="text-align:center;font-weight:900;margin:2px 0">VS</p>${onlTimeCard(ele,h?'Esperando o adversário entrar…':'')}
+ <p class="sm" id="onlSt" style="text-align:center;margin:8px 0">${o.on?'🟢 Adversário conectado':''}</p>
+ ${h&&ele?`<button type="button" class="btn gold" style="width:100%;padding:14px;font-size:17px" onclick="onlComecar()" ${o.on?'':'disabled'}>▶️ Começar partida</button>`:!h&&ele?'<p class="sm mut" style="text-align:center">Quem criou a partida dá o pontapé inicial.</p>':''}
+ <div class="btns"><button type="button" class="btn sec" onclick="onlFecha();abrirAmistoso()">Sair</button></div>`);
+ if(h){clearInterval(o.relog);o.relog=setInterval(()=>{const e=document.getElementById('onlRel');if(!e||!ONL.exp)return;const r=Math.max(0,ONL.exp-Date.now());e.textContent=r?`Vale por mais ${Math.floor(r/60000)}:${String(Math.floor(r/1000)%60).padStart(2,'0')}`:'Código expirado. Crie outra partida.'},1000)}}
+function onlManda(x){try{if(ONL.ws&&ONL.ws.readyState===1){ONL.ws.send(JSON.stringify(x));return true}}catch(e){}return false}
+function onlConecta(){const o=ONL;if(o.fim)return;const u=ONL_URL().replace(/^http/,'ws')+'/ws?c='+o.cod+'&k='+o.tok;let ws;try{ws=new WebSocket(u)}catch(e){return onlReconecta()}o.ws=ws;
+ ws.onopen=()=>{o.tent=0;clearInterval(o.ping);o.ping=setInterval(()=>onlManda({t:'ping'}),20000)};
+ ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}onlMsg(m)};
+ ws.onclose=()=>{if(ONL===o&&!o.fim&&o.ws===ws){onlAviso('⚠️ Conexão caiu. Reconectando…');onlReconecta()}}}
+function onlReconecta(){const o=ONL;if(o.fim)return;o.tent=(o.tent||0)+1;setTimeout(()=>{if(!o.fim&&ONL===o)onlConecta()},Math.min(8000,700*o.tent))}
+function onlAviso(t,dur){const e=document.getElementById('onlAv')||document.getElementById('onlSt');if(e){e.textContent=t;e.style.display=t?'':'none'}if(dur)setTimeout(()=>{const x=document.getElementById('onlAv');if(x&&x.textContent===t){x.textContent='';x.style.display='none'}},dur)}
+function onlMsg(m){const o=ONL,h=o.papel==='h';
+ if(m.t==='ola'){if(!h&&m.th)o.ele=m.th;if(h&&m.tg)o.ele=m.tg;o.on=!!m.outroOn;if(o.jogo){onlAviso('',1);if(!h&&m.fase==='jogo'&&!o.mesa)onlManda({t:'estado?'})}else onlSalaTela();return}
+ if(m.t==='chegou'){o.ele=m.tg;o.on=true;onlSalaTela();try{tocar('ok')}catch(e){}return}
+ if(m.t==='on'||m.t==='voltou'){o.on=true;if(o.jogo)onlAviso('🟢 Adversário de volta!',2500);else onlSalaTela();return}
+ if(m.t==='caiu'){o.on=false;if(o.jogo)onlAviso('📵 O adversário caiu. Esperando ele voltar (até 1 minuto)…');else onlSalaTela();return}
+ if(m.t==='wo'){onlFim(true,m.perdeu);return}
+ if(m.t==='pong')return;
+ if(m.t==='min'){o.minEle=m.m;return}
+ if(!h){if(m.t==='jogo')return onlJogo(m);if(m.t==='prog')return onlProg(m);if(m.t==='pausa')return onlPausa(m);if(m.t==='vel'){o.base=m.base;onlBotoes();return}if(m.t==='fim'){o.final=m;return}if(m.t==='recusa'){toast(m.txt);return}if(m.t==='acelPede'){o.acelEle=m.v;onlBotoes();return}}
+ else{if(m.t==='mud')return onlMudanca(1,m);if(m.t==='tempo')return onlTempo(1);if(m.t==='acel'){o.acel[1]=!!m.v;onlAcelChk();return}if(m.t==='estado?')return onlManda(onlEstado())}}
+/* ---------- anfitrião: monta o jogo e simula ---------- */
+function onlNomes(){const o=ONL,H=o.papel==='h'?o.meu:o.ele,G=o.papel==='h'?o.ele:o.meu;let nh=H.nome,ng=G.nome;if(nh===ng)ng=ng+' B';onlCores(H,nh);onlCores(G,ng);if(!CORES[ng]&&CORES[G.nome])CORES[ng]=CORES[G.nome];return[nh,ng]}
+function onlNarra(H,A,sg,de,tits,g0){const ev=[];
+ [0,1].forEach(k=>{const c=k?A:H,l=tits[k];(sg.mm[k]||[]).forEach(m=>{const sc=sorteia(l,p=>(PESO_G[p.pos]||0)*Math.exp((p.over-70)/20))||l[0];ev.push({m,g:k,t:`⚽ GOL do ${c.nome}! ${sc?sc.nome:'o camisa 9'}${R()<.07?' (pênalti)':''}`})})});
+ (sg.ver||[]).forEach(v=>{const c=v.l?A:H;ev.push({m:v.m,t:`🟥 Cartão vermelho pro ${c.nome}${v.nome?` (${v.nome})`:''}`})});
+ for(let n=Math.round((90-de)/90*ri(2,5));n>0;n--){const k=R()<.5?0:1,c=k?A:H,q=pick(tits[k].filter(p=>p.pos!=='GOL'))||tits[k][0];if(de>=88)break;ev.push({m:ri(de+1,89),t:pick([`🟨 Cartão amarelo pro ${c.nome} (${q.nome})`,`🧤 Defesaça do goleiro do ${c.nome}!`,`😱 Bola na trave do ${c.nome}!`,`🚩 Gol anulado do ${c.nome}, impedimento`])})}
+ ev.sort((x,y)=>x.m-y.m);let a=g0[0],b=g0[1];return ev.map(e=>{if(e.g!=null){if(e.g)b++;else a++;return `${e.m}' ${e.t} (${a}x${b})`}return `${e.m}' ${e.t}`})}
+function onlEfe(l,F){const v=VAGAS(F),pa=PAPEIS(F);return l.reduce((x,p,k)=>x+p.over-(!v[k]?0:!posOk(p,v[k],pa[k])?5:v[k]!=='GOL'&&ladoErr(p,pa[k])?2:0),0)/Math.max(1,l.length)}
+function onlSim(de,g0){const o=ONL,J=o.J,C=[0,1].map(k=>{const T=J.T[k],st=J.st[k];return Object.assign(onlClube(T,k,J.nomes[k]),{f:clamp(T.f+onlEfe(st.on,st.form)-onlEfe(st.ini,T.form),35,99),estilo:st.est,formDono:st.form})});
+ const red0=[0,1].map(k=>J.st[k].verm.size>0),tits=[0,1].map(k=>J.st[k].on.slice());
+ const sg=simJogo(C[0],C[1],1.15,1.15,{de,rod:null,g0:g0.slice(),red0,tit:tits,fresco:[J.st[0].trocas,J.st[1].trocas]});
+ return onlNarra(C[0],C[1],sg,de,tits,g0)}
+function onlComecar(){const o=ONL;if(o.papel!=='h'||!o.ele||o.jogo)return;if(!o.on)return toast('Espere o adversário conectar.');
+ const T=[o.meu,o.ele],nomes=onlNomes(),st=T.map(t=>{const by=id=>t.el.find(p=>p.id===id),on=t.on.map(by).filter(Boolean);return{on,ini:on.slice(),form:t.form,est:t.est,trocas:0,paradas:0,saiu:new Set(),verm:new Set(),tempos:2}});
+ if(st.some(x=>x.on.length<11))return toast('Escalação incompleta.');
+ o.J={T,nomes,st};o.acel=[false,false];o.base=1;
+ const ev=onlSim(0,[0,0]),onze=k=>{const v=VAGAS(st[k].form);return st[k].on.map((p,i)=>[p.nome,v[i]||p.pos])};
+ o.J.ev=ev;o.J.th=onze(0);o.J.ta=onze(1);onlManda({t:'comeca'});const pac={t:'jogo',nomes,ev,th:o.J.th,ta:o.J.ta,base:1};onlManda(pac);onlJogo(pac)}
+function onlEstado(){const J=ONL.J;return{t:'jogo',nomes:J.nomes,ev:J.ev,th:J.th,ta:J.ta,base:ONL.base,mAgora:ONL.mesa?ONL.mesa.minuto():0,retoma:1}}
+/* mudança de time (de qualquer um dos dois), aplicada pelo anfitrião */
+function onlMudanca(k,m){const o=ONL,J=o.J;if(!J||o.acabou)return;const st=J.st[k],T=J.T[k],nome=J.nomes[k],agora=Math.max(o.mesa?o.mesa.minuto():0,o.minEle||0)+1;if(agora>=89)return k?onlManda({t:'recusa',txt:'O jogo já está acabando.'}):toast('O jogo já está acabando.');
+ const trs=(m.trs||[]).slice(0,5),feitas=[];let erro='';
+ if(trs.length&&st.paradas>=3)erro='Você já usou as 3 paradas pra substituir.';
+ trs.forEach(([sai,entra])=>{if(erro)return;if(st.trocas>=5){erro='Você já fez as 5 trocas.';return}const i=st.on.findIndex(p=>p.nome===sai),q=T.el.find(p=>p.nome===entra);
+  if(i<0||!q||st.on.includes(q)||st.saiu.has(q.nome)||st.verm.has(sai))return;st.on[i]=q;st.saiu.add(sai);st.trocas++;feitas.push([k,sai,entra])});
+ if(erro&&!feitas.length){return k?onlManda({t:'recusa',txt:erro}):toast(erro)}
+ if(feitas.length)st.paradas++;if(m.form&&FORM[m.form])st.form=m.form;if(m.est&&ESTILOS[m.est])st.est=m.est;
+ /* resimula daqui pra frente com o placar de agora */
+ const pass=J.ev.filter(e=>lerLance(e).m<agora),g0=[0,0];pass.forEach(e=>{const l=lerLance(e);if(l.t.startsWith('⚽')){const x=(l.t.match(/\((\d+)x(\d+)\)$/)||[]);if(x[1]!=null){g0[0]=+x[1];g0[1]=+x[2]}}});
+ pass.forEach(e=>{const l=lerLance(e);if(l.t.startsWith('🟥 Cartão vermelho pro '+nome+' (')){const n=(l.t.match(/\(([^)]+)\)$/)||[])[1];if(n)st.verm.add(n)}});
+ const subs=feitas.map(([kk,a,b])=>`${agora}' 🔄 ${J.nomes[kk]}: sai ${a}, entra ${b}`),fut=onlSim(agora,g0);J.ev=pass.concat(subs,fut);
+ const pac={t:'prog',ev:J.ev,subs:feitas,est:m.est?[k,st.est]:null,de:agora,trocas:[J.st[0].trocas,J.st[1].trocas],paradas:[J.st[0].paradas,J.st[1].paradas]};onlManda(pac);onlProg(pac)}
+function onlTempo(k){const o=ONL,J=o.J;if(!J||o.acabou||o.pausado)return;const st=J.st[k];if(st.tempos<=0)return k?onlManda({t:'recusa',txt:'Você já usou os 2 pedidos de tempo.'}):toast('Você já usou os 2 pedidos de tempo.');
+ st.tempos--;const pac={t:'pausa',k,dur:20000,resta:[J.st[0].tempos,J.st[1].tempos]};onlManda(pac);onlPausa(pac)}
+function onlAcelChk(){const o=ONL,b=o.acel[0]&&o.acel[1]?2:1;if(o.papel==='h')onlManda({t:'acelPede',v:o.acel[0]});if(b!==o.base){o.base=b;onlManda({t:'vel',base:b});onlBotoes();if(b===2)onlAviso('⏩ Os dois toparam: jogo acelerado!',2500)}else onlBotoes()}
+/* ---------- os dois: tela da partida ---------- */
+function onlJogo(m){const o=ONL;if(o.mesa&&!m.retoma)return;o.jogo=1;o.base=m.base||1;o.nomesJ=m.nomes;o.j={h:m.nomes[0],a:m.nomes[1],ev:m.ev.slice(),th:m.th,ta:m.ta,gh:0,gx:0};o.gols=[0,0];o.resta=o.resta||[2,2];o.tr=o.tr||[0,0];o.pa=o.pa||[0,0];
+ const T=[o.papel==='h'?o.meu:o.ele,o.papel==='h'?o.ele:o.meu];onlCores(T[0],m.nomes[0]);onlCores(T[1],m.nomes[1]);o.T=T;
+ if(!o.campo){o.campo=T.map(t=>t.on.map(id=>t.el.find(p=>p.id===id)).filter(Boolean));o.saiu=[new Set(),new Set()]}
+ try{o.mesa&&o.mesa.para()}catch(e){}o.mesa=null;window._vivoOn=1;
+ openModal(`<div class="vivo" id="onlV"><div class="placar"><div class="tm">${escudo({nome:T[0].nome},38)}<span>${esc(T[0].nome)}</span><small class="vest">${esc(T[0].grupo||'')}</small></div><div class="sc"><b class="g1">0</b><i>–</i><b class="g2">0</b><small class="min">0'</small></div><div class="tm">${escudo({nome:T[1].nome},38)}<span>${esc(T[1].nome)}</span><small class="vest">${esc(T[1].grupo||'')}</small></div></div>
+  <p class="sm" id="onlAv" style="text-align:center;margin:6px 0;display:none"></p><div class="mesa"><canvas></canvas></div>
+  <div class="mctl" id="onlCtl" style="flex-wrap:wrap"></div><div class="evs"></div></div>`);
+ const q=c=>document.querySelector('#onlV '+c),meu=[o.lado===0,o.lado===1],pl=q('.placar');
+ o.mesa=criarMesa(q('canvas'),o.j,meu,{minuto:mm=>{q('.min').textContent=mm+"'";onlManda({t:'min',m:mm});o.minMeu=mm},
+  gol:l=>{o.gols[l]++;q(l?'.g2':'.g1').textContent=o.gols[l];pl.classList.remove('flash');void pl.offsetWidth;pl.classList.add('flash');if(meu[l]){tocar('ok');try{navigator.vibrate&&navigator.vibrate(60)}catch(_){}}},
+  lance:(e,l)=>{const p=document.createElement('p');p.className='sm ev '+(e.t.startsWith('⚽')?(meu[l]?'golmeu':'golrival'):'');p.textContent=`${e.m}' ${e.t.replace(/ \(\d+x\d+\)$/,'')}`;q('.evs').prepend(p);
+   if(e.t.startsWith('🟥 Cartão vermelho pro ')){const n=(e.t.match(/\(([^)]+)\)$/)||[])[1],k=e.t.includes('pro '+o.j.a)&&o.j.a!==o.j.h?1:0;if(n)o.campo[k]=o.campo[k].filter(p=>p.nome!==n)}},
+  posse:()=>{},intervalo:d=>d(),fim:()=>onlFim(false)});
+ if(m.mAgora>3)onlAviso('🔁 Reconectado! Alcançando o jogo…',3000);
+ clearInterval(o.sync);o.sync=setInterval(onlRitmo,250);onlBotoes()}
+function onlRitmo(){const o=ONL;if(!o.mesa)return;const me=o.mesa.minuto(),ele=o.minEle;let v=o.base||1;
+ if(o.pausado||(!o.on&&o.jogo&&!o.acabou))v=0;else if(ele!=null&&!o.eleFim){if(me>ele+1)v=0;else if(me<ele-4)v=12;else if(me<ele)v=v+1}
+ window._mesaVel=v}
+function onlBotoes(){const o=ONL,e=document.getElementById('onlCtl');if(!e)return;const k=o.lado,ac=o.acelMeu;
+ e.innerHTML=`<button type="button" class="btn mini" onclick="onlPainel()">🔄 Trocas e tática · ${o.tr[k]||0}/5</button><button type="button" class="btn sec mini" onclick="onlPedeTempo()" ${(o.resta[k]||0)<=0?'disabled':''}>⏸️ Pedir tempo (${o.resta[k]||0})</button><button type="button" class="btn sec mini" onclick="onlAcelerar()">${o.base===2?'⏩ Acelerado 2x':ac?'⏩ Esperando o outro…':'⏩ Acelerar'}${!ac&&o.acelEle&&o.base!==2?' · ele quer!':''}</button>`}
+function onlPedeTempo(){const o=ONL;if((o.resta[o.lado]||0)<=0)return;onlAviso('⏸️ Tempo pedido…',2000);if(o.papel==='h')onlTempo(0);else onlManda({t:'tempo'})}
+function onlAcelerar(){const o=ONL;o.acelMeu=!o.acelMeu;if(o.papel==='h'){o.acel[0]=o.acelMeu;onlAcelChk()}else{onlManda({t:'acel',v:o.acelMeu});onlBotoes()}}
+function onlPausa(m){const o=ONL;o.resta=m.resta||o.resta;o.pausado=1;clearTimeout(o.pausaT);const quem=m.k===o.lado?'Você pediu':`${esc(o.T[m.k].grupo||o.T[m.k].nome)} pediu`;let r=Math.round(m.dur/1000);
+ const tic=()=>{if(!o.pausado)return;onlAviso(`⏸️ ${quem} tempo · volta em ${r}s`);if(r--<=0){o.pausado=0;onlAviso('▶️ Bola rolando!',1500);return}o.pausaT=setTimeout(tic,1000)};tic();onlBotoes()}
+function onlProg(m){const o=ONL;if(!o.mesa)return;o.tr=m.trocas||o.tr;o.pa=m.paradas||o.pa;const me=o.mesa.minuto();
+ (m.subs||[]).forEach(([k,a,b])=>{try{o.mesa.troca(k,a,b)}catch(e){}const T=o.T[k],q=T.el.find(p=>p.nome===b);o.campo[k]=o.campo[k].map(p=>p.nome===a?q:p);o.saiu[k].add(a);
+  const p=document.createElement('p');p.className='sm ev';p.textContent=`${m.de}' 🔄 ${o.T[k].nome}: sai ${a}, entra ${b}`;const ev=document.querySelector('#onlV .evs');ev&&ev.prepend(p)});
+ if(m.est)try{o.mesa.estilo(m.est[0],m.est[1])}catch(e){}
+ o.j.ev=m.ev;try{o.mesa.reprograma(m.ev.filter(e=>lerLance(e).m>me&&!/🔄/.test(e)))}catch(e){console.error(e)}onlBotoes()}
+function onlPainel(){const o=ONL;if(!o.mesa||o.acabou)return;const k=o.lado,T=o.T[k],on=o.campo[k],resta=5-(o.tr[k]||0),podeSub=resta>0&&(o.pa[k]||0)<3;
+ const banco=T.el.filter(p=>!on.includes(p)&&!o.saiu[k].has(p.nome)).sort((a,b)=>b.over-a.over);
+ const box=document.createElement('div');box.className='card vpainel';box.id='onlPn';box.style.cssText='margin:8px 0;border-color:var(--ac)';
+ box.innerHTML=`<h3 style="margin:0 0 4px">🔄 Trocas e tática</h3><p class="sm mut" style="margin:0 0 8px">O jogo continua rolando. Trocas ${o.tr[k]||0}/5 · paradas ${o.pa[k]||0}/3${podeSub?'':' · sem trocas disponíveis'}</p>
+  <div class="vpLbl">📋 Esquema</div><select id="onlF" style="width:100%;margin:4px 0 8px">${Object.keys(FORM).map(x=>`<option ${x===(o.formMeu||T.form)?'selected':''}>${x}</option>`).join('')}</select>
+  <div class="vpLbl">🎯 Estilo</div><select id="onlE" style="width:100%;margin:4px 0 8px">${Object.entries(ESTILOS).map(([kk,e])=>`<option value="${kk}" ${kk===(o.estMeu||T.est)?'selected':''}>${e.ic} ${e.nome}</option>`).join('')}</select>
+  ${podeSub?`<div class="vpLbl">🪑 Substituições</div><div style="display:grid;gap:6px;margin:4px 0 8px">${on.map(p=>`<div class="row" style="gap:6px;align-items:center"><span class="sm" style="flex:1;min-width:0">${esc(p.nome)} <span class="mut">${posTxt(p)} · ${p.over}</span></span><select data-sai="${esc(p.nome)}" style="max-width:52%"><option value="">— fica —</option>${banco.map(b=>`<option value="${esc(b.nome)}">${esc(b.nome)} · ${posTxt(b)} · ${b.over}</option>`).join('')}</select></div>`).join('')}</div>`:''}
+  <div class="btns"><button type="button" class="btn" id="onlOk" style="flex:1">✅ Confirmar</button><button type="button" class="btn sec" onclick="document.getElementById('onlPn').remove()">Fechar</button></div>`;
+ const old=document.getElementById('onlPn');if(old)old.remove();const ctl=document.getElementById('onlCtl');ctl.parentNode.insertBefore(box,ctl.nextSibling);box.scrollIntoView({behavior:'smooth',block:'nearest'});
+ box.querySelector('#onlOk').onclick=()=>{const trs=[],us=new Set();box.querySelectorAll('select[data-sai]').forEach(sl=>{if(sl.value&&!us.has(sl.value)){us.add(sl.value);trs.push([sl.dataset.sai,sl.value])}});
+  if(trs.length>resta)return toast(`Só dá pra fazer mais ${resta} troca${resta>1?'s':''}.`);const form=box.querySelector('#onlF').value,est=box.querySelector('#onlE').value;
+  if(!trs.length&&form===(o.formMeu||T.form)&&est===(o.estMeu||T.est)){box.remove();return}o.formMeu=form;o.estMeu=est;
+  const m={t:'mud',trs,form,est};if(o.papel==='h')onlMudanca(0,m);else onlManda(m);box.remove();onlAviso('✅ Mudança enviada',1500)}}
+function onlFim(wo,perdeu){const o=ONL;if(o.acabou)return;o.acabou=1;clearInterval(o.sync);window._mesaVel=null;window._vivoOn=0;
+ let gh=o.gols?o.gols[0]:0,gx=o.gols?o.gols[1]:0;const k=o.lado,T=o.T||[o.papel==='h'?o.meu:o.ele,o.papel==='h'?o.ele:o.meu];
+ if(wo){const ganhei=perdeu!==o.papel;gh=ganhei===(k===0)?3:0;gx=3-gh;try{o.mesa&&o.mesa.para()}catch(e){}}
+ else if(o.papel==='h'){onlManda({t:'fim',gh,gx})}else if(o.final){gh=o.final.gh;gx=o.final.gx}
+ const gp=k?gx:gh,gc=k?gh:gx,eu=T[k],ele=T[1-k];
+ if(s&&eu&&ele){s.amis=(s.amis||[]).concat([{em:Date.now(),eu:eu.nome,ele:ele.nome,grupo:ele.grupo,gp,gc,wo:wo?1:0}]).slice(-30);save()}
+ const v=document.getElementById('onlV');const html=`<div class="card" style="margin:10px 0;text-align:center"><h2 style="margin:0">${gp>gc?'🏆 VITÓRIA!':gp<gc?'😓 Derrota':'🤝 Empate'}</h2><p style="font-size:20px;font-weight:900;margin:6px 0">${esc(T[0].nome)} ${gh} x ${gx} ${esc(T[1].nome)}</p>${wo?`<p class="sm mut">${perdeu===o.papel?'Você ficou fora mais de 1 minuto: W.O.':'O adversário não voltou: vitória por W.O.'}</p>`:''}
+  <div class="btns"><button type="button" class="btn" onclick="onlFecha();abrirAmistoso()">⚔️ Outro amistoso</button><button type="button" class="btn sec" onclick="onlFecha();fecharModal()">Fechar</button></div></div>`;
+ if(v){const c=document.getElementById('onlCtl');if(c)c.remove();const p=document.getElementById('onlPn');if(p)p.remove();v.insertAdjacentHTML('afterbegin',html);v.scrollIntoView({behavior:'smooth'})}else openModal(html);
+ try{if(gp>gc&&v)confete(v)}catch(e){}setTimeout(()=>{try{o.ws&&o.ws.close()}catch(e){}o.fim=1},4000)}
+/* link com ?amistoso=CODIGO abre direto a tela */
+setTimeout(()=>{try{const q=new URLSearchParams(location.search).get('amistoso');if(q&&s&&typeof abrirAmistoso==='function'){abrirAmistoso();const i=document.getElementById('onlCod');if(i)i.value=q.toUpperCase()}}catch(e){}},1800);
+
 /* site: quem deixa a aba aberta também pega a versão nova. Confere a cada 10 min e ao voltar pra aba; recarrega sozinho num momento seguro (sem partida, comemoração ou janela aberta) */
 function siteSeguro(){const md=document.getElementById('modal'),ae=document.activeElement;return !(typeof _vivoOn!=='undefined'&&_vivoOn)&&!(typeof mesaAtual!=='undefined'&&mesaAtual)&&!document.querySelector('.ijogo')&&!(md&&getComputedStyle(md).display!=='none')&&!(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))}
 function checaSite(){if(!/^https?:$/.test(location.protocol)||(/localhost|127\.0\.0\.1|claudeusercontent/.test(location.host)&&!window._siteTeste)||window._siteNova)return;
