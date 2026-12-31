@@ -5,7 +5,7 @@
 var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});
 window.LZ=window.LZString;
 /* app: se já baixou uma versão mais nova do jogo, abre ela na hora (sem esperar nada). Se der erro, volta pra versão do APK */
-(function(){var DSAF_BV=264;if(location.protocol!=='file:'||window.__dsafCache)return;
+(function(){var DSAF_BV=265;if(location.protocol!=='file:'||window.__dsafCache)return;
  var g=function(k){try{return localStorage.getItem(k)}catch(e){return null}},p=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
  p('dsafShell',DSAF_BV);var cv=+g('dsafUp2V')||0,st=g('dsafUp2St')||'';
  if(!(cv>DSAF_BV))return;
@@ -2020,8 +2020,9 @@ function criarMesa(cv,j,meu,cb){
      if(p.run){p.hx=clamp(p.hx+fw*p.run.dx,mx+r,W-mx-r);p.hy=clamp(p.hy+fr*fh*p.run.dy,my+r*2,my+fh-r*2)}})}
    else{const at=pc.filter(x=>x.k!==k&&!x.gk),gy=k?my:my+fh;time.forEach(p=>{if(p.fixo||p===ativo||!(p.pos==='ZAG'||p.pos==='LAT'||p.pos==='VOL'))return;let o=null,dm=fh*.2;at.forEach(a=>{const dd=Math.hypot(a.x-p.hx,a.y-p.hy);if(dd<dm){dm=dd;o=a}});
      if(o){const ty=o.y+Math.sign(gy-o.y)*r*1.6;p.hx+=(o.x-p.hx)*.35;p.hy+=(ty-p.hy)*.35}})}
+   {const lz=time.filter(p=>(p.pos==='ZAG'||p.pos==='LAT')&&!p.fixo&&p!==ativo);if(lz.length>1){const ln=lz.reduce((a,p)=>a+p.hy,0)/lz.length;lz.forEach(p=>p.hy=p.hy*.35+ln*.65)}}
    if(!tem){const n=es==='pressao'?2:1;perto.slice(0,n).forEach((p,i)=>{if(dist(p,b)>fh*.38)return;p.hx=b.x+(i?(p.x<b.x?-1:1)*r*3:0);p.hy=b.y+dy*r*(i?1.6:2.6)})}
-   else perto.slice(0,2).forEach(p=>{p.hx+=(b.x-p.hx)*.28;p.hy+=(b.y-p.hy)*.28})});
+   else{const fr2=frente(k);perto.slice(1,3).forEach((p,i)=>{const ax=b.x+(i?1:-1)*r*6,ay=b.y+fr2*r*(i?4:1.5);p.hx+=(ax-p.hx)*.5;p.hy+=(ay-p.hy)*.5})}});
   /* o alvo de cada um muda aos poucos (sem trancos quando a posse vira) */
   const kk=Math.min(1,dt*2.2);pc.forEach(p=>{if(p._hx==null)return;p.hx=p._hx+(p.hx-p._hx)*kk;p.hy=p._hy+(p.hy-p._hy)*kk})}
  function*passe(){const fd=clamp(2*dom[1-posse]/(dom[0]+dom[1]),.45,1.6),perde=Math.random()<((posse?b.y-my:my+fh-b.y)/fh>.68?.55:.24)*fd,kd=perde?1-posse:posse;let m=null;
@@ -2033,6 +2034,18 @@ function criarMesa(cv,j,meu,cb){
   if(!m){const p=de.sort((x,y)=>dist(x,b)-dist(y,b))[0];m={p,E:dentro({x:rnd2(mx,W-mx),y:cy})}}
   rot=m.p.nome?m.p:null;const rc=m.q&&!m.q.fixo?m.q:null,rx=rc&&rc.x,ry=rc&&rc.y;if(rc)rc.fixo=1;
   yield*peteleco(m.p,m.E,false,rc?t=>{const e=sai(Math.max(0,(t-.25)/.75));rc.x=rx+(m.E.x-rx)*.4*e;rc.y=ry+(m.E.y-ry)*.4*e}:null);if(rc)rc.fixo=0;rot=null;posse=kd;yield*esp(.1)}
+ /* variedade: passe na maioria das vezes, às vezes tabela, drible ou desarme */
+ function*jogada(){const R0=Math.random(),fr=frente(posse),meusB=pc.filter(p=>p.k===posse&&!p.gk),deles=pc.filter(p=>p.k!==posse&&!p.gk),cond=meusB.slice().sort((x,y)=>dist(x,b)-dist(y,b))[0];
+  if(!cond||dist(cond,b)>fh*.3)return yield*passe();const marc=deles.slice().sort((x,y)=>dist(x,b)-dist(y,b))[0];
+  if(R0<.11&&marc&&dist(marc,b)<r*7){/* desarme */const x0=marc.x,y0=marc.y,bx=b.x,by=b.y;ativo=marc;marc.fixo=1;yield*tw(.22,t=>{const e=sai(t);marc.x=x0+(bx-x0)*e*.8;marc.y=y0+(by-y0)*e*.8});clac(1.3);
+   const ang=Math.random()*Math.PI*2,E=dentro({x:bx+Math.cos(ang)*r*3.5,y:by+Math.sin(ang)*r*3.5});yield*tw(.3,t=>{const e=sai(t);b.x=bx+(E.x-bx)*e;b.y=by+(E.y-by)*e});marc.fixo=0;ativo=null;posse=1-posse;return yield*esp(.15)}
+  if(R0<.22&&marc&&dist(marc,cond)<r*9){/* drible: passa a bola pelo lado do marcador e corre atrás dela */const ld=(marc.x<cond.x?1:-1),E=dentro({x:marc.x+ld*r*3.2,y:marc.y+fr*r*3});rot=cond.nome?cond:null;marc.fixo=1;const mx0=marc.x,my0=marc.y;
+   yield*peteleco(cond,E,false,t=>{marc.x=mx0-ld*r*.9*sai(t);marc.y=my0-fr*r*.4*sai(t)});marc.fixo=0;rot=null;cond.hx=E.x;cond.hy=E.y+fr*r;return yield*esp(.1)}
+  const comp=meusB.filter(q=>q!==cond&&dist(q,cond)<fh*.28).sort((x,y)=>dist(x,cond)-dist(y,cond))[0];
+  if(R0<.34&&comp){/* tabela: toca, corre e recebe de volta na frente */const E1=dentro({x:comp.x,y:comp.y-fr*(r+br+3)}),c0x=cond.x,c0y=cond.y,F=dentro({x:c0x+(comp.x-c0x)*.3,y:c0y+fr*fh*.17});
+   yield*peteleco(cond,E1,false,t=>{cond.x=c0x+(F.x-c0x)*sai(t)*.6;cond.y=c0y+(F.y-c0y)*sai(t)*.6});cond.fixo=1;const cx1=cond.x,cy1=cond.y;
+   yield*peteleco(comp,F,false,t=>{cond.x=cx1+(F.x-cx1)*sai(t)*.75;cond.y=cy1+(F.y-cy1)*sai(t)*.75});cond.fixo=0;return yield*esp(.1)}
+  return yield*passe()}
  /* comemoração: o autor corre pra bandeirinha do lado do gol e os companheiros vão atrás; o outro time fica parado, cabisbaixo */
  function comemora(k,nome){din=false;const meus=pc.filter(p=>p.k===k&&!p.gk),au=(nome&&meus.find(x=>x.nome===nome))||meus.filter(x=>x.pos==='ATA'||x.pos==='MEI').sort((a,c)=>dist(a,b)-dist(c,b))[0]||meus[0],gy=k?my+fh:my,dir=frente(k),lx=b.x<cx?mx+r*1.6:W-mx-r*1.6,C={x:lx,y:gy-dir*r*1.8};
   au.hx=C.x;au.hy=C.y;meus.filter(p=>p!==au).sort((a,c)=>dist(a,C)-dist(c,C)).forEach((p,i)=>{const ang=Math.random()*Math.PI/2,rr=r*(2.3+Math.min(i,8)*.6),sx=lx<cx?1:-1;const P2=dentro({x:C.x+sx*Math.cos(ang)*rr,y:C.y-dir*Math.sin(ang)*rr});p.hx=P2.x;p.hy=P2.y});
@@ -2072,20 +2085,20 @@ function criarMesa(cv,j,meu,cb){
  function*partida(){fila=j.ev.map(lerLance).concat([{m:45,int:1},{m:90,fim:1}]).sort(ordF);
   sfx('apito');yield*mostra('BOLA ROLANDO','',[[245,197,66],[20,20,20]],.8);const saiu1=posse;yield*saida(posse);
   while(fi<fila.length){const e=fila[fi++];alvo=e.m;corre=true;pend=true;
-   while(min<alvo){if(pedePausa){pedePausa=false;corre=false;let ok=!cb.pausa;if(cb.pausa)cb.pausa(Math.floor(min),()=>ok=true);while(!ok)yield;corre=true;if(reprog)break}yield*passe()}
+   while(min<alvo){if(pedePausa){pedePausa=false;corre=false;let ok=!cb.pausa;if(cb.pausa)cb.pausa(Math.floor(min),()=>ok=true);while(!ok)yield;corre=true;if(reprog)break}yield*jogada()}
    corre=false;pend=false;if(reprog){reprog=false;continue}
    if(e.int){intFeito=true;sfx('apito2');yield*mostra('INTERVALO','',[[245,197,66],[20,20,20]],.8);if(cb.intervalo){let ok=false;cb.intervalo(()=>ok=true);while(!ok)yield}reprog=false;/* 2º tempo: sai jogando quem não deu a saída no 1º */yield*saida(1-saiu1)}
    else if(e.fim)break;else yield*lance(e)}
   sfx('apito3');yield*mostra('FIM DE JOGO','',[[245,197,66],[20,20,20]],1);cb.fim()}
  const co=partida();co.next();
  function passo(dt){if(corre){min=Math.min(alvo,min+dt*6.5);pt[posse]+=dt*dom[posse]}const m=Math.floor(min);if(m!==ultM){ultM=m;cb.minuto(m);cb.posse&&cb.posse(pt[0]/(pt[0]+pt[1]))}
-  if(din)bloco(dt);const ac=Math.min(1,dt*(arr>2?20:3.2));
+  if(din)bloco(dt);const ac=Math.min(1,dt*(arr>2?20:2.6));
   pc.forEach(p=>{if(p===ativo||p.fixo){p.vx=p.vy=0;return}const g=p.gk?2.2:arr*1.6,vm=arr>2?W*3:fw*(p.gk?.3:.5);let tx=(p.hx-p.x)*g,ty=(p.hy-p.y)*g;const tl=Math.hypot(tx,ty);if(tl>vm){tx*=vm/tl;ty*=vm/tl}
    p.vx=(p.vx||0)+(tx-(p.vx||0))*ac;p.vy=(p.vy||0)+(ty-(p.vy||0))*ac;p.x+=p.vx*dt;p.y+=p.vy*dt});
   {const sf=Math.min(1,dt*3)*.5,R=r*3.2;for(let i=0;i<pc.length;i++)for(let k=i+1;k<pc.length;k++){const p=pc[i],q=pc[k];if(p.k!==q.k||p.gk||q.gk)continue;const d=dist(p,q)||.1;if(d>=R)continue;const s2=(R-d)*sf,ux=(q.x-p.x)/d,uy=(q.y-p.y)/d;
    if(!(p===ativo||p.fixo)){p.x-=ux*s2;p.y-=uy*s2}if(!(q===ativo||q.fixo)){q.x+=ux*s2;q.y+=uy*s2}}}
   for(let i=0;i<pc.length;i++)for(let k=i+1;k<pc.length;k++){const p=pc[i],q=pc[k];if(p.gk||q.gk)continue;const d=dist(p,q)||.1,s2=r*2+1-d;if(s2<=0)continue;const pf=p===ativo||p.fixo,qf=q===ativo||q.fixo,ux=(q.x-p.x)/d||.7,uy=(q.y-p.y)/d;
-   if(!pf){p.x-=ux*s2*(qf?1:.5);p.y-=uy*s2*(qf?1:.5)}if(!qf){q.x+=ux*s2*(pf?1:.5);q.y+=uy*s2*(pf?1:.5)}}
+   if(!pf){p.x-=ux*s2*(qf?.8:.4);p.y-=uy*s2*(qf?.8:.4)}if(!qf){q.x+=ux*s2*(pf?.8:.4);q.y+=uy*s2*(pf?.8:.4)}}
   pc.forEach(p=>{p.x=clamp(p.x,mx+r,W-mx-r);if(!p.gk)p.y=clamp(p.y,my+r,my+fh-r)});
   treme=Math.max(0,treme-dt*2.2);conf=conf.filter(c=>(c.v-=dt)>0);conf.forEach(c=>{c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy*=1-dt;c.g+=dt*6});
   return co.next(dt).done}
@@ -4627,7 +4640,7 @@ function navHTML(){const pm=paisMeu(),pon=pm==='BR'?tab==='brasil':(tab==='fora'
   +b(tab==='res',"irTab('res')",'📱','Resenha','cen'+(pe?' pulsa':''),nr?`<span class="bd">${nr>9?'9+':nr}</span>`:'')+b(tab==='mercado',"irTab('mercado')",'🔎','Mercado')+b(maisOn,'abrirMais()','☰','Mais')}
 
 /* ===== aviso de atualização (só no app instalado) ===== */
-const VERSAO=264,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
+const VERSAO=265,URL_SITE='https://thauantzl.github.io/Dono-da-Saf/';
 /* app: confere versão nova; o jogo se atualiza sozinho em segundo plano. O aviso de baixar APK novo só aparece quando o app em si muda (apkMin) */
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function lzWorker(h){return new Promise((ok,ruim)=>{try{const sc=[...document.scripts].map(x=>x.textContent).find(t=>t.indexOf('var LZString')>=0);if(!sc||typeof Worker==='undefined')return ruim();
