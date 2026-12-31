@@ -62,6 +62,14 @@ function grafico(dias){const W=360,H=170,P=26,mx=Math.max(4,...dias.map(x=>x[2])
  const g=[0,.5,1].map(t=>{const v=Math.round(mx*t),y=Y(v);return `<line x1="${P}" x2="${W-4}" y1="${y}" y2="${y}" stroke="#f0f1f3"/><text x="${P-5}" y="${y+3}" text-anchor="end">${v}</text>`}).join('');
  const lab=[0,7,14,21,29].map(i=>`<text x="${X(i)}" y="${H-3}" text-anchor="${i?i==29?'end':'middle':'start'}">${dias[i][0].slice(8)}/${dias[i][0].slice(5,7)}</text>`).join('');
  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}<path d="${ln(2)} L${X(dias.length-1)},${H-18} L${P},${H-18}Z" fill="#94a3b8" opacity=".14"/><path d="${ln(2)}" fill="none" stroke="#94a3b8" stroke-width="1.6" vector-effect="non-scaling-stroke"/><path d="${ln(1)}" fill="none" stroke="#2563eb" stroke-width="2" vector-effect="non-scaling-stroke"/>${lab}</svg>`}
+function anCard(S){if(!S||!S.an)return '';const A=Object.fromEntries(S.an),Q=S.anq||{},g=k=>A[k]||0,q=k=>Q[k]||0;
+ const ln=(n,k,dica)=>`<tr><td>${n}${dica?`<div style="font-size:11px;color:#6b7280">${dica}</div>`:''}</td><td>${fN(g(k))} <span>· ${fN(q(k))} pessoa${q(k)===1?'':'s'}</span></td></tr>`;
+ return `<div class="c"><h3>Anúncios</h3><table>
+ <tr><th colspan="2" style="text-align:left;padding-top:4px">🎬 Vídeo premiado</th></tr>${ln('Começaram a ver','vid_ini')}${ln('Viram e ganharam o prêmio','vid_ok')}${ln('Desistiram antes do tempo','vid_desistiu')}${ln('Sem anúncio disponível','vid_sem','a rede não tinha vídeo na hora')}${ln('Clicaram no vídeo','vid_clk')}
+ <tr><td style="padding-left:12px;color:#6b7280">Prêmio escolhido: 💰 ${fN(g('pr_din'))} · 💪 ${fN(g('pr_mor'))} · 🔭 ${fN(g('pr_olh'))}</td><td></td></tr>
+ <tr><th colspan="2" style="text-align:left;padding-top:10px">🖼️ Banner</th></tr>${ln('Banner carregado','ban','1 por vez que o jogo é aberto')}${ln('Cliques no banner','ban_clk','estimado: o anúncio é de outro site')}
+ <tr><th colspan="2" style="text-align:left;padding-top:10px">↗️ Popunder</th></tr>${ln('Abertos','pop','1 a cada 3 temporadas')}
+ </table><div class="lg"><span>Pessoas que viram algum anúncio: <b style="color:#111827">${fN((S.quem||{}).an||0)}</b></span></div></div>`}
 function visCard(V){if(!V)return '<div class="c"><h3>Visitas</h3><div class="vz">Atualize o jogo pra começar a contar</div></div>';const dias=V.dias||[],mx=Math.max(1,...dias.map(x=>x[1])),W=360,H=120,bw=(W-8)/dias.length;
  const bars=dias.map((x,i)=>{const h=x[1]/mx*(H-30);return `<rect x="${4+i*bw+1}" y="${H-18-h}" width="${Math.max(1,bw-2)}" height="${h}" rx="2" fill="${i===dias.length-1?'#2563eb':'#93c5fd'}"><title>${x[0].slice(8)}/${x[0].slice(5,7)}: ${x[1]}</title></rect>`}).join('');
  const lab=[0,7,14,21,29].filter(i=>dias[i]).map(i=>`<text x="${i?i==29?W-4:4+i*bw+bw/2:4}" y="${H-3}" text-anchor="${i?i==29?'end':'middle':'start'}">${dias[i][0].slice(8)}/${dias[i][0].slice(5,7)}</text>`).join('');
@@ -75,7 +83,7 @@ function mostra(d){const T=d.total,a=d.ant||{};
  <div class="k"><small>Ativos 7 dias</small><b>${fN(d.ativos.d7)}</b>${delta(d.ativos.d7,a.ativos7,'vs. 7 dias antes')}</div>
  <div class="k"><small>Ao vivo agora</small><b style="color:#059669">${fN((d.lista||[]).filter(j=>Date.now()-j.l<4*6e4).length)}</b><span class="d nt">jogando neste momento</span></div>
  <div class="k"><small>Retorno</small><b>${pc(d.voltaram,T)}</b><span class="d nt">voltaram outro dia</span></div></div>
- ${visCard(d.visitas)}
+ ${visCard(d.visitas)}${anCard(d.soma)}
  <div class="c"><h3>Novos e ativos por dia</h3>${grafico(d.novosDia)}<div class="lg"><span><i style="background:#2563eb"></i>Novos</span><span><i style="background:#94a3b8"></i>Ativos</span><span style="margin-left:auto">Novos em 30 dias: <b style="color:#111827">${fN(d.novos.d30)}</b> ${delta(d.novos.d30,a.novos30)}</span></div></div>
  <div class="c"><h3>Tempo de jogo</h3>${d.tempo&&d.tempo.com?`<div class="k4" style="margin-bottom:10px"><div class="k"><small>Total de todos</small><b>${hm(d.tempo.total)}</b></div><div class="k"><small>Média por jogador</small><b>${hm(d.tempo.media)}</b></div><div class="k"><small>Mediana</small><b>${hm(d.tempo.mediana)}</b><span class="d nt">metade joga menos que isso</span></div><div class="k"><small>Com tempo medido</small><b>${fN(d.tempo.com)}</b></div></div><table>${d.tempo.faixas.map(([k,v])=>`<tr><td>${k}<div class="bar"><i style="width:${pc(v,d.tempo.com)}"></i></div></td><td>${fN(v)} <span>· ${pc(v,d.tempo.com)}</span></td></tr>`).join('')}</table>`:'<div class="vz">Sem dados ainda: o tempo começa a ser contado a partir da versão nova do jogo.</div>'}</div>
  <div class="c"><h3>Funil</h3><table>${d.funil.map(([k,v])=>`<tr><td>${k}<div class="bar"><i style="width:${T?v/T*100:0}%"></i></div></td><td>${fN(v)} <span>· ${pc(v,T)}</span></td></tr>`).join('')}</table></div>
