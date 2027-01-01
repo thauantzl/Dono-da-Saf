@@ -65,7 +65,7 @@ function grafico(dias){const W=360,H=170,P=26,mx=Math.max(4,...dias.map(x=>x[2])
 function anCard(S){if(!S||!S.an)return '';const A=Object.fromEntries(S.an),Q=S.anq||{},g=k=>A[k]||0,q=k=>Q[k]||0;
  const ln=(n,k,dica)=>`<tr><td>${n}${dica?`<div style="font-size:11px;color:#6b7280">${dica}</div>`:''}</td><td>${fN(g(k))} <span>· ${fN(q(k))} pessoa${q(k)===1?'':'s'}</span></td></tr>`;
  return `<div class="c"><h3>Anúncios</h3><table>
- <tr><th colspan="2" style="text-align:left;padding-top:4px">🎬 Vídeo premiado</th></tr>${ln('Começaram a ver','vid_ini')}${ln('Viram e ganharam o prêmio','vid_ok')}${ln('Desistiram antes do tempo','vid_desistiu')}${ln('Sem anúncio disponível','vid_sem','a rede não tinha vídeo na hora')}${ln('Clicaram no vídeo','vid_clk')}
+ <tr><th colspan="2" style="text-align:left;padding-top:4px">🎬 Vídeo premiado</th></tr>${ln('Começaram a ver','vid_ini')}${ln('Viram e ganharam o prêmio','vid_ok')}${ln('Desistiram antes do tempo','vid_desistiu')}${ln('Sem anúncio disponível','vid_sem','a rede não tinha vídeo na hora')}${ln('Clicaram no vídeo','vid_clk')}${ln('Aviso de caixa baixo mostrado','aviso')}${ln('Aceitaram pelo aviso','aviso_sim')}
  <tr><td style="padding-left:12px;color:#6b7280">Prêmio escolhido: 💰 ${fN(g('pr_din'))} · 💪 ${fN(g('pr_mor'))} · 🔭 ${fN(g('pr_olh'))}</td><td></td></tr>
  <tr><th colspan="2" style="text-align:left;padding-top:10px">🖼️ Banner</th></tr>${ln('Banner carregado','ban','1 por vez que o jogo é aberto')}${ln('Cliques no banner','ban_clk','estimado: o anúncio é de outro site')}
  <tr><th colspan="2" style="text-align:left;padding-top:10px">↗️ Popunder</th></tr>${ln('Abertos','pop','1 a cada 3 temporadas')}
